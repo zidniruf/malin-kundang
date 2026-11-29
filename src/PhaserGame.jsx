@@ -30,6 +30,8 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade' }) {
   const [error, setError] = useState('')
   const [hint, setHint] = useState('shown') // shown | leaving | gone (tidak muncul lagi)
   const [toast, setToast] = useState(true) // label chapter singkat, hilang otomatis
+  const [climb, setClimb] = useState({ available: false, climbing: false })
+  const [mission, setMission] = useState(null) // { objective, prompt, dialog } dari FishDelivery
   const onReadyRef = useRef(onReady)
   useEffect(() => {
     onReadyRef.current = onReady
@@ -76,6 +78,8 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade' }) {
     }
     EventBus.on('game-ready', onSceneReady)
     EventBus.on('game-error', onError)
+    EventBus.on('climb-state', setClimb)
+    EventBus.on('mission-state', setMission)
 
     // Strict Mode cancels its first effect before a Phaser instance is created.
     const start = window.setTimeout(() => {
@@ -109,6 +113,8 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade' }) {
       EventBus.off('npcs-ready', onNpcsReady)
       window.clearTimeout(npcTimeout)
       EventBus.off('game-error', onError)
+      EventBus.off('climb-state', setClimb)
+      EventBus.off('mission-state', setMission)
       gameRef.current = null
       if (import.meta.env.DEV && window.__MALIN_GAME__ === game) delete window.__MALIN_GAME__
       if (game) game.destroy(true)
@@ -184,13 +190,18 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade' }) {
             <span className="ch-level-name">Kampung Nelayan</span>
           </h2>
           <div className="ch-hint-slot">
-            {status === 'ready' && hint !== 'gone' && (
+            {status === 'ready' && climb.available && (
+              <p className="ch-hint" role="status">{touch
+                ? 'Tali: gunakan tombol naik/turun • Arah atau Lompat untuk lepas'
+                : 'Tali: ↑/↓ atau W/S untuk memanjat • A/D atau Space untuk lepas'}</p>
+            )}
+            {status === 'ready' && !climb.available && hint !== 'gone' && (
               <p className={`ch-hint${hint === 'leaving' ? ' is-leaving' : ''}`}>{hintText}</p>
             )}
             {/* Setelah petunjuk kontrol hilang, slot yang sama menampilkan tujuan chapter. */}
-            {status === 'ready' && hint === 'gone' && (
+            {status === 'ready' && !climb.available && hint === 'gone' && (
               <p className="ch-objective" role="status">
-                <span className="ch-objective-label">Tujuan</span> {CHAPTER_ONE.objective}
+                <span className="ch-objective-label">Tujuan</span> {mission?.objective ?? CHAPTER_ONE.objective}
               </p>
             )}
           </div>
@@ -202,7 +213,7 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade' }) {
           </button>
         </header>
 
-        {status === 'ready' && (
+        {status === 'ready' && !mission?.dialog && (
           <div className={`ch-toast${toast ? '' : ' is-leaving'}`} role="status">
             <span className="ch-toast-kicker">{CHAPTER_ONE.kicker}</span>
             <span className="ch-toast-title">{CHAPTER_ONE.title}</span>
@@ -210,12 +221,40 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade' }) {
           </div>
         )}
 
-        {touch && status === 'ready' && <TouchControls onUse={dismissHint} />}
+        {status === 'ready' && (mission?.dialog || (mission?.prompt && !toast)) && (
+          <button
+            type="button"
+            className={mission.dialog ? 'ch-dialog' : 'ch-prompt'}
+            // preventDefault: fokus tetap di area permainan sehingga keyboard terus berfungsi.
+            onPointerDown={(event) => {
+              event.preventDefault()
+              EventBus.emit('control', { action: 'interact', pressed: true })
+            }}
+            onClick={(event) => {
+              // detail 0 = diaktifkan keyboard/pembaca layar (tanpa pointerdown).
+              if (event.detail === 0) EventBus.emit('control', { action: 'interact', pressed: true })
+            }}
+          >
+            {mission.dialog ? (
+              <>
+                <span className="ch-dialog-name">{mission.dialog.name}</span>
+                <span className="ch-dialog-text" aria-live="polite">{mission.dialog.text}</span>
+                <span className="ch-dialog-next">{touch ? 'Ketuk untuk lanjut' : 'E / klik untuk lanjut'}</span>
+              </>
+            ) : (
+              <>{!touch && <kbd>E</kbd>}<span>{mission.prompt}</span></>
+            )}
+          </button>
+        )}
+
+        {touch && status === 'ready' && <TouchControls onUse={dismissHint} canClimb={climb.available} />}
       </div>
 
       <p id="game-controls" className="sr-only">
         A/D atau panah kiri dan kanan untuk bergerak, Space atau panah atas untuk melompat.
         Di perangkat sentuh gunakan tombol arah di kiri bawah dan tombol Lompat di kanan bawah.
+        Tekan E, atau ketuk petunjuk di layar, untuk berbicara dan mengambil atau menyerahkan barang.
+        Di dekat tali gunakan W/S atau panah atas/bawah untuk memanjat; tombol panjat muncul di perangkat sentuh.
       </p>
 
       {touch && <OrientationGuard active={blocked} />}

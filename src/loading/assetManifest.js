@@ -1,6 +1,6 @@
 import { OPENING_IMAGES } from '../components/openingAssets'
-import { malinAsset } from '../game/malinAssets'
-import { motherAsset, npcAssets } from '../game/npcAssets'
+import { fishBasketAsset, malinAsset, malinClimbAsset, malinPickupAsset } from '../game/malinAssets'
+import { motherAsset, npcAssets, shooterPlantAsset } from '../game/npcAssets'
 import kit from '../game/chapter1/kit.json'
 import { BACKDROP, GROUNDS, LAND_FOREST, PLACEMENTS, RUNS } from '../game/chapter1/layout'
 
@@ -22,7 +22,7 @@ export const STARTUP_IMAGES = [...new Set([
   OPENING_IMAGES.ship, ...Object.values(OPENING_IMAGES),
   ...['01-teluk-establishing', '02-dermaga-closeup', 'overlay-awan', 'overlay-ombak', 'overlay-dedaunan']
     .map((name) => `${base}assets/cinematic/transition/${name}.png`),
-  malinAsset.url, motherAsset.url, motherAsset.fallback.url,
+  malinAsset.url, malinClimbAsset.url, malinPickupAsset.url, fishBasketAsset.url, shooterPlantAsset.url, motherAsset.url, motherAsset.fallback.url,
   ...Object.values(npcAssets).map((asset) => asset.url),
   ...[...pieces].map((name) => `${base}${kit.pieces[name].url}`),
   ...[...strips].map((name) => `${base}${kit.strips[name].url}`),

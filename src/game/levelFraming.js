@@ -12,7 +12,8 @@ import { WORLD } from './chapter1/world'
 //     menyisakan ruang yang sama untuk kontrol sentuh pada tablet maupun HP.
 //   - Tinggi terlihat juga dibatasi jarak tanah ke batas atas/bawah gambar. Pada layar lebih
 //     tinggi, kamera mempersempit lebar pandang, bukan menambahkan area tanah/air di bawah.
-//   - Dunia selebar 7500 px: kamera selalu mengikuti Malin secara horizontal.
+//   - Dunia selebar 8200 px: kamera mengikuti Malin secara horizontal; gameplay
+//     mengangkat bingkai ketika kepala mendekati sisi atas pada jalur tinggi.
 export const LEVEL_VIEW = {
   worldWidth: WORLD.width,
   viewTop: WORLD.view.top,
@@ -55,9 +56,15 @@ export function levelView(gameWidth, gameHeight, focusX) {
 // Gameplay: terapkan framing sekarang dan setiap kali ukuran layar berubah.
 export function attachLevelCamera(scene, target) {
   const camera = scene.cameras.main
-  camera.setBounds(0, LEVEL_VIEW.viewTop, LEVEL_VIEW.worldWidth, LEVEL_VIEW.viewBottom - LEVEL_VIEW.viewTop)
+  // Langit tersedia sejak y=0. Ruang tambahan ini hanya dipakai gameplay saat
+  // memanjat/lompat di jalur atas; framing awal/akhir cinematic tetap sama.
+  camera.setBounds(0, 0, LEVEL_VIEW.worldWidth, LEVEL_VIEW.viewBottom)
+  let baseView
+  let centerY
   const apply = () => {
     const view = levelView(scene.scale.width, scene.scale.height, target.x)
+    baseView = view
+    centerY = view.centerY
     camera.setZoom(view.zoom)
     if (view.follow) {
       camera.startFollow(target, true, LEVEL_VIEW.followLerp, 0)
@@ -66,7 +73,22 @@ export function attachLevelCamera(scene, target) {
     }
     camera.centerOn(view.centerX, view.centerY)
   }
+  const trackHeight = (_time, delta) => {
+    const halfHeight = baseView.visibleHeight / 2
+    const baseTop = baseView.centerY - halfHeight
+    // Mulai naik sebelum kepala mendekati HUD; jangan ikut turun saat jatuh
+    // ke jurang. Di tanah utama, posisi 84% dan ruang kontrol kembali semula.
+    const top = Phaser.Math.Clamp(Math.min(baseTop,
+      target.body.top - baseView.visibleHeight * 0.2), 0, baseTop)
+    const desired = top + halfHeight
+    centerY = Phaser.Math.Linear(centerY, desired, 1 - Math.exp(-Math.min(delta, 50) / 120))
+    camera.centerOnY(centerY)
+  }
   apply()
+  scene.events.on(Phaser.Scenes.Events.POST_UPDATE, trackHeight)
   scene.scale.on(Phaser.Scale.Events.RESIZE, apply)
-  scene.events.once('shutdown', () => scene.scale.off(Phaser.Scale.Events.RESIZE, apply))
+  scene.events.once('shutdown', () => {
+    scene.scale.off(Phaser.Scale.Events.RESIZE, apply)
+    scene.events.off(Phaser.Scenes.Events.POST_UPDATE, trackHeight)
+  })
 }

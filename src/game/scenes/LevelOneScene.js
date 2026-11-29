@@ -1,11 +1,15 @@
 import Phaser from 'phaser'
 import { EventBus } from '../EventBus'
-import { malinAsset, malinAnimations } from '../malinAssets'
+import { malinAsset, malinAnimations, malinClimbAsset } from '../malinAssets'
 import PlayerControls from '../PlayerControls'
 import { preloadAsset } from '../preloadAsset'
 import { spawnLevelOneNpcs } from '../npc/levelOneNpcs'
+import FishDelivery, { preloadFishDelivery } from '../chapter1/FishDelivery'
+import SeedShooters, { preloadSeedShooters } from '../chapter1/SeedShooter'
+import RopeClimber from '../chapter1/RopeClimber'
+import { TRAIL_CHECKPOINTS, TRAIL_HAZARDS } from '../chapter1/layout'
 import { attachLevelCamera } from '../levelFraming'
-import { WORLD, WORLD_DEPTH, addWorldColliders, addWorldVisuals, preloadWorld, respawnPoint } from '../chapter1/world'
+import { WORLD, WORLD_DEPTH, addWorldColliders, addWorldVisuals, preloadWorld } from '../chapter1/world'
 
 // Ukuran dasar game (Scale.EXPAND); dunia Chapter 1 sendiri jauh lebih lebar (WORLD.width).
 export const LEVEL_SIZE = { width: 1280, height: 720 }
@@ -39,6 +43,12 @@ export default class LevelOneScene extends Phaser.Scene {
       frameWidth: malinAsset.frameWidth,
       frameHeight: malinAsset.frameHeight,
     })
+    preloadAsset(this, malinClimbAsset.key, malinClimbAsset.url, {
+      frameWidth: malinClimbAsset.frameWidth,
+      frameHeight: malinClimbAsset.frameHeight,
+    })
+    preloadFishDelivery(this)
+    preloadSeedShooters(this)
   }
 
   create() {
@@ -65,11 +75,17 @@ export default class LevelOneScene extends Phaser.Scene {
       .setDepth(WORLD_DEPTH.player)
       .setCollideWorldBounds(true)
     this.player.body.setSize(100, 252, false).setOffset(90, 12)
-    this.physics.add.collider(this.player, floor)
-    this.player.play('malin-idle')
+    this.physics.add.collider(this.player, floor, undefined, () => !this.ropeClimber?.rope)
+    // Menghadap kiri (Ibu dan keranjang ikan), sama dengan akhir intro.
+    this.player.setFlipX(true).play('malin-idle')
     this.controls = new PlayerControls(this)
+    this.ropeClimber = new RopeClimber(this, this.player, JUMP_SPEED)
+    this.fishDelivery = new FishDelivery(this, this.player)
+    this.seedShooters = new SeedShooters(this, this.player, WORLD_DEPTH.prop)
+    this.hazardCooldown = 0
+    this.checkpoint = TRAIL_CHECKPOINTS[0]
     // Warga kampung (ambient, tanpa physics): dimuat terpisah dan tidak memblokir gameplay.
-    spawnLevelOneNpcs(this)
+    this.npcs = spawnLevelOneNpcs(this).npcs
     // Kamera memenuhi layar tanpa stretch (framing yang sama dengan akhir intro).
     attachLevelCamera(this, this.player)
     this.events.once('shutdown', () => {
@@ -79,16 +95,40 @@ export default class LevelOneScene extends Phaser.Scene {
     EventBus.emit('game-ready')
   }
 
-  update() {
+  respawn() {
+    const point = this.checkpoint
+    this.ropeClimber.release()
+    this.seedShooters.clear()
+    this.player.body.reset(point.x, point.y - 10)
+    this.hazardCooldown = this.time.now + 800
+  }
+
+  update(_time, delta) {
     if (!this.player) return
     if (this.player.y > FALL_RESET_Y) {
-      const point = respawnPoint(this.player.x)
       // body.reset juga mengatur posisi "sebelumnya"; tanpa itu platform satu arah mengira Malin
       // datang dari bawah dan Malin jatuh menembus lantai.
-      this.player.body.reset(point.x, point.y - 10)
+      this.respawn()
     }
-    const { direction, jumpPressed } = this.controls.read()
+    const body = this.player.body
+    if (this.time.now >= this.hazardCooldown && TRAIL_HAZARDS.some((hazard) =>
+      body.right > hazard.x - hazard.width / 2 && body.left < hazard.x + hazard.width / 2
+      && body.bottom > hazard.y - hazard.height && body.top < hazard.y + 8)) {
+      this.respawn()
+    }
+    if (this.seedShooters.update(delta, Boolean(this.ropeClimber.rope)) && this.time.now >= this.hazardCooldown) this.respawn()
+    const nearby = this.ropeClimber.nearby()
+    const input = this.controls.read({ canClimb: Boolean(nearby) })
+    if (this.fishDelivery.update(input, Boolean(this.ropeClimber.rope))) return
+    if (this.ropeClimber.update(input, delta, nearby)) return
+    const { direction, jumpPressed } = input
     const grounded = this.player.body.blocked.down || this.player.body.touching.down
+    if (grounded) {
+      for (const checkpoint of TRAIL_CHECKPOINTS) {
+        if (Math.abs(this.player.x - checkpoint.x) <= 70
+          && Math.abs(body.bottom - checkpoint.y) < 6) this.checkpoint = checkpoint
+      }
+    }
     this.player.setVelocityX(direction * MOVE_SPEED)
     if (direction !== 0) this.player.setFlipX(direction < 0)
 

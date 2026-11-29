@@ -144,6 +144,45 @@ export default class AmbientNpc {
     })
   }
 
+  // ---------- percakapan (dipanggil misi): aksi acak dihentikan sampai endTalk() ----------
+
+  // Hentikan aksi acak, jalan ke `x`, lalu panggil `done` (sekali) saat sudah berdiri di sana.
+  startTalk(x, done) {
+    this.timer?.remove(false)
+    this.tween?.remove()
+    this.tween = null
+    this.sprite.off(Phaser.Animations.Events.ANIMATION_COMPLETE)
+    if (Math.abs(x - this.sprite.x) < 4) {
+      this.hold()
+      done()
+      return
+    }
+    this.afterWalk = () => {
+      this.hold()
+      done()
+    }
+    this.walk(x)
+  }
+
+  // Berdiri diam tanpa menjadwalkan aksi acak berikutnya.
+  hold() {
+    this.timer?.remove(false)
+    this.sprite.play(this.opts.asset.anims.idle.key, true)
+  }
+
+  facePoint(x) {
+    this.sprite.setFlipX(x < this.sprite.x)
+  }
+
+  setSpeaking(speaking) {
+    const { talk, idle } = this.opts.asset.anims
+    this.sprite.play((speaking && talk ? talk : idle).key, true)
+  }
+
+  endTalk() {
+    this.idle()
+  }
+
   destroy() {
     this.destroyed = true
     this.timer?.remove(false)

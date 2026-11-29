@@ -10,27 +10,30 @@
 //   ground(type, x0, x1, opts)       tanah menerus x0..x1 (satu jenis per daratan): ujung kiri + tengah
 //                                    diulang + ujung kanan, permukaan dan garis bawah selalu satu baris.
 //                                    type: ground-grass | ground-grass-flower | ground-sand |
-//                                    ground-rocky | ground-dirt. opts: y, capLeft/capRight: false.
+//                                    ground-rocky | ground-dirt. opts: y, capLeft/capRight: false,
+//                                    fill: false untuk platform menggantung (tanpa isian tanah bawah).
 //   put(piece, x, y, opts)           objek biasa: x = tengah, y = dasar (titik berdiri).
 //      opts: layer ('back' | 'prop' | 'front' | 'far'), s (skala tambahan), flip, sf (parallax),
+//            sway: { anchor, amp, speed, breathe } (bergoyang di tempat, lihat Sway.js),
 //            solid (sisi atas bisa dipijak, untuk elemen yang punya `surface`), alpha.
 
 export const FLOOR_Y = 600
 export const HORIZON_Y = 455
-export const WORLD_WIDTH = 7502
+export const COAST_START = 5600
+export const WORLD_WIDTH = 8202
 export const WORLD_HEIGHT = 849
 // Rentang vertikal yang selalu tertutup gambar (dipakai framing kamera, levelFraming.js).
 export const VIEW = { top: 77.4, bottom: 847.5 }
-export const WALK_BOUNDS = { left: 120, right: 7480 }
+export const WALK_BOUNDS = { left: 120, right: 8180 }
 
-// Batas area (sama dengan world map sebelumnya, sehingga posisi warga tidak berubah).
+// Rumah → jalur tanah → pasar → dermaga kayu → pelabuhan.
 export const AREAS = [
-  { id: 'area-01-rumah-malin', name: 'Rumah Malin', x0: 0, x1: 1324.5 },
-  { id: 'area-02-dermaga-nelayan', name: 'Dermaga Nelayan', x0: 1324.5, x1: 2473.3 },
-  { id: 'area-03-dermaga-rusak', name: 'Dermaga Rusak', x0: 2473.3, x1: 3622 },
-  { id: 'area-04-jalan-kampung', name: 'Jalan Kampung', x0: 3622, x1: 5356.8 },
-  { id: 'area-05-pasar-ikan', name: 'Pasar Ikan', x0: 5356.8, x1: 6505.5 },
-  { id: 'area-06-pelabuhan', name: 'Pelabuhan', x0: 6505.5, x1: WORLD_WIDTH },
+  { id: 'area-01-rumah-malin', name: 'Rumah Malin', x0: 0, x1: 1280 },
+  { id: 'area-02-jalan-kampung', name: 'Jalan Kampung', x0: 1280, x1: 2350 },
+  { id: 'area-03-jalur-bukit', name: 'Jalur Bukit', x0: 2350, x1: 4350 },
+  { id: 'area-04-pasar-ikan', name: 'Pasar Ikan', x0: 4350, x1: 5600 },
+  { id: 'area-05-dermaga-nelayan', name: 'Dermaga Nelayan', x0: 5600, x1: 7050 },
+  { id: 'area-06-pelabuhan', name: 'Pelabuhan', x0: 7050, x1: WORLD_WIDTH },
 ]
 
 // Lapisan jauh (parallax). sf = scroll factor (0 = diam, 1 = ikut dunia).
@@ -41,7 +44,7 @@ export const BACKDROP = {
     { strip: 'mountain-far', bottom: HORIZON_Y + 6, sf: 0.1, alpha: 0.9 },
     { strip: 'mountain-mid', bottom: HORIZON_Y + 8, sf: 0.18 },
     { strip: 'mountain-near', bottom: HORIZON_Y + 12, sf: 0.28 },
-    { strip: 'ocean', top: HORIZON_Y - 4, sf: 0.6, drift: 6 },
+    { strip: 'ocean', top: HORIZON_Y - 4, sf: 1, drift: 6, x0: COAST_START, x1: WORLD_WIDTH + 2500 },
     { strip: 'forest-back', bottom: HORIZON_Y + 22, sf: 0.42 },
   ],
   // Awan: x = posisi saat kamera berada di x itu (dihitung ulang untuk parallax).
@@ -50,7 +53,7 @@ export const BACKDROP = {
     ['cloud-wisp-01', 1900, 150], ['cloud-large-02', 2500, 200], ['cloud-small-02', 3050, 120],
     ['cloud-medium-01', 3600, 230], ['cloud-wisp-02', 4150, 175], ['cloud-large-01', 4750, 190],
     ['cloud-small-01', 5300, 140], ['cloud-medium-02', 5900, 240], ['cloud-wisp-01', 6450, 140],
-    ['cloud-large-02', 7050, 215], ['cloud-small-02', 7600, 120],
+    ['cloud-large-02', 7050, 215], ['cloud-small-02', 7600, 120], ['cloud-medium-01', 8150, 220],
   ],
   cloudSf: 0.12,
 }
@@ -64,116 +67,136 @@ const grounds = []
 const ground = (type, x0, x1, opts = {}) => grounds.push({ type, x0, x1, y: opts.y ?? FLOOR_Y, ...opts, index: grounds.length })
 const run = (piece, x0, x1, opts = {}) => runs.push({ piece, x0, x1, opts })
 
-// Strip hutan di belakang daratan (area 1, 4, 5): diulang di rentang x0..x1, ujungnya memudar.
+// Hutan daratan dan lembah sampai pantai; ujung horizontal/vertikal memudar antar lapisan.
 // Dasar objek 'back' (titik berdiri). Ubah di sini untuk menaikkan/menurunkan semua bangunan sekaligus.
 //   LAND_BASE: bangunan/pohon di daratan, tertanam di pita rumput (tepi belakang rumput y≈573).
 //   DECK_BASE: bangunan di atas dermaga, tiang berakhir di belakang tepi belakang papan dek (y≈585).
 export const LAND_BASE = 586
 export const DECK_BASE = 615
 export const LAND_FOREST = [
-  { strip: 'forest-front', x0: -400, x1: 1000, bottom: 578 },
-  { strip: 'forest-front', x0: 3640, x1: 6440, bottom: 578 },
+  { strip: 'forest-front', x0: -2500, x1: COAST_START + 180, bottom: 1000, fadeBottom: true, tint: 0x63836a, offsetX: 420 },
+  { strip: 'forest-front', x0: -2500, x1: COAST_START + 180, bottom: 825, fadeBottom: true, tint: 0x78947a, offsetX: 1260 },
+  { strip: 'forest-front', x0: -2500, x1: COAST_START + 180, bottom: 650, fadeBottom: true, tint: 0x9eb49a, offsetX: 720 },
+  { strip: 'forest-front', x0: -2500, x1: COAST_START + 180, bottom: 578, fadeBottom: true, tint: 0xb8c8b0 },
 ]
-put('tree-shade-b', 3760, LAND_BASE, { layer: 'back', flip: true }) // berdiri di tanah, bukan di air
 
-// ---------------------------------------------------------------------------------------------
-// Area 1 — Rumah Malin (daratan, rumah panggung sederhana, ujung dermaga)
-// ---------------------------------------------------------------------------------------------
+// Area 1 — Rumah Malin. Posisi rumah/Ibu/Malin tetap cocok dengan cinematic.
 put('tree-shade-a', -60, LAND_BASE, { layer: 'back' })
-put('hut-thatch', 170, LAND_BASE, { layer: 'back', flip: true }) // rumah Malin: tangga di kanan (Ibu turun dari sini)
-put('tree-coconut-a', 470, LAND_BASE, { layer: 'back' })
+put('hut-thatch', 170, LAND_BASE, { layer: 'back', flip: true })
+put('tree-coconut-a', 430, LAND_BASE, { layer: 'back', s: 0.78 })
 put('drying-rack', 560, LAND_BASE, { layer: 'back' })
 put('plant-hibiscus', 395, LAND_BASE + 10, { layer: 'back' })
-put('tree-coconut-small', 820, LAND_BASE, { layer: 'back', flip: true })
-ground('ground-grass', -150, 960)
-put('pot', 470, 604)
-put('basket-fish', 520, 606)
-put('mats', 760, 604)
-put('bush-b', 880, 606)
+put('tree-coconut-small', 900, LAND_BASE, { layer: 'back', flip: true, s: 0.78 })
+ground('trail-grass', -150, 2250)
+put('basket-fish', 520, 606, { s: 0.55 }) // keranjang Misi 1 (FishDelivery), disembunyikan saat dibawa
+put('mats', 770, 604, { s: 0.8 })
+put('tree-shade-b', 1200, LAND_BASE, { layer: 'back', s: 0.68 })
 put('fg-plant-coastal-01', 60, 880, { layer: 'front' })
 put('fg-rocks-01', 560, 860, { layer: 'front' })
 
-// ---------------------------------------------------------------------------------------------
-// Area 2 — Dermaga Nelayan (dermaga panjang, rumah nelayan di atas air, perahu)
-// ---------------------------------------------------------------------------------------------
-put('boat-row', 1250, 548, { layer: 'back', s: 0.6 })
-put('hut-fisher', 1470, DECK_BASE, { layer: 'back' })
-put('boat-fishing', 1900, 552, { layer: 'back', s: 0.6 })
-put('hut-fisher', 2330, DECK_BASE, { layer: 'back', flip: true, s: 0.92 })
-run('dock-long', 900, 2290)
-walk('dock-short', 2280)
-put('net-stand', 1010, 606)
-put('fish-traps', 1120, 604)
-put('floats', 1180, 604)
-put('drying-rack', 1560, 604)
-put('barrels', 1700, 604)
-put('rope-coil', 1990, 604)
-put('crates', 2090, 604)
-put('oars', 2180, 606)
-put('fg-pier-post-near', 1380, 905, { layer: 'front' })
-put('fg-pier-post-near', 2200, 915, { layer: 'front', s: 0.9 })
+// Area 2 — Hybrid aman: tanah bawah menerus, jalur atas opsional melewati duri.
+// Permukaan atas 310 px di atas tanah; akar pulau menyisakan ±203 px untuk berjalan.
+put('tree-coconut-b', 1715, LAND_BASE, { layer: 'back', s: 0.65 })
+walk('trail-island', 1810, { y: 290, s: 0.85 })
 
-// ---------------------------------------------------------------------------------------------
-// Area 3 — Dermaga Rusak (celah air, papan dan tiang sebagai pijakan lompat)
-// ---------------------------------------------------------------------------------------------
-put('boat-canoe', 3330, 505, { layer: 'back', s: 0.5 })
-put('island-rock', 3150, HORIZON_Y + 30, { layer: 'far', sf: 0.45 })
-walk('dock-plank-small', 2800, { y: 578 })
-walk('pier-post-rope', 3165, { y: 560 })
-walk('pier-post', 3290, { y: 585 })
-put('obstacle-broken-plank', 3020, 586)
-walk('dock-corner', 3400)
-put('obstacle-pier-hole', 2745, 760, { layer: 'back', s: 0.8 })
-put('fg-rocks-02', 3050, 875, { layer: 'front' })
+// Area 3 — Bukit: kenaikan 60 px, pulau tanah berakar terpisah (tanpa jembatan akar menyamping).
+ground('trail-grass', 2250, 2450, { y: 540, fill: false })
+ground('trail-grass', 2450, 2860, { y: 480, fill: false })
+// Penyeberangan wajib: lembah kosong x2860–3210, tali pada kedua tepinya.
+// Pulau menyentuh bibir bukit hanya 20 px; tidak menumpuk di atas jalur bawah.
+walk('trail-island-flower', 2840, { y: 280, s: 0.85 })
+walk('trail-island', 3120, { y: 280, s: 0.65 })
+ground('trail-grass', 3210, 3500, { y: 480, fill: false })
+ground('trail-grass', 3500, 3840, { y: 540, fill: false }) // pijakan rendah tetap menggantung
+put('tree-shade-b', 3430, LAND_BASE - 120, { layer: 'back', s: 0.65 })
 
-// ---------------------------------------------------------------------------------------------
-// Area 4 — Jalan Kampung (daratan, rumah gadang, rangkiang, pepohonan)
-// ---------------------------------------------------------------------------------------------
-put('tree-coconut-b', 3700, LAND_BASE, { layer: 'back' })
-put('house-gadang-a', 4020, LAND_BASE, { layer: 'back' })
-put('rangkiang', 4520, LAND_BASE, { layer: 'back' })
-put('tree-shade-b', 4760, LAND_BASE, { layer: 'back' })
-put('house-gadang-long', 5050, LAND_BASE, { layer: 'back' })
-put('tree-coconut-a', 5380, LAND_BASE, { layer: 'back', flip: true })
-ground('ground-grass-flower', 3600, 5740)
-put('plant-flower-yellow', 3800, 604)
-put('plant-potted', 4330, 604)
-put('bush-a', 4640, 606)
-put('flower-basket', 4890, 604)
-put('plant-hibiscus', 5260, 604)
-put('fg-bush-01', 3900, 880, { layer: 'front' })
-put('fg-grass-01', 4700, 860, { layer: 'front' })
-put('fg-plant-coastal-02', 5250, 870, { layer: 'front' })
+// Jeda sebelum pasar: jalan tanah rumput menerus (tanpa rintangan/lapak) dari kaki bukit.
+// Ujung kanan masuk ke belakang pasir (tanpa cap) agar sambungan tidak berlubang atau memotong daun.
+ground('trail-grass', 3840, 4740, { capRight: false })
+put('tree-coconut-b', 4010, LAND_BASE, { layer: 'back', s: 0.65 })
+put('tree-shade-b', 4320, LAND_BASE, { layer: 'back', s: 0.65 })
 
-// ---------------------------------------------------------------------------------------------
-// Area 5 — Pasar Ikan (lapak, meja ikan, keranjang)
-// ---------------------------------------------------------------------------------------------
-put('stall-thatch', 5530, LAND_BASE, { layer: 'back' })
-put('stall-large', 5830, LAND_BASE, { layer: 'back' })
-put('fish-rack-tall', 6060, LAND_BASE, { layer: 'back' })
-put('stall-canopy', 6280, LAND_BASE, { layer: 'back' })
-ground('ground-sand', 5700, 6440)
-put('fish-table', 5640, 606)
-put('fish-basket-blue', 5950, 606)
-put('fish-basket-red', 6030, 606)
-put('crate-stack', 6150, 604)
-put('table-baskets', 6380, 606)
-put('fg-rocks-01', 6000, 870, { layer: 'front' })
+// Area 4 — Pasar tetap di daratan. Dermaga baru dimulai sesudah batas pasar x=5600.
+ground('trail-sand', 4540, 5630)
+put('stall-thatch', 4730, LAND_BASE, { layer: 'back', s: 0.72 })
+put('stall-large', 5110, LAND_BASE, { layer: 'back', s: 0.68 })
+put('stall-canopy', 5460, LAND_BASE, { layer: 'back', s: 0.7 })
+put('fish-table', 4720, 606, { s: 0.65 })
+put('fish-basket-blue', 5060, 606, { s: 0.8 })
+put('fish-basket-red', 5160, 606, { s: 0.8 })
+put('crate-stack', 5310, 604, { s: 0.65 })
+put('table-baskets', 5480, 606, { s: 0.65 })
 
-// ---------------------------------------------------------------------------------------------
-// Area 6 — Pelabuhan (dermaga, kapal layar, muatan)
-// ---------------------------------------------------------------------------------------------
-put('boat-fishing', 6720, 552, { layer: 'back', flip: true, s: 0.6 })
-put('ship-sail', 7170, 712, { layer: 'back' })
-walk('dock-long', 6400)
-walk('dock-rope', 7150)
-put('obstacle-cargo-stack', 6600, 604)
-put('anchor', 6760, 604)
-put('obstacle-barrel', 6860, 604)
-put('sacks', 6930, 604)
-put('flag', 7080, 604)
-put('crates', 7300, 604)
-put('fg-pier-post-near', 6900, 910, { layer: 'front' })
+// Area 5 — Dermaga Nelayan: papan kayu, perahu dan tempat membantu nelayan.
+run('dock-long', 5600, 6940)
+put('boat-row', 5750, 548, { layer: 'back', s: 0.6 })
+put('hut-fisher', 6050, DECK_BASE, { layer: 'back' })
+put('boat-fishing', 6460, 552, { layer: 'back', s: 0.6 })
+put('hut-fisher', 6820, DECK_BASE, { layer: 'back', flip: true, s: 0.92 })
+put('net-stand', 5770, 606)
+put('fish-traps', 5860, 604)
+put('floats', 5920, 604)
+put('drying-rack', 6200, 604)
+put('barrels', 6330, 604)
+put('rope-coil', 6530, 604)
+put('crates', 6690, 604)
+put('oars', 6880, 606)
+put('fg-pier-post-near', 6140, 905, { layer: 'front' })
+
+// Area 6 — Pelabuhan kapal dagang.
+walk('dock-long', 7000)
+walk('dock-rope', 7740)
+walk('dock-short', 8070)
+put('boat-fishing', 7320, 552, { layer: 'back', flip: true, s: 0.6 })
+put('ship-sail', 7870, 712, { layer: 'back' })
+put('obstacle-cargo-stack', 7220, 604)
+put('anchor', 7360, 604)
+put('obstacle-barrel', 7510, 604)
+put('sacks', 7630, 604)
+put('flag', 7780, 604)
+put('crates', 8000, 604)
+put('fg-pier-post-near', 7600, 910, { layer: 'front' })
+
+// top/bottom = batas pijakan saat memanjat. Gambar boleh menggantung lebih panjang.
+export const CLIMBABLE_ROPES = [
+  { id: 'akar-jalan', x: 1900, top: 284, bottom: 600, visualBottom: 606, piece: 'trail-vine-leaf' },
+  { id: 'akar-bukit', x: 2855, top: 274, bottom: 480, visualBottom: 486, piece: 'trail-vine' },
+  { id: 'akar-seberang', x: 3260, top: 274, bottom: 480, visualBottom: 486, piece: 'trail-vine-leaf' },
+]
+for (const rope of CLIMBABLE_ROPES) {
+  put(rope.piece, rope.x, rope.visualBottom, {
+    displayHeight: rope.visualBottom - rope.top, layer: 'prop',
+    // Tertiup angin; titik panjat (rope.x) tetap, dan tali menenang saat sedang dipanjat.
+    sway: { anchor: 'top', amp: 11, speed: 1.5, ropeId: rope.id },
+  })
+}
+
+// Duri statis: cukup disentuh untuk kembali ke pijakan aman; belum ada sistem nyawa/skor.
+export const TRAIL_HAZARDS = [
+  { x: 1120, y: FLOOR_Y, width: 78, height: 27 },
+  { x: 2145, y: FLOOR_Y, width: 78, height: 27 },
+  { x: 2690, y: 480, width: 72, height: 27 },
+]
+for (const hazard of TRAIL_HAZARDS) {
+  put('trail-thorns', hazard.x, hazard.y + 2, { sway: { anchor: 'bottom', amp: 6, speed: 2.6, breathe: 0.11 } })
+}
+
+// Tanaman penembak biji, dapat diinjak 3 kali (SeedShooter.js). face = arah tembak,
+// range = jarak terbang biji, sight = jarak mulai mengumpulkan energi (pelari ikut tertembak).
+export const SEED_SHOOTERS = [
+  { x: 1480, y: FLOOR_Y, face: -1, range: 310, sight: 460 }, // awal Jalan Kampung
+  // Anak tangga pertama bukit: biji melengkung turun (drop) ke jalan bawah agar bisa dilompati.
+  // near besar: tidak menembak bila Malin sudah dekat duri x2145, supaya keduanya bisa dilewati satu lompatan.
+  { x: 2343, y: 540, face: -1, range: 380, sight: 640, near: 400, drop: 60, dropFrom: 60 },
+  { x: 3770, y: 540, face: -1, range: 260, sight: 450 }, // anak tangga terakhir bukit
+  { x: 4400, y: FLOOR_Y, face: -1, range: 370, sight: 520 }, // jalan rumput sebelum pasar
+]
+
+// Checkpoint hanya aktif setelah Malin benar-benar mencapai lantai pada ketinggian ini.
+export const TRAIL_CHECKPOINTS = [
+  { x: 700, y: 600 }, { x: 1750, y: 600 }, { x: 2520, y: 480 },
+  { x: 3360, y: 480 }, { x: 3950, y: 600 }, { x: 4700, y: 600 }, { x: 6000, y: 600 }, { x: 7200, y: 600 },
+]
 
 export const PLACEMENTS = placements
 export const RUNS = runs

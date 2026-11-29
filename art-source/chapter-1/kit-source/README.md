@@ -14,6 +14,7 @@ Pembuat, alat, dan lisensi **belum dikonfirmasi** (README paket menyebut aset di
 | `sheets/dermaga-tanah-a.png` | `Dermaga dan tanah/Pasted image (5).png` |
 | `sheets/dermaga-tanah-b.png` | `Dermaga dan tanah/Pasted image (4).png` |
 | `sheets/dermaga-detail.png` | `Dermaga dan tanah/Pasted image (6).png` |
+| `sheets/jalur-tanah-akar.png` | `Dermaga dan tanah/Pasted image (7).png` (tambahan 27 November: tanah, pulau akar, tali/akar dan duri; S10) |
 | `sheets/dekorasi-nelayan.png` | `Dekorasi Nelayan/Pasted image.png` |
 | `sheets/pasar-ikan-a.png` | `Pasar Ikan/Pasted image (2).png` |
 | `sheets/pasar-ikan-b.png` | `Pasar Ikan/Pasted image (4).png` |

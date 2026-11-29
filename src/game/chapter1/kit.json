@@ -1,6 +1,93 @@
 {
  "_generated": "art-source/tools/build_chapter1_kit.py (jangan diedit manual)",
  "pieces": {
+  "trail-grass": {
+   "url": "assets/chapter-1/kit/trail-grass.webp",
+   "texW": 637,
+   "texH": 147,
+   "scale": 1.0,
+   "w": 637.0,
+   "h": 147.0,
+   "surface": 74.0
+  },
+  "trail-flower": {
+   "url": "assets/chapter-1/kit/trail-flower.webp",
+   "texW": 651,
+   "texH": 148,
+   "scale": 1.0,
+   "w": 651.0,
+   "h": 148.0,
+   "surface": 74.0
+  },
+  "trail-sand": {
+   "url": "assets/chapter-1/kit/trail-sand.webp",
+   "texW": 636,
+   "texH": 145,
+   "scale": 1.0,
+   "w": 636.0,
+   "h": 145.0,
+   "surface": 70.0
+  },
+  "trail-rocky": {
+   "url": "assets/chapter-1/kit/trail-rocky.webp",
+   "texW": 665,
+   "texH": 147,
+   "scale": 1.0,
+   "w": 665.0,
+   "h": 147.0,
+   "surface": 69.0
+  },
+  "trail-island": {
+   "url": "assets/chapter-1/kit/trail-island.webp",
+   "texW": 356,
+   "texH": 218,
+   "scale": 0.80056,
+   "w": 285.0,
+   "h": 174.6,
+   "surface": 48.6
+  },
+  "trail-island-flower": {
+   "url": "assets/chapter-1/kit/trail-island-flower.webp",
+   "texW": 347,
+   "texH": 226,
+   "scale": 0.80058,
+   "w": 277.8,
+   "h": 181.2,
+   "surface": 52.2
+  },
+  "trail-vine-leaf": {
+   "url": "assets/chapter-1/kit/trail-vine-leaf.webp",
+   "texW": 52,
+   "texH": 173,
+   "scale": 0.80769,
+   "w": 42.0,
+   "h": 138.5
+  },
+  "trail-vine": {
+   "url": "assets/chapter-1/kit/trail-vine.webp",
+   "texW": 39,
+   "texH": 176,
+   "scale": 0.79487,
+   "w": 31.0,
+   "h": 140.5
+  },
+  "trail-root-bridge": {
+   "url": "assets/chapter-1/kit/trail-root-bridge.webp",
+   "texW": 266,
+   "texH": 102,
+   "scale": 0.79906,
+   "w": 212.6,
+   "h": 81.9,
+   "surface": 9.1
+  },
+  "trail-thorns": {
+   "url": "assets/chapter-1/kit/trail-thorns.webp",
+   "texW": 130,
+   "texH": 42,
+   "scale": 0.8,
+   "w": 104.0,
+   "h": 33.6
+  },
   "ground-grass": {
    "url": "assets/chapter-1/kit/ground-grass.webp",
    "texW": 737,
@@ -1020,6 +1107,78 @@
   }
  },
  "grounds": {
+  "trail-grass": {
+   "h": 147,
+   "surface": 74,
+   "fade": 32,
+   "cap-l": {
+    "url": "assets/chapter-1/kit/trail-grass-cap-l.webp",
+    "w": 172
+   },
+   "mid": {
+    "url": "assets/chapter-1/kit/trail-grass-mid.webp",
+    "w": 714,
+    "h": 151
+   },
+   "cap-r": {
+    "url": "assets/chapter-1/kit/trail-grass-cap-r.webp",
+    "w": 172
+   }
+  },
+  "trail-flower": {
+   "h": 148,
+   "surface": 74,
+   "fade": 32,
+   "cap-l": {
+    "url": "assets/chapter-1/kit/trail-flower-cap-l.webp",
+    "w": 172
+   },
+   "mid": {
+    "url": "assets/chapter-1/kit/trail-flower-mid.webp",
+    "w": 742,
+    "h": 152
+   },
+   "cap-r": {
+    "url": "assets/chapter-1/kit/trail-flower-cap-r.webp",
+    "w": 172
+   }
+  },
+  "trail-sand": {
+   "h": 145,
+   "surface": 70,
+   "fade": 32,
+   "cap-l": {
+    "url": "assets/chapter-1/kit/trail-sand-cap-l.webp",
+    "w": 172
+   },
+   "mid": {
+    "url": "assets/chapter-1/kit/trail-sand-mid.webp",
+    "w": 712,
+    "h": 149
+   },
+   "cap-r": {
+    "url": "assets/chapter-1/kit/trail-sand-cap-r.webp",
+    "w": 172
+   }
+  },
+  "trail-rocky": {
+   "h": 147,
+   "surface": 69,
+   "fade": 32,
+   "cap-l": {
+    "url": "assets/chapter-1/kit/trail-rocky-cap-l.webp",
+    "w": 182
+   },
+   "mid": {
+    "url": "assets/chapter-1/kit/trail-rocky-mid.webp",
+    "w": 730,
+    "h": 151
+   },
+   "cap-r": {
+    "url": "assets/chapter-1/kit/trail-rocky-cap-r.webp",
+    "w": 182
+   }
+  },
   "ground-grass": {
    "h": 118,
    "surface": 52,

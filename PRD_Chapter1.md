@@ -95,14 +95,14 @@ Lingkungan harus terasa seperti satu kampung yang saling terhubung.
 
 | Komponen | Spesifikasi |
 |---|---|
-| Target World Width | 5760 px |
-| Target World Height | 720 px |
+| World Width implementasi | 7502 px |
+| World Height implementasi | 849 px |
 | Viewport Referensi | 1280 × 720 px |
-| Jumlah Area | 4 |
+| Jumlah Area | 4 lokasi cerita + 2 area perjalanan |
 | Arah eksplorasi | Kiri ke kanan |
 | Kamera | Side-scrolling |
 | Ground Referensi | Y = 600 |
-| Spawn Malin | X = 180 |
+| Spawn Malin | X = 700 (menyambung cinematic) |
 
 Ukuran tersebut merupakan target desain dan harus disesuaikan dengan konfigurasi `LEVEL_SIZE` yang sudah ada pada proyek.
 
@@ -110,10 +110,19 @@ Ukuran tersebut merupakan target desain dan harus disesuaikan dengan konfigurasi
 
 | Area | Koordinat X | Fungsi |
 |---|---:|---|
-| Rumah Malin | 0–1280 | Awal cerita |
-| Pasar Ikan | 1280–2720 | Mengantar dan menjual ikan |
-| Dermaga Nelayan | 2720–4320 | Membantu nelayan |
-| Pelabuhan | 4320–5760 | Mengenal kesempatan merantau |
+| Rumah Malin | 0–1280 | Awal cerita, tanah berumput |
+| Jalan Kampung | 1280–2350 | Tanah bawah menerus dan jalur atas opsional dengan tali panjat |
+| Jalur Bukit | 2350–3650 | Tanah bertingkat, duri, jurang wajib dan lompatan antarpulau tanah |
+| Pasar Ikan | 3650–4900 | Mengantar dan menjual ikan, tetap di daratan |
+| Dermaga Nelayan | 4900–6350 | Papan kayu dimulai setelah pasar; membantu nelayan |
+| Pelabuhan | 6350–7502 | Dermaga kapal dagang dan kesempatan merantau |
+
+Arahan pemilik proyek, 27 November 2026: jalur dari rumah sampai pasar memakai
+tanah, bukan papan dermaga. Aset tanah/akar berasal dari `Pasted image (7).png`.
+Tali dapat dipanjat (W/S atau panah atas/bawah; tombol kontekstual di mobile),
+dan jalur bertingkat harus bisa dilalui dalam perjalanan pulang. Implementasi
+lokal tahap ini mencakup traversal, duri dan checkpoint; misi membawa/menjual
+ikan serta dialog interaktif tetap kebutuhan yang belum diimplementasikan.
 
 ## 3.4 Desain Visual
 

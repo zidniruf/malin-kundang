@@ -1,12 +1,12 @@
 import Phaser from 'phaser'
 import kit from './kit.json'
 import { preloadAsset } from '../preloadAsset'
+import Sway from './Sway'
 import {
-  AREAS, BACKDROP, FLOOR_Y, GROUNDS, LAND_FOREST, PLACEMENTS, RUNS, VIEW, WALK_BOUNDS, WORLD_HEIGHT, WORLD_WIDTH,
+  AREAS, BACKDROP, COAST_START, FLOOR_Y, GROUNDS, LAND_FOREST, PLACEMENTS, RUNS, VIEW, WALK_BOUNDS, WORLD_HEIGHT, WORLD_WIDTH,
 } from './layout'
 
-// World map Chapter 1: satu dunia side-scrolling (Rumah Malin → Dermaga Nelayan → Dermaga Rusak →
-// Jalan Kampung → Pasar Ikan → Pelabuhan) yang DISUSUN dari elemen modular, bukan satu gambar panjang.
+// World map: Rumah → Jalan Kampung → Bukit → Pasar (tanah) → Dermaga Nelayan → Pelabuhan (kayu).
 //
 //   kit.json   (dibangkitkan art-source/tools/build_chapter1_kit.py)  ukuran, skala dan permukaan
 //              pijakan setiap elemen; satu file WebP per elemen di public/assets/chapter-1/kit/.
@@ -34,6 +34,7 @@ const LAYER_DEPTH = { far: WORLD_DEPTH.far, back: WORLD_DEPTH.back, walk: WORLD_
 const RUN_OVERLAP = 28 // px tumpang-tindih antar elemen lantai yang diulang (tiang ujung bertemu)
 const WALK_INSET = 14 // tepi collider sedikit masuk dari tepi gambar
 const SKY_KEY = 'c1-sky'
+const VALLEY_KEY = 'c1-forest-valley'
 const BASE_VIEW_WIDTH = 1280
 const textureKey = (name) => `c1-kit-${name}`
 const url = (path) => `${import.meta.env.BASE_URL}${path}`
@@ -62,20 +63,27 @@ function addGround(scene, ground) {
   const entry = groundKit(ground.type)
   const top = ground.y - entry.surface
   // Lebar ujung TANPA bagian pudar; bagian pudar menumpuk di atas tile tengah.
-  const left = entry['cap-l'].w - entry.fade
-  const right = entry['cap-r'].w - entry.fade
+  const length = ground.x1 - ground.x0
+  // Anak tangga pendek tetap memakai dua ujung tanah, tanpa saling menimpa.
+  const capScale = Math.min(1, length / (entry['cap-l'].w + entry['cap-r'].w - 2 * entry.fade + 20))
+  const left = (entry['cap-l'].w - entry.fade) * capScale
+  const right = (entry['cap-r'].w - entry.fade) * capScale
   // Sedikit di belakang dermaga/lantai lain: di pertemuan daratan–dermaga, ujung dermaga tampak di depan.
   const depth = WORLD_DEPTH.background - 0.01 + ground.index * 1e-5
 
-  // Isian tanah di bawah daratan sampai di bawah layar (tidak ada air di bawah tanah).
-  if (scene.textures.exists(FILL_KEY)) {
+  // Daratan utama tetap padat. Platform menggantung hanya memakai pita rumput/batu
+  // aslinya; ruang bawah menampilkan lembah atau jalur berumput yang terpisah.
+  if (ground.fill !== false && scene.textures.exists(FILL_KEY)) {
     const fillTop = top + entry.h - FILL_OVERLAP
     // Ujung yang bersambung dengan daratan lain tidak dimasukkan, agar tidak ada celah air di antaranya.
-    const joined = (x) => GROUNDS.some((other) => other !== ground && other.x0 <= x && other.x1 >= x)
+    const joined = (x) => GROUNDS.some((other) => other !== ground && other.fill !== false
+      && other.x0 <= x && other.x1 >= x)
     const fillLeft = ground.x0 + (joined(ground.x0) ? 0 : FILL_INSET)
     const fillRight = ground.x1 - (joined(ground.x1) ? 0 : FILL_INSET)
-    scene.add.tileSprite(fillLeft, fillTop, fillRight - fillLeft, WORLD_HEIGHT + 120 - fillTop, FILL_KEY)
+    const fill = scene.add.tileSprite(fillLeft, fillTop, fillRight - fillLeft, WORLD_HEIGHT + 120 - fillTop, FILL_KEY)
       .setOrigin(0, 0).setDepth(depth - 1e-6)
+    fill.tilePositionX = fillLeft
+    fill.tilePositionY = fillTop
   }
   // Tile tengah dimulai tepat di kolom sumber tempat ujung kiri berakhir, jadi sambungan kiri tidak bergeser.
   const midKey = groundKey(ground.type, 'mid')
@@ -85,8 +93,8 @@ function addGround(scene, ground) {
   }
   const capLeft = groundKey(ground.type, 'cap-l')
   const capRight = groundKey(ground.type, 'cap-r')
-  if (ground.capLeft !== false && scene.textures.exists(capLeft)) scene.add.image(ground.x0, top, capLeft).setOrigin(0, 0).setDepth(depth + 1e-6)
-  if (ground.capRight !== false && scene.textures.exists(capRight)) scene.add.image(ground.x1 - right - entry.fade, top, capRight).setOrigin(0, 0).setDepth(depth + 1e-6)
+  if (ground.capLeft !== false && scene.textures.exists(capLeft)) scene.add.image(ground.x0, top, capLeft).setOrigin(0, 0).setScale(capScale, 1).setDepth(depth + 1e-6)
+  if (ground.capRight !== false && scene.textures.exists(capRight)) scene.add.image(ground.x1 - right - entry.fade * capScale, top, capRight).setOrigin(0, 0).setScale(capScale, 1).setDepth(depth + 1e-6)
 }
 
 // Ubah layout (x tengah/dasar, helper run) menjadi kotak dunia yang pasti (kiri/atas/ukuran).
@@ -100,7 +108,7 @@ function resolvePlacements() {
     const entry = piece(item.piece)
     const s = item.s ?? 1
     const w = entry.w * s
-    const h = entry.h * s
+    const h = item.displayHeight ?? entry.h * s
     let left
     let top
     if (item.walk) {
@@ -131,7 +139,7 @@ function collectSurfaces() {
   }
   // Tanah menerus: satu lantai sepanjang jalur.
   for (const ground of GROUNDS) {
-    const surface = { x0: Math.round(ground.x0 + WALK_INSET), x1: Math.round(ground.x1 - WALK_INSET), y: ground.y }
+    const surface = { x0: Math.round(ground.x0 + WALK_INSET), x1: Math.round(ground.x1 - WALK_INSET), y: ground.y, solidSides: ground.y !== FLOOR_Y }
     ;(surface.y === FLOOR_Y ? floors : platforms).push(surface)
   }
   floors.sort((a, b) => a.x0 - b.x0)
@@ -191,6 +199,7 @@ function addSky(scene) {
     const canvas = scene.textures.createCanvas(SKY_KEY, 4, 256)
     const gradient = canvas.context.createLinearGradient(0, 0, 0, 256)
     gradient.addColorStop(0, BACKDROP.sky.top)
+    gradient.addColorStop(FLOOR_Y / (WORLD_HEIGHT + 180), BACKDROP.sky.bottom)
     gradient.addColorStop(1, BACKDROP.sky.bottom)
     canvas.context.fillStyle = gradient
     canvas.context.fillRect(0, 0, 4, 256)
@@ -198,7 +207,7 @@ function addSky(scene) {
   }
   const margin = 3000
   scene.add.image(-margin, 0, SKY_KEY).setOrigin(0, 0)
-    .setDisplaySize(WORLD_WIDTH + margin * 2, FLOOR_Y)
+    .setDisplaySize(WORLD_WIDTH + margin * 2, WORLD_HEIGHT + 180)
     .setScrollFactor(0, 1)
     .setDepth(WORLD_DEPTH.sky)
 }
@@ -215,11 +224,36 @@ function addStrip(scene, config, depth, x0 = null, x1 = null) {
   const top = config.top ?? config.bottom - strip.h + (strip.padBottom ?? 0)
   // Satu baris tile saja (laut tidak boleh berulang ke bawah: garis cakrawalanya akan muncul lagi).
   const sprite = scene.add.tileSprite(left, top, width, strip.h, key).setOrigin(0, 0).setScrollFactor(sf, 1).setDepth(depth)
+  if (/^(forest|mountain)-/.test(config.strip)) sprite.setTexture(softenBackdropEdge(scene, config.strip))
   if (config.alpha !== undefined) sprite.setAlpha(config.alpha)
+  if (config.tint !== undefined) sprite.setTint(config.tint)
+  sprite.tilePositionX = config.offsetX ?? 0
   return sprite
 }
 
 const STRIP_FADE = 220 // px dunia: ujung strip hutan daratan memudar, bukan tepi tegak
+
+function softenBackdropEdge(scene, name) {
+  const key = `${textureKey(name)}-soft-edge`
+  if (scene.textures.exists(key)) return key
+  const source = scene.textures.get(textureKey(name)).getSourceImage()
+  const texture = scene.textures.createCanvas(key, source.width, source.height)
+  const context = texture.context
+  context.drawImage(source, 0, 0)
+  // Mahkota menyentuh batas sheet dan dasar hutan jauh berhenti pada garis
+  // horizontal. Masker alpha menyatukan kedua tepi dengan lapisan di belakang.
+  const mask = context.createLinearGradient(0, 0, 0, source.height)
+  mask.addColorStop(0, name.startsWith('forest-') ? 'rgba(255,255,255,0)' : 'white')
+  mask.addColorStop(18 / source.height, 'white')
+  mask.addColorStop(0.7, 'white')
+  mask.addColorStop(1, 'rgba(255,255,255,0)')
+  context.globalCompositeOperation = 'destination-in'
+  context.fillStyle = mask
+  context.fillRect(0, 0, source.width, source.height)
+  context.globalCompositeOperation = 'source-over'
+  texture.refresh()
+  return key
+}
 
 // Strip terbatas x0..x1 (hutan di belakang daratan) dengan ujung kiri/kanan memudar (alpha per sudut).
 // Ketiga bagian membaca tekstur pada kolom dunia yang sama, jadi polanya menyambung.
@@ -228,12 +262,15 @@ function addFadedStrip(scene, config, depth) {
   const fade = Math.min(STRIP_FADE, (x1 - x0) / 3)
   const main = addStrip(scene, config, depth, x0 + fade, x1 - fade)
   if (!main) return
+  const alpha = config.alpha ?? 1
+  const bottomAlpha = config.fadeBottom ? 0 : alpha
+  main.setAlpha(alpha, alpha, bottomAlpha, bottomAlpha)
   const left = addStrip(scene, config, depth, x0, x0 + fade)
-  left.tilePositionX = -fade
-  left.setAlpha(0, 1, 0, 1)
+  left.tilePositionX = (config.offsetX ?? 0) - fade
+  left.setAlpha(0, alpha, 0, bottomAlpha)
   const right = addStrip(scene, config, depth, x1 - fade, x1)
-  right.tilePositionX = x1 - x0 - fade * 2
-  right.setAlpha(1, 0, 1, 0)
+  right.tilePositionX = x1 - x0 - fade * 2 + (config.offsetX ?? 0)
+  right.setAlpha(alpha, 0, bottomAlpha, 0)
 }
 
 // Air di depan kaki tiang dermaga: layar tinggi (tablet 4:3) melihat sampai y≈848, di bawah ujung tiang
@@ -244,8 +281,9 @@ const WATER_FRONT = { top: 700, solidFrom: 790, alpha: 0.94 }
 function waterRanges() {
   const land = GROUNDS.map((g) => [g.x0 + FILL_INSET, g.x1 - FILL_INSET]).sort((a, b) => a[0] - b[0])
   const ranges = []
-  let x = -2500
+  let x = COAST_START
   for (const [a, b] of land) {
+    if (b <= COAST_START) continue
     if (a > x) ranges.push([x, a])
     x = Math.max(x, b)
   }
@@ -279,11 +317,25 @@ export function addWorldVisuals(scene, range = {}) {
   const drifting = []
   let ocean = null
   BACKDROP.strips.forEach((config, i) => {
-    const sprite = addStrip(scene, config, WORLD_DEPTH.backdrop + i * 0.5)
+    const sprite = addStrip(scene, config, WORLD_DEPTH.backdrop + i * 0.5, config.x0 ?? null, config.x1 ?? null)
     if (sprite && config.drift) drifting.push({ sprite, speed: config.drift })
     if (sprite && config.strip === 'ocean') ocean = { sprite, config }
   })
   const waterFront = ocean ? addWaterFront(scene, ocean) : []
+  // Celah di jalur darat memperlihatkan lembah hutan, bukan laut atau langit kosong.
+  if (!scene.textures.exists(VALLEY_KEY)) {
+    const texture = scene.textures.createCanvas(VALLEY_KEY, 4, 256)
+    const gradient = texture.context.createLinearGradient(0, 0, 0, 256)
+    gradient.addColorStop(0, 'rgba(40, 75, 50, 0)')
+    gradient.addColorStop(0.35, 'rgba(40, 75, 50, 0.75)')
+    gradient.addColorStop(1, '#284b32')
+    texture.context.fillStyle = gradient
+    texture.context.fillRect(0, 0, 4, 256)
+    texture.refresh()
+  }
+  scene.add.image(-2500, 430, VALLEY_KEY).setOrigin(0, 0)
+    .setDisplaySize(COAST_START + 2500, WORLD_HEIGHT + 180 - 430)
+    .setDepth(WORLD_DEPTH.landForest - 0.1)
   for (const config of LAND_FOREST) addFadedStrip(scene, config, WORLD_DEPTH.landForest)
   for (const ground of GROUNDS) {
     if (ground.x0 < (range.to ?? Infinity) && ground.x1 > (range.from ?? -Infinity)) addGround(scene, ground)
@@ -300,11 +352,16 @@ export function addWorldVisuals(scene, range = {}) {
 
   for (const item of placedInRange(range.from, range.to)) {
     if (!scene.textures.exists(item.key)) continue
+    if (item.sway) {
+      new Sway(scene, { ...item, depth: item.depth + item.index * 1e-5 }, item.sway)
+      continue
+    }
     const x = item.sf === 1 ? item.left : parallaxX(item.left + item.w / 2, item.sf) - item.w / 2
     const image = scene.add.image(x, item.top, item.key).setOrigin(0, 0).setScale(item.scale)
       // Urutan dalam satu lapisan mengikuti urutan di layout (yang ditulis belakangan di depan).
       .setDepth(item.depth + item.index * 1e-5)
     if (item.flip) image.setFlipX(true)
+    if (item.displayHeight) image.setDisplaySize(item.w, item.h)
     if (item.sf !== 1) image.setScrollFactor(item.sf, 1)
     if (item.alpha !== undefined) image.setAlpha(item.alpha)
   }
@@ -328,7 +385,7 @@ export function addWorldVisuals(scene, range = {}) {
 
 // Lantai dan platform: zona statis satu arah (hanya sisi atas yang menahan), sehingga Malin bisa
 // melompat dari bawah ke pijakan yang lebih tinggi dan berjalan melewati tepi tanpa tersangkut.
-// Celah di antaranya adalah air (lihat respawn di LevelOneScene).
+// Celah daratan menampilkan lembah hutan; jatuh tetap memakai checkpoint di LevelOneScene.
 const SURFACE_THICKNESS = 32
 
 export function addWorldColliders(scene) {
@@ -339,8 +396,8 @@ export function addWorldColliders(scene) {
     group.add(zone)
     const { checkCollision } = zone.body
     checkCollision.down = false
-    checkCollision.left = false
-    checkCollision.right = false
+    checkCollision.left = Boolean(surface.solidSides)
+    checkCollision.right = Boolean(surface.solidSides)
   }
   return group
 }

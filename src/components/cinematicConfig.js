@@ -100,11 +100,9 @@ export const VILLAGE_SCENE = {
   ],
   malinScript: [
     { t: 0.8, action: 'walk', to: PLAYER_START_X, duration: 3, face: -1 }, // menuju rumah
-    { t: 4.4, face: 1 }, // memandang laut
-    { t: 6.4, face: -1 }, // mendengar Ibu datang: menoleh
     { t: 11.8, action: 'talk' }, // menjawab Ibu
     { t: 14.4, action: 'idle' },
-    { t: 18.6, face: 1 }, // siap membantu: menghadap dermaga (arah awal gameplay)
+    // Tetap menghadap kiri sampai akhir: ke arah Ibu dan keranjang, sama dengan awal gameplay.
   ],
   motherScript: [
     { t: 2.2, action: 'walk', to: MOTHER_NPC.x, duration: 5.6, face: 1 }, // keluar dari arah rumah
@@ -130,7 +128,7 @@ export const NARRATION = {
 
 // Dialog (teks UI React); animasi bicara Ibu/Malin diatur OpeningVillageScene pada cue yang sama.
 export const DIALOGUE = {
-  ibu: { speaker: 'Ibu', text: 'Malin, bantu ibu mengantarkan hasil tangkapan ini ke dermaga, Nak.' },
+  ibu: { speaker: 'Ibu', text: 'Malin, bantu ibu mengantarkan hasil tangkapan ini ke pasar, Nak.' },
   malin: { speaker: 'Malin', text: 'Baik, Bu. Malin akan membantu.' },
 }
 
@@ -138,7 +136,7 @@ export const DIALOGUE = {
 export const CHAPTER_ONE = {
   kicker: 'Chapter 1',
   title: 'Kampung Nelayan',
-  objective: 'Bantu Ibu mengantarkan hasil tangkapan ke dermaga.',
+  objective: 'Bantu Ibu mengantarkan hasil tangkapan ke pasar.',
 }
 
 export const SKIP_FADE_MS = 500

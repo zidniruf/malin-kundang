@@ -35,6 +35,22 @@ export const npcAssets = {
   penjual: sheet('npc-penjual-ikan', 'npc/npc-penjual-ikan.png', { walkFps: 5, actionFps: 3 }),
 }
 
+// Penjual berbicara: tangan terulur (frame 11) bergantian dengan berdiri memegang keranjang.
+npcAssets.penjual.anims.talk = {
+  key: 'npc-penjual-ikan-talk', frames: [8, 11, 11, 11], frameRate: 3, repeat: -1,
+}
+
+// Tanaman penembak (kantong semar), menghadap kiri. Dibangun build_shooter_plant_sheet.py.
+// 0–3 diam · 4–7 mengumpulkan energi · 8–11 menembak · 12–13 terinjak · 14 gepeng · 15 layu
+export const shooterPlantAsset = {
+  key: 'shooter-plant',
+  url: character('enemy/shooter-plant-spritesheet.png'),
+  frameWidth: 240,
+  frameHeight: 220,
+  floorY: 208,
+  figureHeight: 175,
+}
+
 // Peti di frame 8 buruh (di tanah, kanan kaki) dipotong menjadi frame tersendiri supaya peti tetap
 // terlihat di tanah saat buruh berjalan atau diam (baris berjalan tidak membawa peti).
 export const BURUH_CRATE = { frame: 'crate', x: 113, y: 432 + 161, width: 66, height: 50, offsetX: 13 }

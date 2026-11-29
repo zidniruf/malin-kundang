@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { EventBus } from '../game/EventBus'
 
 // Tombol sentuh Chapter 1. Mengirim perintah lewat EventBus `control` yang sudah dibaca
@@ -10,6 +10,10 @@ import { EventBus } from '../game/EventBus'
 //     digeser dari ← ke → tanpa diangkat.
 function ControlButton({ action, label, className, onUse, children }) {
   const pointers = useRef(new Set())
+  useEffect(() => () => {
+    // Tombol tali dapat hilang saat pemain melepas/turun; jangan meninggalkan input tertahan.
+    EventBus.emit('control', { action, pressed: false })
+  }, [action])
 
   function press(event) {
     if (pointers.current.has(event.pointerId)) return
@@ -78,13 +82,24 @@ const JumpIcon = () => (
   </svg>
 )
 
-export default function TouchControls({ onUse }) {
+export default function TouchControls({ onUse, canClimb = false }) {
   return (
     <div className="ch-controls" aria-label="Kontrol sentuh">
       <div className="ch-controls-move">
         <ControlButton action="left" label="Bergerak ke kiri" className="ch-pad--arrow" onUse={onUse}><Arrow /></ControlButton>
         <ControlButton action="right" label="Bergerak ke kanan" className="ch-pad--arrow" onUse={onUse}><Arrow flip /></ControlButton>
       </div>
+      {canClimb && (
+        <div className="ch-controls-climb" aria-label="Panjat tali">
+          <span className="ch-climb-label">Tali</span>
+          <ControlButton action="climbUp" label="Panjat naik" className="ch-pad--climb" onUse={onUse}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 15 7-7 7 7" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>
+          </ControlButton>
+          <ControlButton action="climbDown" label="Turun tali" className="ch-pad--climb" onUse={onUse}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" /></svg>
+          </ControlButton>
+        </div>
+      )}
       <ControlButton action="jump" label="Lompat" className="ch-pad--jump" onUse={onUse}>
         <JumpIcon />
         <span className="ch-pad-text">Lompat</span>

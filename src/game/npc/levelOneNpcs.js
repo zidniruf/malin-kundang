@@ -3,27 +3,21 @@ import { EventBus } from '../EventBus'
 import { motherAsset, npcAssets } from '../npcAssets'
 import { preloadAsset } from '../preloadAsset'
 
-// Warga kampung di world map Chapter 1 (lantai y=600; batas area di worldLayout.json):
-//   Area 1 Rumah Malin 0–1324 · Area 2 Dermaga Nelayan 1324–2473 · Area 3 Dermaga Rusak 2473–3622 ·
-//   Area 4 Jalan Kampung 3622–5357 · Area 5 Pasar Ikan 5357–6505 · Area 6 Pelabuhan 6505–7502.
-// Semua area patroli berada di lantai utama (bukan celah air Dermaga Rusak), jadi NPC tidak
-// keluar platform. Tinggi NPC ±15% lebih besar dari versi awal, sebanding dengan Malin (0.53).
-// Warga sudah berada di dunia sejak intro: bingkai kamera intro yang di-zoom (sekitar Ibu & Malin
-// di x≈610–700) tidak mencakup mereka; nelayan di dermaga Area 1 (x 1200–1320) baru terlihat saat kamera
-// mundur ke framing gameplay. Jangan taruh warga di x≈200–1160 tanpa menyesuaikan kamera intro.
+// Warga mengikuti urutan baru: rumah → jalan/bukit → pasar → dermaga → pelabuhan.
+// Ibu tetap di x610 agar cinematic menyambung; NPC lain berdiri pada lantai dasar y600.
 export const FLOOR_Y = 600
 
 export const LEVEL_ONE_NPCS = [
   // Ibu: NPC cerita di ujung jalan setapak rumah, menghadap Malin. Tidak berpatroli.
   { id: 'ibu', asset: motherAsset, x: 610, height: 128, minX: 610, maxX: 610, face: 1, walkChance: 0, actionChance: 0.15, idle: [4, 8] },
-  // Nelayan: di ujung dermaga dekat rumah, berjalan pendek lalu memakai jala.
-  { id: 'nelayan', asset: npcAssets.nelayan, x: 1250, height: 138, minX: 1200, maxX: 1320, face: -1, walkChance: 0.35, actionChance: 0.4, walkDistance: [40, 110], speed: 48, actionHold: [0.5, 1.5] },
+  // Nelayan: dermaga setelah pasar, berjalan pendek lalu memakai jala.
+  { id: 'nelayan', asset: npcAssets.nelayan, x: 5820, height: 138, minX: 5720, maxX: 5890, face: -1, walkChance: 0.35, actionChance: 0.4, walkDistance: [40, 110], speed: 48, actionHold: [0.5, 1.5] },
   // Buruh: bolak-balik di dermaga nelayan dan mengangkat peti di titik kerjanya.
-  { id: 'buruh', asset: npcAssets.buruh, x: 1760, height: 134, minX: 1680, maxX: 1960, face: 1, walkChance: 0.45, actionChance: 0.35, walkDistance: [50, 130], speed: 42, actionHold: [1, 2], crate: { spotX: 1820 } },
+  { id: 'buruh', asset: npcAssets.buruh, x: 6220, height: 134, minX: 6160, maxX: 6350, face: 1, walkChance: 0.45, actionChance: 0.35, walkDistance: [50, 130], speed: 42, actionHold: [1, 2], crate: { spotX: 6270 } },
   // Anak desa: berjalan santai di jalan kampung, sesekali menunjuk.
-  { id: 'anak', asset: npcAssets.anak, x: 4080, height: 100, minX: 3900, maxX: 4300, face: -1, walkChance: 0.6, actionChance: 0.2, idle: [1.5, 4], walkDistance: [50, 150], speed: 60 },
+  { id: 'anak', asset: npcAssets.anak, x: 1760, height: 100, minX: 1710, maxX: 1790, face: -1, walkChance: 0.6, actionChance: 0.2, idle: [1.5, 4], walkDistance: [50, 150], speed: 60 },
   // Penjual ikan: di depan lapak pasar, kebanyakan diam/menawarkan ikan.
-  { id: 'penjual', asset: npcAssets.penjual, x: 5720, height: 128, minX: 5660, maxX: 5800, face: -1, walkChance: 0.2, actionChance: 0.45, walkDistance: [20, 50], speed: 32, actionHold: [1, 2.5] },
+  { id: 'penjual', asset: npcAssets.penjual, x: 4860, height: 128, minX: 4820, maxX: 4980, face: -1, walkChance: 0.2, actionChance: 0.45, walkDistance: [20, 50], speed: 32, actionHold: [1, 2.5] },
 ]
 
 // Sheet NPC dimuat setelah scene siap dan tidak memblokir gameplay: bila gagal dimuat, NPC itu

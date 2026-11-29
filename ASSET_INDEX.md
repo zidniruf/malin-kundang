@@ -18,7 +18,7 @@ bermotif, selendang krem, baju krem sederhana, kain bawahan marun.
 
 | File (`public/assets/…`) | Ukuran px | Mode | KB | Status | Dipakai oleh |
 | --- | --- | --- | ---: | --- | --- |
-| `chapter-1/kit/*.webp` (118 elemen + 7 strip) | beragam (lihat `src/game/chapter1/kit.json`) | RGBA | ±5700 total | Aktif | World map Chapter 1 modular (gameplay + babak kampung intro), disusun `chapter1/layout.js` |
+| `chapter-1/kit/*.webp` (128 elemen + 7 strip) | beragam (lihat `src/game/chapter1/kit.json`) | RGBA | ±6800 total | Aktif | World map Chapter 1 modular (gameplay + babak kampung intro), disusun `chapter1/layout.js` |
 | `chapter-1/world/world-0.webp` … `world-3.webp` | 2052×724 (terakhir 256×724) | RGB | 527/412/528/65 | Disimpan | World map Chapter 1 lama (satu gambar per bagian); tidak dimuat lagi |
 | `backgrounds/level-1/l1-dermaga-tall.png` | 1280×849 | RGB | 1516 | Disimpan | Latar Chapter 1 satu layar sebelumnya (masih didefinisikan di `level1Assets.js` untuk `LevelOnePreview`, tidak dimuat game) |
 | `backgrounds/level-1/l1-dermaga.png` | 1280×720 | RGB | 1291 | Disimpan | Versi 16:9 sebelumnya; diganti `l1-dermaga-tall.png` |
@@ -30,6 +30,10 @@ bermotif, selendang krem, baju krem sederhana, kain bawahan marun.
 | `backgrounds/level-1/l1-village.png` | 1672×941 | RGBA | 1188 | Disimpan | Layer Level 1 lama (`level1LegacyAssets`) |
 | `characters/malin/malin-gameplay-spritesheet.png` | 2240×1400 | RGBA | 1298 | Aktif | Phaser Level 1 (`malinAssets.js`) dan adegan kampung cinematic: Malin tanpa bawaan |
 | `characters/malin/malin-opening-spritesheet.png` | 2240×840 | RGBA | 820 | Disimpan | Malin membawa buntalan (`malinOpeningAssets.js`); untuk adegan keberangkatan nanti. Adegan keseharian memakai sheet gameplay |
+| `characters/malin/malin-climb-spritesheet.png` | 2240×280 | RGBA | 305 | Aktif | Malin memanjat tali Chapter 1 (`malinAssets.js`, `RopeClimber.js`) |
+| `characters/malin/malin-pickup-spritesheet.png` | 2240×280 | RGBA | 379 | Aktif | Malin mengambil/menaruh keranjang ikan, Misi 1 |
+| `characters/malin/fish-basket-back.png` | 640×128 | RGBA | 78 | Aktif | Keranjang di punggung, 5 kemiringan (`FishDelivery.js`) |
+| `characters/enemy/shooter-plant-spritesheet.png` | 1920×440 | RGBA | 706 | Aktif | Tanaman penembak biji Chapter 1 (`SeedShooter.js`) |
 | `characters/malin/malin-spritesheet.png` | 1680×840 | RGBA | 486 | Disimpan | Sheet gameplay lama 6×3; tidak dimuat |
 | `characters/mother/mother-malin-spritesheet.png` | 800×648 | RGBA | 352 | Aktif | Ibu beranimasi: cinematic babak kampung + NPC cerita Chapter 1 |
 | `characters/mother/mother-standing.png` | 1024×1536 | RGBA | 1722 | Cadangan | Fallback bila sheet Ibu gagal dimuat (acuan desain) |
@@ -93,6 +97,14 @@ pemilik proyek.
 | `art-source/characters/malin-gameplay-spritesheet-source.png` | Sumber kedua sheet Malin (8×5, sel 198). Tidak ikut build. |
 | `art-source/characters/OPENING-SPRITESHEET-PROMPT.md` | Prompt untuk sheet opening final (buntalan). |
 | `art-source/tools/build_malin_sheets.py` | Skrip pembangun sheet gameplay & opening. |
+| `art-source/characters/malin-climb-spritesheet-source.png` | Sumber sheet memanjat (4×2, sel 362×543). Tidak ikut build. |
+| `art-source/characters/CLIMB-SPRITESHEET-PROMPT.md` | Prompt sheet memanjat. |
+| `art-source/tools/build_malin_climb_sheet.py` | Skrip pembangun sheet memanjat. |
+| `art-source/characters/malin-pickup-spritesheet-source.png`, `fish-basket-back-source.png` | Sumber sheet angkat dan keranjang gendong. Tidak ikut build. |
+| `art-source/characters/PICKUP-BASKET-SPRITESHEET-PROMPT.md`, `FISH-BASKET-BACK-PROMPT.md` | Prompt kedua aset di atas. |
+| `art-source/tools/build_malin_carry_assets.py` | Skrip pembangun sheet angkat, keranjang, dan `basketAnchors.json`. |
+| `art-source/characters/shooter-plant-spritesheet-source.png`, `SHOOTER-PLANT-SPRITESHEET-PROMPT.md` | Sumber dan prompt tanaman penembak. Tidak ikut build. |
+| `art-source/tools/build_shooter_plant_sheet.py` | Skrip pembangun sheet tanaman penembak. |
 | `art-source/characters/npc-pack-source/` | Sumber sheet Ibu + 4 NPC (4×3, sel 362), README & prompt paket. Tidak ikut build. |
 | `art-source/tools/build_npc_sheets.py` | Skrip pembangun sheet Ibu & NPC (jangkar ulang + skala 0,6). |
 | `asset-generation.json` | Prompt dan alat untuk layer `l1-*` lama. |

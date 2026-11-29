@@ -76,7 +76,7 @@ export default class OpeningVillageScene extends Phaser.Scene {
       .setOrigin(0.5, cfg.malin.feetY / cfg.malin.frameHeight)
       .setScale(cfg.malin.scale)
       .setDepth(WORLD_DEPTH.player)
-      .setFlipX(!reduced)
+      .setFlipX(true) // selalu menghadap Ibu dan rumah
       .play('malin-idle')
     this.mother = this.createMother()
     this.villagers = this.createVillagers()

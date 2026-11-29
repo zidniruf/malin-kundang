@@ -40,9 +40,21 @@ DK = 'sheets/dekorasi-nelayan.png'
 PA = 'sheets/pasar-ikan-a.png'
 PB = 'sheets/pasar-ikan-b.png'
 KP = 'sheets/kapal-perahu.png'
+TRAIL = 'sheets/jalur-tanah-akar.png'
 
 # name: (sumber, kotak atau None = seluruh gambar, skala dunia, permukaan pijakan atau None)
 PIECES = {
+    # Sheet tanah/akar tambahan dari pemilik proyek, Pasted image (7).png.
+    'trail-grass': (TRAIL, (38, 0, 703, 170), 1.0, 88),
+    'trail-flower': (TRAIL, (739, 0, 1426, 173), 1.0, 88),
+    'trail-sand': (TRAIL, (36, 180, 704, 339), 1.0, 78),
+    'trail-rocky': (TRAIL, (735, 180, 1433, 340), 1.0, 76),
+    'trail-island': (TRAIL, (7, 540, 504, 860), 0.6, 92),
+    'trail-island-flower': (TRAIL, (950, 540, 1448, 864), 0.6, 94),
+    'trail-vine-leaf': (TRAIL, (738, 534, 848, 827), 0.5, None),
+    'trail-vine': (TRAIL, (851, 534, 948, 832), 0.5, None),
+    'trail-root-bridge': (TRAIL, (516, 820, 872, 963), 0.65, 21),
+    'trail-thorns': (TRAIL, (264, 940, 611, 1086), 0.32, None),
     # --- Tanah dan dermaga (lantai yang bisa dipijak) ---
     'ground-grass': (A, (15, 19, 752, 137), 1.0, 52),
     'ground-grass-flower': (A, (785, 20, 1521, 137), 1.0, 52),
@@ -167,6 +179,10 @@ STRIP_PAD = 4
 
 # Tanah menerus (skala 1): lebar ujung kiri/kanan dalam px sumber (semak/batu penutup ujung).
 GROUNDS = {
+    'trail-grass': (140, 140),
+    'trail-flower': (140, 140),
+    'trail-sand': (140, 140),
+    'trail-rocky': (150, 150),
     'ground-grass': (150, 160),
     'ground-grass-flower': (150, 160),
     'ground-sand': (170, 170),

@@ -294,6 +294,64 @@
   }
 }
 
+/* ---------- Interaksi dan dialog misi ---------- */
+
+.ch-prompt,
+.ch-dialog {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  border: 2px solid var(--ch-gold);
+  background: linear-gradient(180deg, rgb(248 236 208 / 0.97), rgb(236 214 166 / 0.97));
+  box-shadow: 0 4px 12px rgb(40 22 6 / 0.35);
+  color: var(--ch-ink);
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  animation: ch-hint-in 0.25s ease backwards;
+}
+
+.ch-prompt {
+  top: calc(var(--safe-t) + 62px);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  min-height: 44px;
+  padding: 0.3em 1.1em;
+  border-radius: 999px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ch-prompt kbd {
+  padding: 0.05em 0.5em;
+  border-radius: 0.35em;
+  background: var(--ch-wood);
+  color: var(--ch-cream);
+  font: inherit;
+}
+
+.ch-dialog {
+  top: calc(var(--safe-t) + 62px);
+  display: grid;
+  gap: 0.25em;
+  width: min(86cqw, 36em);
+  padding: 0.7em 1.2em;
+  border-radius: 1em;
+  text-align: left;
+}
+
+.ch-dialog-name { color: #b5521a; font-weight: 700; }
+.ch-dialog-text { font-size: 1.05em; font-weight: 500; line-height: 1.35; }
+.ch-dialog-next { justify-self: end; font-size: 0.8em; opacity: 0.75; }
+
+.ch-prompt:focus-visible,
+.ch-dialog:focus-visible {
+  outline: 3px solid #ffe3a0;
+  outline-offset: 2px;
+}
+
 /* ---------- Tombol sentuh ---------- */
 /* Tombol diletakkan di bawah garis pijakan Malin (84% tinggi game), sehingga tidak menutupi
    karakter di mana pun ia berdiri. */
@@ -313,6 +371,10 @@
   display: flex;
   gap: calc(var(--size) * 0.28);
 }
+
+.ch-controls-climb { position: relative; display: flex; gap: 8px; }
+.ch-climb-label { position: absolute; bottom: calc(100% + 4px); left: 50%; translate: -50% 0; padding: 1px 10px; border-radius: 12px; background: #4f2e14cc; color: #fff3d6; font-size: 14px; }
+.ch-controls-climb .ch-pad { width: max(44px, var(--size) * .72); height: max(44px, var(--size) * .72); }
 
 .ch-pad {
   display: inline-flex;
@@ -526,6 +588,8 @@
 .ch-rotate-star--3 { top: 8%; right: 38%; width: 5px; height: 5px; opacity: 0.45; }
 
 @media (prefers-reduced-motion: reduce) {
+  .ch-prompt,
+  .ch-dialog,
   .ch-hint,
   .ch-hint.is-leaving,
   .ch-objective,

@@ -183,7 +183,7 @@ Jangan menghapusnya sebelum penggantinya berjalan dan sudah diuji.
   (`pfx`), dan mode reduced-motion tersedia. Gambar cinematic di-preload saat
   menu tampil. `public/assets/cinematic/0*-*.png` adalah duplikat lama yang
   tidak dipakai.
-- `src/App.jsx`: `stage` = `menu` | `handoff` | `game`. Saat `onStart`, PhaserGame
+- `src/App.jsx` membuka loading aset, lalu `src/Adventure.jsx`: `stage` = `menu` | `handoff` | `game`. Saat `onStart`, PhaserGame
   dipasang **di bawah** cinematic yang masih menampilkan frame terakhirnya; setelah
   scene siap, warga dimuat (`npcs-ready`, batas 2,5 detik) dan frame pertama
   dilukis (`postrender`), `onReady` melepas MainMenu/cinematic. Satu canvas
@@ -194,15 +194,16 @@ Jangan menghapusnya sebelum penggantinya berjalan dan sudah diuji.
   `game.destroy(true)`. Phaser memakai Scale.EXPAND (basis 1280×720) sehingga
   canvas memenuhi layar tanpa stretch dan tanpa backdrop blur; kamera
   (`attachLevelCamera`) selalu mengikuti Malin secara horizontal di world map
-  (7502 px), lebar terlihat 1280 px dunia; layar yang lebih tinggi dari 16:9 melihat
-  air tambahan sampai batas `WORLD.view` (tablet 4:3: lebar terlihat ±1027).
+  (7502 px), lebar pandang maksimal 1280 px dunia; layar lebih tinggi mempersempit
+  lebar pandang agar garis tanah tetap di 84% tinggi layar.
   Dev saja: `window.__MALIN_GAME__` (instance) untuk uji otomatis. HUD HTML (muncul setelah serah terima): label level (kiri atas),
   toast Chapter 1 (±3,2 detik), petunjuk kontrol (tengah atas, hilang pada input
   gerak/lompat pertama dan tidak muncul lagi), Kembali ke Menu (kanan atas). Gaya di
   `src/components/ChapterOne.css`; ukuran HUD mengikuti tinggi area game (`--gh`).
 - `src/components/TouchControls.jsx`: tombol ←/→ (kiri bawah) dan Lompat (kanan
   bawah), hanya pada `(pointer: coarse)`. Tombol diletakkan di bawah garis pijakan
-  Malin (83% tinggi game) agar tidak menutupi karakter. Capture implisit dilepas
+  Malin (84% tinggi game). Tombol naik/turun tali muncul di tengah bawah ketika
+  dekat tali (`climb-state` dari RopeClimber); A/D atau Lompat melepaskan tali. Capture implisit dilepas
   sehingga pointerleave melepas tombol dan jari dapat digeser ← ↔ →.
 - `src/components/OrientationGuard.jsx` + `useDeviceProfile.js`: perangkat sentuh
   dalam portrait → overlay "Putar Perangkat Anda" / "Putar perangkat ke mode
@@ -213,34 +214,56 @@ Jangan menghapusnya sebelum penggantinya berjalan dan sudah diuji.
   `releaseLandscape()` saat kembali ke menu.
 - `src/game/scenes/LevelOneScene.js`: satu scene prototipe: preload, world map
   (`addWorldVisuals`), animasi Malin, collision (`addWorldColliders`), respawn saat jatuh
-  ke air (y > 760 → awal lantai utama terakhir yang dilewati, memakai `body.reset`).
-  Batas jalan dunia `WORLD.walkLeft`–`walkRight`. Malin: `PLAYER_START_X` 700 (dermaga
-  Area 1), `PLAYER_SCALE` 0,53 (dipakai juga oleh intro; body Arcade ikut skala,
+  ke air atau menyentuh duri → checkpoint terakhir yang benar-benar dicapai pada
+  ketinggian lantainya (`TRAIL_CHECKPOINTS`; dapat aktif saat pergi/pulang).
+  Batas jalan dunia `WORLD.walkLeft`–`walkRight`. Malin: `PLAYER_START_X` 700 (tanah
+  dekat rumah di Area 1), `PLAYER_SCALE` 0,53 (dipakai juga oleh intro; body Arcade ikut skala,
   pijakan kaki tetap). Movement/jump (230 px/s, 440, gravitasi 1050) tidak berubah.
   Memanggil `spawnLevelOneNpcs(this)` dan `attachLevelCamera(this, player)`.
 - `src/game/chapter1/world.js` + `layout.js` + `kit.json`: world map Chapter 1 **modular** (one
   continuous side-scrolling world, ±7500 px) yang disusun dari elemen yang bisa dipakai berulang,
   bukan satu gambar panjang. `kit.json` **dibangkitkan** oleh
-  `art-source/tools/build_chapter1_kit.py` (118 elemen + 7 strip; jangan edit manual).
+  `art-source/tools/build_chapter1_kit.py` (128 elemen + 7 strip; jangan edit manual).
   `layout.js` **boleh diedit manual**: `walk()` (tanah/dermaga, x = tepi kiri, garis pijakan),
   `run()` (ulangi elemen lantai), `ground(type, x0, x1)` (tanah menerus satu jenis per daratan: ujung kiri +
   tengah diulang + ujung kanan, permukaan dan garis bawah satu baris, ujung memudar ke tile tengah, dan isian tanah
-  `ground-fill` di bawahnya sampai dasar layar sehingga tidak ada air di bawah daratan; dipakai Area 1, 4, 5), `put()` (objek, x = tengah, y = dasar; layer `far`/`back`/`prop`/
+  `ground-fill` di bawahnya sampai dasar layar sehingga tidak ada air di bawah daratan; dipakai sebelum pasar berakhir), `put()` (objek, x = tengah, y = dasar; layer `far`/`back`/`prop`/
   `front`, `s`, `flip`, `sf`, `solid`). Latar: langit gradasi (canvas texture), awan (parallax 0,12),
   strip gunung jauh/tengah/dekat, laut (bergerak pelan), dan hutan jauh sebagai TileSprite parallax;
   strip hutan di belakang daratan ditutup pohon di ujungnya. Collider = zona statis satu arah yang
-  dihitung dari `surface` setiap elemen (satu zona per elemen; `WORLD.floors` = permukaan y=600 untuk
-  respawn, `WORLD.platforms` = pijakan lain, mis. papan/tiang Dermaga Rusak). API tetap sama
+  dihitung dari `surface` setiap elemen (satu zona per elemen; `WORLD.floors` = permukaan y=600,
+  `WORLD.platforms` = pijakan lain seperti pulau akar dan tanah bertingkat). Tanah
+  bertingkat memiliki collision samping; floating platform tetap satu arah. API tetap sama
   (`WORLD`, `preloadWorld`, `addWorldVisuals(scene, range)`, `addWorldColliders`, `respawnPoint`,
   `areaAt`, `worldImageUrls`); batas 6 area, lantai y=600, `view` 77,4–847,5, dan skala karakter
   tidak berubah. `worldLayout.json` + `build_chapter1_world.py` (world lama dari 6 lukisan area)
   disimpan tetapi tidak dipakai lagi.
+- `src/game/chapter1/RopeClimber.js`: tali statis yang dapat dipanjat. W/S atau
+  panah atas/bawah dekat tali; tombol sentuh kontekstual. Gravitasi dan collision
+  platform ditangguhkan selama memanjat, lalu dipulihkan saat turun/lepas. Collider
+  disinkronkan setelah `Body.reset()` agar offset sprite tidak menimbulkan drift.
+  Belum ada ayunan atau animasi memanjat khusus (memakai animasi yang tersedia).
+- Arahan map terbaru: Rumah → Jalan Kampung → Jalur Bukit → Pasar seluruhnya tanah;
+  Dermaga Nelayan → Pelabuhan memakai kayu setelah x5600. Aset baru S10,
+  `kit-source/sheets/jalur-tanah-akar.png`, diproses menjadi `trail-*`. Lihat
+  `docs/chapter1-soil-trail.md`; misi ikan/jual-beli belum diimplementasikan.
+  Area sebelum x5600 memakai hutan/gunung dan lembah bergradasi; seluruh lapisan
+  air mulai di `COAST_START` dengan scroll factor 1. Bangunan besar dipisahkan
+  dari area rintangan, lapak diberi jarak, segmen tanah bersambung tanpa overlap
+  horizontal dan cap pendek diskalakan agar tidak menumpuk. Layout hybrid:
+  tanah bawah menerus sampai x2250, platform opsional y290 (ruang bawah akar
+  ±203 px), lalu jurang wajib x2860–3210 dengan dua pulau tanah y280 dan tali
+  di kedua ujung. Pijakan bukit y480/y540 memakai `fill: false`,
+  sehingga tidak ada kolom tanah cokelat di bawahnya. Tanah bawah berumput
+  yang terpisah tetap dipertahankan; tinggi platform tidak menentukan isian.
 - `src/game/levelFraming.js`: `LEVEL_VIEW` dan `levelView()` (zoom/pusat kamera
   untuk ukuran layar apa pun; garis pijakan tetap di 84% tinggi layar) dipakai
   bersama oleh LevelOneScene dan OpeningVillageScene agar akhir intro identik
   dengan gameplay. Tinggi pandang dibatasi jarak tanah ke batas atas/bawah
   gambar, bukan tinggi gambar penuh; tablet mempersempit lebar pandang sehingga
-  area tanah/air di bawah tidak bertambah. Kamera hanya mengikuti gerak horizontal.
+  area tanah/air di bawah tidak bertambah. Gameplay juga menggeser kamera ke atas
+  secara halus saat kepala mendekati 20% sisi atas layar, dibatasi langit y0,
+  lalu kembali ke framing 84% di tanah utama; tidak mengikuti jatuh ke jurang.
   Pada cinematic di perangkat sentuh/layar pendek, tanah juga dijaga di 84%
   sepanjang zoom dan transisi ke gameplay. Dialog/narasi adegan kampung tampil
   di atas karakter dan tombol Lewati Cinematic di kanan bawah; posisi teks shot
@@ -524,3 +547,9 @@ petunjuk dan penyempurnaan menu/mobile, tantangan serta misi Level 1,
 interaksi NPC/dialog, Poin Kebajikan dan feedback, lalu Level 2–3 dan alur
 akhir. Ketentuan wajib PRD tetap berlaku; prototipe gerakan belum memenuhi
 kriteria satu level edukatif selesai.
+
+Arahan visual terbaru (27 November 2026): semua `trail-root-bridge` menyamping
+dihapus dari layout, tali vertikal tetap bisa dipanjat. Pulau kedua di x3120
+y280 menyediakan pijakan penyeberangan. `world.js` memakai masker alpha pada
+tepi atas/bawah tekstur hutan dan dasar pegunungan untuk menghilangkan garis potong antarlapisan;
+canvas texture dibuat sekali dan dipakai ulang, tanpa mengubah aset sumber.
