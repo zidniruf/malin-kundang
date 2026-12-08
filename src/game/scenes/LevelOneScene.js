@@ -26,6 +26,13 @@ const FALL_RESET_Y = GROUND_Y + 160
 export const PLAYER_SCALE = 0.53
 const MOVE_SPEED = 230
 const JUMP_SPEED = 440
+// Pose di udara dipilih dari kecepatan vertikal (bukan animasi sekali putar yang berjongkok di
+// udara): naik = badan meregang, puncak = lutut ditekuk, turun = kaki menjulur ke tanah.
+const AIR_FRAMES = { rise: 26, apex: 27, fall: 29, land: 30 }
+const APEX_SPEED = 160 // |vy| di bawah ini = sekitar puncak lompatan
+const AIR_POSE_DELAY = 90 // ms: turun sedikit (ujung titian, tepi papan) tidak langsung berpose jatuh
+const LAND_MIN_AIR = 220 // ms di udara sebelum pose mendarat dipakai
+const LAND_HOLD = { still: 120, moving: 60 } // ms pose mendarat (lebih singkat bila langsung berjalan)
 
 export default class LevelOneScene extends Phaser.Scene {
   constructor() {
@@ -144,11 +151,34 @@ export default class LevelOneScene extends Phaser.Scene {
     this.player.setVelocityX(direction * MOVE_SPEED)
     if (direction !== 0) this.player.setFlipX(direction < 0)
 
+    const now = this.time.now
     if (jumpPressed && grounded) {
       this.player.setVelocityY(-JUMP_SPEED)
-      this.player.play('malin-jump', true)
+      this.airSince = now
+      this.jumped = true
+      this.showFrame(AIR_FRAMES.rise)
     } else if (grounded) {
-      this.player.play(direction === 0 ? 'malin-idle' : 'malin-walk', true)
+      if (this.airSince !== null && this.airSince !== undefined) {
+        if (now - this.airSince >= LAND_MIN_AIR) this.landedAt = now
+        this.airSince = null
+        this.jumped = false
+      }
+      const hold = direction === 0 ? LAND_HOLD.still : LAND_HOLD.moving
+      if (this.landedAt !== undefined && now - this.landedAt < hold) this.showFrame(AIR_FRAMES.land)
+      else this.player.play(direction === 0 ? 'malin-idle' : 'malin-walk', true)
+    } else {
+      this.airSince ??= now
+      if (this.jumped || now - this.airSince >= AIR_POSE_DELAY) {
+        const vy = this.player.body.velocity.y
+        this.showFrame(vy < -APEX_SPEED ? AIR_FRAMES.rise : vy > APEX_SPEED ? AIR_FRAMES.fall : AIR_FRAMES.apex)
+      }
     }
+  }
+
+  // Frame tunggal dari sheet gameplay (menghentikan animasi yang sedang berjalan).
+  showFrame(frame) {
+    const { player } = this
+    if (player.anims.isPlaying) player.anims.stop()
+    if (player.texture.key !== malinAsset.key || String(player.frame.name) !== String(frame)) player.setTexture(malinAsset.key, frame)
   }
 }
