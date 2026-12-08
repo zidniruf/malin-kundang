@@ -20,11 +20,11 @@
 export const FLOOR_Y = 600
 export const HORIZON_Y = 455
 export const COAST_START = 5600
-export const WORLD_WIDTH = 8202
+export const WORLD_WIDTH = 8900
 export const WORLD_HEIGHT = 849
 // Rentang vertikal yang selalu tertutup gambar (dipakai framing kamera, levelFraming.js).
 export const VIEW = { top: 77.4, bottom: 847.5 }
-export const WALK_BOUNDS = { left: 120, right: 8180 }
+export const WALK_BOUNDS = { left: 120, right: 8880 }
 
 // Rumah → jalur tanah → pasar → dermaga kayu → pelabuhan.
 export const AREAS = [
@@ -55,7 +55,7 @@ export const BACKDROP = {
     ['cloud-wisp-01', 1900, 150], ['cloud-large-02', 2500, 200], ['cloud-small-02', 3050, 120],
     ['cloud-medium-01', 3600, 230], ['cloud-wisp-02', 4150, 175], ['cloud-large-01', 4750, 190],
     ['cloud-small-01', 5300, 140], ['cloud-medium-02', 5900, 240], ['cloud-wisp-01', 6450, 140],
-    ['cloud-large-02', 7050, 215], ['cloud-small-02', 7600, 120], ['cloud-medium-01', 8150, 220],
+    ['cloud-large-02', 7050, 215], ['cloud-small-02', 7600, 120], ['cloud-medium-01', 8150, 220], ['cloud-wisp-02', 8700, 160],
   ],
   cloudSf: 0.12,
 }
@@ -157,15 +157,25 @@ put('fg-pier-post-near', 6140, 905, { layer: 'front' })
 walk('dock-long', 7000)
 walk('dock-rope', 7740)
 walk('dock-short', 8070)
+walk('dock-long', 8440)
 put('boat-fishing', 7180, 552, { layer: 'back', flip: true, s: 0.6 })
-// Kapal dagang bersandar dengan dek (y≈540) lebih tinggi dari dermaga. Titian dari x≈7330 naik ke
-// dek dan palka di x 7900 dipasang ShipDeck.js; tinggi dek di sana harus sama dengan gambar ini.
-put('ship-sail', 7870, 632, { layer: 'back' })
-put('sacks', 7230, 604) // tumpukan karung muatan (Chapter1Story SACK_PILE_X), di depan kaki titian
+// Kapal dagang bersandar dengan dek (y≈540) lebih tinggi dari dermaga. Titian dari x≈7680 naik ke
+// dek dan palka di x 8250 dipasang ShipDeck.js; tinggi dek di sana harus sama dengan gambar ini.
+put('ship-sail', 8220, 632, { layer: 'back' })
+put('sacks', 7230, 604) // tumpukan karung muatan (Chapter1Story SACK_PILE_X)
 put('anchor', 6905, 604)
+// Jalur angkut karung dari tumpukan ke kaki titian.
+put('barrels', 7400, 604)
+put('rope-coil', 7470, 604)
+put('crate-stack', 7560, 604, { s: 0.8 })
 // Dermaga di bawah dek sengaja kosong: benda di sana menutupi kaki Malin saat berdiri di dek.
-put('flag', 8150, 604)
-put('fg-pier-post-near', 7600, 910, { layer: 'front' })
+// Ujung dermaga sesudah kapal.
+put('buoys', 8620, 604)
+put('crates', 8700, 604)
+put('barrels', 8790, 604)
+put('flag', 8860, 604)
+put('fg-pier-post-near', 7520, 910, { layer: 'front' })
+put('fg-pier-post-near', 8640, 910, { layer: 'front' })
 
 // top/bottom = batas pijakan saat memanjat. Gambar boleh menggantung lebih panjang.
 export const CLIMBABLE_ROPES = [

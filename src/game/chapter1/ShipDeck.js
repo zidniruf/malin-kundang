@@ -11,13 +11,12 @@ import { WORLD_DEPTH } from './world'
 // tinggi ia tetap berjalan di dermaga.
 const base = import.meta.env.BASE_URL
 const DOCK_Y = 604 // dasar papan titian bertumpu di permukaan dermaga (lantai pijakan y=600)
-export const DECK = { x0: 7555, x1: 8140, y: 540 } // gambar kapal 'ship-sail' di layout.js
-const GANGWAY_TOP_X = 7600 // ujung atas garis pijakan titian, sudah di atas dek
-export const HATCH = { x: 7900, y: DECK.y + 3, width: 150 }
-const SNAP_ABOVE = 10 // px kaki di atas garis titian yang masih ditempelkan (menuruni titian, mendarat)
-const SNAP_BELOW = 6 // px kaki di bawah garis saat mendarat dari lompatan
-const HOLD = 24 // px dari garis yang masih ditahan bila frame sebelumnya sudah di titian
+export const DECK = { x0: 7905, x1: 8490, y: 540 } // gambar kapal 'ship-sail' di layout.js
+const GANGWAY_TOP_X = 7950 // ujung atas garis pijakan titian, sudah di atas dek
+export const HATCH = { x: 8250, y: DECK.y + 3, width: 150 }
+const SNAP_ABOVE = 10 // px kaki di atas garis yang masih ditempelkan saat mendarat / naik dari kaki titian
 const FOOT_ZONE = 40 // px pertama titian: dari dermaga Malin langsung naik (langkah ±16 px)
+const DECK_LEAD = 60 // px di atas dek sesudah ujung titian yang masih ditempel datar (serah terima ke pijakan dek)
 const SURFACE_THICKNESS = 32
 
 const GANGWAY_KEY = 'c1-cargo-gangway'
@@ -70,28 +69,34 @@ export default class ShipDeck {
   }
 
   // Panggil di awal update scene, sebelum logika gerak dan misi membaca status pijakan.
+  // Aturan tidak bergantung pada jarak per frame (HP lambat bisa melompati puluhan px per frame):
+  //   - sudah di titian: tetap menempel sampai melompat atau keluar dari ujung titian;
+  //   - naik dari dermaga: di zona kaki titian, atau baru melewatinya dari kiri;
+  //   - mendarat dari lompatan: kaki melewati garis titian dari atas sejak frame sebelumnya.
   update() {
     const { player } = this
     const { body } = player
     const wasOnRamp = this.onRamp
     const lastX = this.lastX ?? player.x
+    const lastGap = this.lastGap
     this.lastX = player.x
+    this.lastGap = null
     this.onRamp = false
-    if (player.x < GANGWAY.x0 || player.x > GANGWAY.x1 || body.velocity.y < 0) return
-    const t = (player.x - GANGWAY.x0) / (GANGWAY.x1 - GANGWAY.x0)
+    if (player.x < GANGWAY.x0 || player.x > GANGWAY.x1 + DECK_LEAD || body.velocity.y < 0) return
+    // Sesudah ujung atas garisnya datar setinggi dek: Malin diserahkan ke dek tepat di permukaannya,
+    // bukan beberapa px di bawahnya (pijakan satu arah tidak akan menahannya).
+    const t = Math.min(1, (player.x - GANGWAY.x0) / (GANGWAY.x1 - GANGWAY.x0))
     const lineY = GANGWAY.y0 + (GANGWAY.y1 - GANGWAY.y0) * t
-    const gap = lineY - body.bottom
-    // Frame bisa melompati beberapa px (HP lambat): batas bawah longgar di kaki titian dan selama
-    // Malin sudah berada di titian; di bagian lain hanya mendarat dari atas.
-    // Kaki titian: berada di zona kaki, atau baru saja melewatinya dari kiri (frame panjang).
-    const atFoot = Math.min(player.x, lastX) <= GANGWAY.x0 + FOOT_ZONE && body.bottom <= DOCK_Y + 1
-    const above = wasOnRamp ? HOLD : SNAP_ABOVE
-    const below = wasOnRamp ? HOLD : atFoot ? DOCK_Y + 1 - lineY : SNAP_BELOW
-    if (gap > above || gap < -below) return
+    const gap = lineY - body.bottom // > 0: kaki di atas garis
+    this.lastGap = gap
+    const fromDock = Math.min(player.x, lastX) <= GANGWAY.x0 + FOOT_ZONE && body.bottom <= DOCK_Y + 1
+    const landed = lastGap !== null && lastGap !== undefined && lastGap >= -2 && gap <= SNAP_ABOVE
+    if (!wasOnRamp && !landed && !(fromDock && gap <= SNAP_ABOVE)) return
     // Hanya sprite: body membaca posisinya di langkah physics berikut. Mengubah body juga akan
     // ditambahkan lagi ke sprite oleh postUpdate Arcade (geser ganda).
     player.y += gap
     player.setVelocityY(0)
+    this.lastGap = 0
     this.onRamp = true
   }
 
