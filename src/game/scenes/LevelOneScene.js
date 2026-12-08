@@ -4,7 +4,7 @@ import { malinAsset, malinAnimations, malinClimbAsset } from '../malinAssets'
 import PlayerControls from '../PlayerControls'
 import { preloadAsset } from '../preloadAsset'
 import { spawnLevelOneNpcs } from '../npc/levelOneNpcs'
-import FishDelivery, { preloadFishDelivery } from '../chapter1/FishDelivery'
+import Chapter1Story, { preloadChapter1Story } from '../chapter1/Chapter1Story'
 import Chapter1Progress, { readDevSection } from '../chapter1/chapter1State'
 import SeedShooters, { preloadSeedShooters } from '../chapter1/SeedShooter'
 import RopeClimber from '../chapter1/RopeClimber'
@@ -48,7 +48,7 @@ export default class LevelOneScene extends Phaser.Scene {
       frameWidth: malinClimbAsset.frameWidth,
       frameHeight: malinClimbAsset.frameHeight,
     })
-    preloadFishDelivery(this)
+    preloadChapter1Story(this)
     preloadSeedShooters(this)
   }
 
@@ -84,7 +84,7 @@ export default class LevelOneScene extends Phaser.Scene {
     this.player.setFlipX(spawn.face < 0).play('malin-idle')
     this.controls = new PlayerControls(this)
     this.ropeClimber = new RopeClimber(this, this.player, JUMP_SPEED)
-    this.fishDelivery = new FishDelivery(this, this.player, this.progress)
+    this.story = new Chapter1Story(this, this.player, this.progress)
     this.seedShooters = new SeedShooters(this, this.player, WORLD_DEPTH.prop)
     this.hazardCooldown = 0
     // Checkpoint terdekat di belakang titik mulai.
@@ -105,6 +105,7 @@ export default class LevelOneScene extends Phaser.Scene {
     const point = this.checkpoint
     this.ropeClimber.release()
     this.seedShooters.clear()
+    this.story.onRespawn()
     this.player.body.reset(point.x, point.y - 10)
     this.hazardCooldown = this.time.now + 800
   }
@@ -125,7 +126,7 @@ export default class LevelOneScene extends Phaser.Scene {
     if (this.seedShooters.update(delta, Boolean(this.ropeClimber.rope)) && this.time.now >= this.hazardCooldown) this.respawn()
     const nearby = this.ropeClimber.nearby()
     const input = this.controls.read({ canClimb: Boolean(nearby) })
-    if (this.fishDelivery.update(input, Boolean(this.ropeClimber.rope))) return
+    if (this.story.update(input, Boolean(this.ropeClimber.rope))) return
     if (this.ropeClimber.update(input, delta, nearby)) return
     const { direction, jumpPressed } = input
     const grounded = this.player.body.blocked.down || this.player.body.touching.down

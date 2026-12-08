@@ -5,8 +5,10 @@ Jalankan dari root proyek:  python3 art-source/tools/build_malin_carry_assets.py
 
 Masukan : art-source/characters/malin-pickup-spritesheet-source.png (4x2, sel 362x543)
           art-source/characters/fish-basket-back-source.png
+          art-source/characters/sack-back-source.png (karung pelabuhan, hasil SACK-BACK-PROMPT.md)
 Keluaran: public/assets/characters/malin/malin-pickup-spritesheet.png (8x1, sel 280)
           public/assets/characters/malin/fish-basket-back.png (5 kemiringan, sel 128, jangkar di tengah)
+          public/assets/characters/malin/sack-back.png (format sama; memakai basketAnchors.json yang sama)
           src/game/chapter1/basketAnchors.json: [x, y, frame miring] punggung per frame sheet Malin
 
 Frame angkat dijangkar pada tumit dan pijakan yang sama dengan frame idle gameplay, sehingga
@@ -74,23 +76,35 @@ def build_pickup(idle):
     sheet.save(OUT / 'malin-pickup-spritesheet.png', optimize=True)
 
 
-def build_basket():
-    image = clean(Image.open(SRC / 'fish-basket-back-source.png').convert('RGBA'))
+def build_back(source, out_name, height=BASKET_H, origin=BASKET_ORIGIN, solidify=False):
+    """Bawaan di punggung: 5 kemiringan, titik tempel (sisi yang menempel punggung) di tengah sel."""
+    image = clean(Image.open(SRC / source).convert('RGBA'))
+    if solidify:  # sumber generator baru: alpha 250-254 digenapkan agar tidak sedikit tembus pandang
+        image.putalpha(image.getchannel('A').point(lambda a: 255 if a >= 250 else a))
     image = image.crop(image.getbbox())
     ss = 4
-    big = resize(image, (round(image.width * BASKET_H * ss / image.height), BASKET_H * ss))
+    big = resize(image, (round(image.width * height * ss / image.height), height * ss))
     half = TILT_CELL * ss // 2
     frames = []
     for tilt in TILTS:
         pad = Image.new('RGBA', (half * 2, half * 2), (0, 0, 0, 0))
-        pad.paste(big, (round(half - big.width * BASKET_ORIGIN[0]), round(half - big.height * BASKET_ORIGIN[1])))
+        pad.paste(big, (round(half - big.width * origin[0]), round(half - big.height * origin[1])))
         pad = pad.convert('RGBa').rotate(-tilt, resample=Image.BICUBIC).convert('RGBA')
         frames.append(resize(pad, (TILT_CELL, TILT_CELL)))
     sheet = Image.new('RGBA', (TILT_CELL * len(frames), TILT_CELL), (0, 0, 0, 0))
     for i, frame in enumerate(frames):
         sheet.paste(frame, (i * TILT_CELL, 0))
-    sheet.save(OUT / 'fish-basket-back.png', optimize=True)
+    sheet.save(OUT / out_name, optimize=True)
     return frames
+
+
+def build_basket():
+    return build_back('fish-basket-back-source.png', 'fish-basket-back.png')
+
+
+# Karung: sisi datar (tanpa tali) di 0,67 lebar; sedikit lebih tinggi dari keranjang.
+SACK_H = 78
+SACK_ORIGIN = (0.66, 0.42)
 
 
 def back_anchor(frame):
@@ -130,6 +144,7 @@ def main():
     climb = cells(OUT / 'malin-climb-spritesheet.png')
     build_pickup(gameplay[0])
     basket = build_basket()
+    build_back('sack-back-source.png', 'sack-back.png', SACK_H, SACK_ORIGIN, solidify=True)
     data = {'malin': steady([back_anchor(f) for f in gameplay], [(0, 8), (8, 16), (36, 40)]),
             'malin-climb': steady([back_anchor(f) for f in climb], [(0, 8)])}
     (ROOT / 'src/game/chapter1/basketAnchors.json').write_text(json.dumps(data) + '\n')

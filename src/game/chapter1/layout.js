@@ -90,7 +90,7 @@ put('drying-rack', 560, LAND_BASE, { layer: 'back' })
 put('plant-hibiscus', 395, LAND_BASE + 10, { layer: 'back' })
 put('tree-coconut-small', 900, LAND_BASE, { layer: 'back', flip: true, s: 0.78 })
 ground('trail-grass', -150, 2250)
-put('basket-fish', 520, 606, { s: 0.55 }) // keranjang Misi 1 (FishDelivery), disembunyikan saat dibawa
+put('basket-fish', 520, 606, { s: 0.55 }) // keranjang Misi 1 (Chapter1Story), disembunyikan saat dibawa
 put('mats', 770, 604, { s: 0.8 })
 put('tree-shade-b', 1200, LAND_BASE, { layer: 'back', s: 0.68 })
 put('fg-plant-coastal-01', 60, 880, { layer: 'front' })
@@ -154,10 +154,11 @@ put('boat-fishing', 7320, 552, { layer: 'back', flip: true, s: 0.6 })
 put('ship-sail', 7870, 712, { layer: 'back' })
 put('obstacle-cargo-stack', 7220, 604)
 put('anchor', 7360, 604)
-put('obstacle-barrel', 7510, 604)
-put('sacks', 7630, 604)
+put('sacks', 7450, 604) // tumpukan karung muatan (Chapter1Story SACK_PILE_X)
+put('obstacle-barrel', 7540, 604)
+put('crates', 7630, 604)
 put('flag', 7780, 604)
-put('crates', 8000, 604)
+// x 7870–7970: papan muat di tengah lambung kapal; karung yang dimuat Malin bertumpuk di sini.
 put('fg-pier-post-near', 7600, 910, { layer: 'front' })
 
 // top/bottom = batas pijakan saat memanjat. Gambar boleh menggantung lebih panjang.

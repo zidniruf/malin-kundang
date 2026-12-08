@@ -243,17 +243,27 @@ Jangan menghapusnya sebelum penggantinya berjalan dan sudah diuji.
   platform ditangguhkan selama memanjat, lalu dipulihkan saat turun/lepas. Collider
   disinkronkan setelah `Body.reset()` agar offset sprite tidak menimbulkan drift.
   Belum ada ayunan atau animasi memanjat khusus (memakai animasi yang tersedia).
+- `src/game/chapter1/Chapter1Story.js` (dulu `FishDelivery.js`): satu pengendali misi hari
+  pertama sehingga HUD hanya menerima satu `mission-state`. Langkah: talk → take → carry (Ibu,
+  keranjang, penjual) → fisher → floats → net (nelayan, 3 pelampung yang terambil saat disentuh,
+  perbaiki jaring + tawaran) → captain → sacks → home (kapten, muat 3 karung ke kapal, lalu
+  tujuan pulang; cinematic rumah belum ada). Bawaan di punggung (keranjang/karung) memakai
+  `basketAnchors.json` yang sama. Interaksi baru untuk tombol Aksi: `repair` (Perbaiki) dan
+  `load` (Muat). Langkah awal diturunkan dari progres sehingga `?bagian=` bekerja.
+- `src/game/chapter1/items.js`: gambar item Chapter 1 (`public/assets/chapter-1/items/`, dibangun
+  `art-source/tools/build_chapter1_items.py`): pelampung misi nelayan dan 6 item cerita
+  (selendang, koin, bekal ikan, caping, bakul, kantong uang) untuk tas nanti.
 - `src/game/chapter1/chapter1State.js`: satu-satunya sumber progres Chapter 1
   (`Chapter1Progress`, struktur PRD_Chapter1 §10.1). Misi menulis lewat
   `progress.set()`; setiap perubahan dikirim ke React lewat event `chapter1-state`.
   `SECTIONS` mendefinisikan titik mulai tiap bagian (state + spawn). Mode dev
-  `?bagian=<id>` (mis. `?bagian=nelayan`) melewati menu/intro dan memulai bagian itu;
+  `?bagian=<id>` (`antar-ikan`, `nelayan`, `pelabuhan`) melewati menu/intro dan memulai bagian itu;
   id yang salah dicatat di konsol dan game kembali ke menu. Tambahkan entri
   `SECTIONS` setiap kali bagian cerita baru dibuat.
 - Arahan map terbaru: Rumah → Jalan Kampung → Jalur Bukit → Pasar seluruhnya tanah;
   Dermaga Nelayan → Pelabuhan memakai kayu setelah x5600. Aset baru S10,
   `kit-source/sheets/jalur-tanah-akar.png`, diproses menjadi `trail-*`. Lihat
-  `docs/chapter1-soil-trail.md`. Misi antar ikan ada di `FishDelivery.js`; berjualan pindah ke Chapter 2.
+  `docs/chapter1-soil-trail.md`. Misi hari pertama ada di `Chapter1Story.js`; berjualan pindah ke Chapter 2.
   Area sebelum x5600 memakai hutan/gunung dan lembah bergradasi; seluruh lapisan
   air mulai di `COAST_START` dengan scroll factor 1. Bangunan besar dipisahkan
   dari area rintangan, lapak diberi jarak, segmen tanah bersambung tanpa overlap

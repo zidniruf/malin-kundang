@@ -33,11 +33,18 @@ export const npcAssets = {
   nelayan: sheet('npc-nelayan', 'npc/npc-nelayan.png', { walkFps: 6, actionFps: 3, actionRepeat: 1 }),
   buruh: sheet('npc-buruh-pelabuhan', 'npc/npc-buruh-pelabuhan.png', { walkFps: 5, actionFps: 3 }),
   penjual: sheet('npc-penjual-ikan', 'npc/npc-penjual-ikan.png', { walkFps: 5, actionFps: 3 }),
+  // Kapten kapal dagang (8 Des 2026): baris 3 = bicara, menunjuk kapal, tangan di dada, tertawa.
+  kapten: sheet('npc-kapten-kapal', 'npc/npc-kapten-kapal.png', { walkFps: 6, actionFps: 2 }),
 }
 
 // Penjual berbicara: tangan terulur (frame 11) bergantian dengan berdiri memegang keranjang.
 npcAssets.penjual.anims.talk = {
   key: 'npc-penjual-ikan-talk', frames: [8, 11, 11, 11], frameRate: 3, repeat: -1,
+}
+
+// Kapten berbicara: tangan terbuka dan menunjuk ke kapal bergantian.
+npcAssets.kapten.anims.talk = {
+  key: 'npc-kapten-kapal-talk', frames: [8, 8, 9, 9, 8, 10], frameRate: 3, repeat: -1,
 }
 
 // Tanaman penembak (kantong semar), menghadap kiri. Dibangun build_shooter_plant_sheet.py.

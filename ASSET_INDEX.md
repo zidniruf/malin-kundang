@@ -36,7 +36,8 @@ bermotif, selendang krem, baju krem sederhana, kain bawahan marun.
 | `characters/malin/malin-opening-spritesheet.png` | 2240×840 | RGBA | 1020 | Disimpan | Malin membawa buntalan (`malinOpeningAssets.js`), ilustrasi final 8 Des 2026; untuk adegan pamit dan naik kapal (Chapter 1 §5.5, §5.7). Adegan keseharian memakai sheet gameplay |
 | `characters/malin/malin-climb-spritesheet.png` | 2240×280 | RGBA | 305 | Aktif | Malin memanjat tali Chapter 1 (`malinAssets.js`, `RopeClimber.js`) |
 | `characters/malin/malin-pickup-spritesheet.png` | 2240×280 | RGBA | 379 | Aktif | Malin mengambil/menaruh keranjang ikan, Misi 1 |
-| `characters/malin/fish-basket-back.png` | 640×128 | RGBA | 78 | Aktif | Keranjang di punggung, 5 kemiringan (`FishDelivery.js`) |
+| `characters/malin/fish-basket-back.png` | 640×128 | RGBA | 78 | Aktif | Keranjang di punggung, 5 kemiringan (`Chapter1Story.js`) |
+| `characters/malin/sack-back.png` | 640×128 | RGBA | 57 | Aktif | Karung di punggung saat muat karung di pelabuhan, 5 kemiringan (`Chapter1Story.js`) |
 | `characters/enemy/shooter-plant-spritesheet.png` | 1920×440 | RGBA | 706 | Aktif | Tanaman penembak biji Chapter 1 (`SeedShooter.js`) |
 | `characters/malin/malin-spritesheet.png` | 1680×840 | RGBA | 486 | Disimpan | Sheet gameplay lama 6×3; tidak dimuat |
 | `characters/mother/mother-malin-spritesheet.png` | 800×648 | RGBA | 352 | Aktif | Ibu beranimasi: cinematic babak kampung + NPC cerita Chapter 1 |
@@ -45,6 +46,9 @@ bermotif, selendang krem, baju krem sederhana, kain bawahan marun.
 | `characters/npc/npc-buruh-pelabuhan.png` | 800×648 | RGBA | 327 | Aktif | NPC ambient Chapter 1 (peti = frame `crate`) |
 | `characters/npc/npc-nelayan.png` | 800×648 | RGBA | 338 | Aktif | NPC ambient Chapter 1 |
 | `characters/npc/npc-penjual-ikan.png` | 800×648 | RGBA | 370 | Aktif | NPC ambient Chapter 1 |
+| `characters/npc/npc-kapten-kapal.png` | 800×648 | RGBA | 309 | Aktif | Kapten kapal dagang, pemberi tugas muat karung (pelabuhan) |
+| `chapter-1/items/pelampung.webp` | 50×52 | RGBA | 5 | Aktif | Pelampung hanyut misi nelayan |
+| `chapter-1/items/{selendang,koin,bekal-ikan,caping,bakul,kantong-uang}.webp` | ±112 px | RGBA | 10–19 | Disimpan | Item cerita + ikon tas (`items.js`); dipakai saat tas dan jalan rusak dibuat |
 | `cinematic/01-sky.png` | 1672×941 | RGB | 1592 | Duplikat, tidak dipakai | Salinan identik aset `opening/` |
 | `cinematic/02-clouds.png` | 1672×941 | RGBA | 2061 | Duplikat, tidak dipakai | Salinan identik aset `opening/` |
 | `cinematic/03-village-mountains.png` | 1672×941 | RGBA | 1063 | Duplikat, tidak dipakai | Salinan identik aset `opening/` |
@@ -104,7 +108,8 @@ pemilik proyek.
 | `art-source/characters/malin-climb-spritesheet-source.png` | Sumber sheet memanjat (4×2, sel 362×543). Tidak ikut build. |
 | `art-source/characters/CLIMB-SPRITESHEET-PROMPT.md` | Prompt sheet memanjat. |
 | `art-source/tools/build_malin_climb_sheet.py` | Skrip pembangun sheet memanjat. |
-| `art-source/characters/malin-pickup-spritesheet-source.png`, `fish-basket-back-source.png` | Sumber sheet angkat dan keranjang gendong. Tidak ikut build. |
+| `art-source/characters/malin-pickup-spritesheet-source.png`, `fish-basket-back-source.png`, `sack-back-source.png` | Sumber sheet angkat, keranjang, dan karung gendong. Tidak ikut build. |
+| `art-source/chapter-1/items-source.png` | Sumber 6 item Chapter 1 (3×2). Tidak ikut build. |
 | `art-source/characters/PICKUP-BASKET-SPRITESHEET-PROMPT.md`, `FISH-BASKET-BACK-PROMPT.md` | Prompt kedua aset di atas. |
 | `art-source/tools/build_malin_carry_assets.py` | Skrip pembangun sheet angkat, keranjang, dan `basketAnchors.json`. |
 | `art-source/characters/shooter-plant-spritesheet-source.png`, `SHOOTER-PLANT-SPRITESHEET-PROMPT.md` | Sumber dan prompt tanaman penembak. Tidak ikut build. |

@@ -8,7 +8,7 @@
 **Framework:** React + Vite  
 **Platform:** Web Desktop, Tablet, dan Mobile Landscape  
 **Gameplay Perspective:** 2D / 2.5D Side-Scrolling  
-**Versi Dokumen:** 1.1 (8 Desember 2026)  
+**Versi Dokumen:** 1.2 (8 Desember 2026)  
 **Status:** Acuan implementasi dan pengujian
 
 ### Riwayat perubahan
@@ -16,6 +16,7 @@
 | Versi | Tanggal | Perubahan |
 |---|---|---|
 | 1.0 | 27 November 2026 | Rancangan awal: antar ikan, berjualan, bantu nelayan, pelabuhan, pamit. |
+| 1.2 | 8 Desember 2026 | Bagian 3b baru "Membantu di Pelabuhan": nelayan mengarahkan Malin ke kapten; kapten menguji Malin memuat 3 karung lalu menyebut kapal berangkat besok pagi. Dialog nelayan disesuaikan dengan implementasi; dialog kapten di Bagian 7 menyambung hari pertama. |
 | 1.1 | 8 Desember 2026 | Misi berjualan dipindah ke Chapter 2. Alur baru: antar ikan → bantu nelayan → tawaran merantau → pulang, minta izin, tidur (cinematic) → pagi berangkat lewat jalan rusak sambil mengumpulkan item → pamit pedagang ikan dan bekal → naik kapal. Ditambah Poin Kebajikan, tas item, dan kontrol mobile terbaru. Ukuran world disesuaikan dengan kode. |
 
 ---
@@ -160,7 +161,7 @@ Malin Kundang adalah pemuda sederhana yang tinggal bersama ibunya di sebuah kamp
 
 Suatu pagi, Ibu meminta Malin mengantarkan hasil tangkapan ikan ke pasar. Malin melewati jalan kampung dan jalur bukit sampai keranjang ikan tiba di tangan pedagang.
 
-Setelah itu Malin melewati dermaga dan membantu seorang nelayan mengumpulkan pelampung jaring yang terlepas. Sebagai balasan, nelayan bercerita tentang pemuda kampung yang berhasil di pulau seberang, lalu memberi tahu bahwa sebuah kapal dagang membutuhkan awak dan akan berangkat **besok pagi**.
+Setelah itu Malin melewati dermaga dan membantu seorang nelayan mengumpulkan pelampung jaring yang terlepas. Sebagai balasan, nelayan bercerita tentang pemuda kampung yang berhasil di pulau seberang, lalu memberi tahu bahwa kapal dagang di pelabuhan sedang mencari awak. Di pelabuhan, kapten menguji kesungguhan Malin dengan memintanya memuat karung dagangan ke kapal. Puas melihat Malin bekerja, kapten memberi tahu bahwa kapal berangkat **besok pagi**.
 
 Malin pulang dan meminta izin kepada ibunya. Dengan berat hati Ibu merestui, dan Malin berjanji tidak akan melupakan Ibu. Malam itu badai datang.
 
@@ -171,7 +172,8 @@ Keesokan paginya Malin berangkat. Jalan kampung rusak akibat badai. Di sepanjang
 1. Ibu meminta Malin mengantarkan ikan ke pasar.
 2. Malin mengantarkan ikan ke pasar.
 3. Malin membantu nelayan mengumpulkan pelampung.
-4. Nelayan menceritakan peluang merantau dan kapal yang berangkat besok pagi.
+4. Nelayan menceritakan peluang merantau dan mengarahkan Malin ke kapten kapal.
+4b. Malin membantu memuat karung di pelabuhan; kapten mengajak Malin ikut berlayar besok pagi.
 5. Malin pulang (cinematic).
 6. Malin meminta izin kepada Ibu (cinematic + pilihan dialog).
 7. Malin tidur; malam badai (cinematic).
@@ -182,13 +184,14 @@ Keesokan paginya Malin berangkat. Jalan kampung rusak akibat badai. Di sepanjang
 
 # 5. GAMEPLAY REQUIREMENTS
 
-Chapter 1 terdiri dari tiga bagian gameplay utama, disambung cinematic dan dialog.
+Chapter 1 terdiri dari empat bagian gameplay utama, disambung cinematic dan dialog. Implementasi hari pertama (5.1–5.3b) ada di `src/game/chapter1/Chapter1Story.js`.
 
 | Bagian | Jenis | Lokasi |
 |---|---|---|
 | 5.1 Mengantarkan ikan | Gameplay | Rumah → Pasar |
 | 5.2 Membantu nelayan | Gameplay | Dermaga Nelayan |
 | 5.3 Tawaran merantau | Dialog | Dermaga Nelayan |
+| 5.3b Membantu di pelabuhan | Gameplay | Pelabuhan |
 | 5.4 Pulang, meminta izin, tidur | Cinematic + pilihan dialog | Rumah Malin |
 | 5.5 Berangkat melewati jalan rusak | Gameplay | Rumah → Pasar |
 | 5.6 Pamit pedagang ikan | Dialog | Pasar Ikan |
@@ -267,9 +270,15 @@ Tujuan berikutnya: "Bantu nelayan di ujung dermaga, di sebelah kanan pasar."
 
 ### Dialog awal
 
-Nelayan: "Malin, kebetulan kau lewat. Bisakah kau membantu mengambil pelampung jaring yang terlepas?"
+Malin: "Permisi, Pak. Kata Bu Penjual, Bapak sedang butuh bantuan?"
 
-Malin: "Tentu, Pak. Malin akan mencarinya."
+Nelayan: "Malin! Iya, ombak tadi pagi menghanyutkan pelampung jaringku. Ada tiga yang tersangkut di sekitar dermaga."
+
+Nelayan: "Tolong kumpulkan, ya. Tanpa pelampung, jaring ini akan tenggelam."
+
+Malin: "Baik, Pak. Malin cari sekarang."
+
+Pelampung baru muncul setelah tugas diterima dan terambil saat disentuh Malin.
 
 ### Dialog setelah berhasil
 
@@ -299,13 +308,53 @@ Nelayan: "Malin, banyak pemuda dari kampung ini yang pergi ke pulau seberang unt
 
 Malin: "Benarkah, Pak? Berarti di luar pulau ada banyak kesempatan untuk mendapatkan penghasilan lebih baik?"
 
-Nelayan: "Benar, Nak. Kebetulan kapal dagang di pelabuhan sedang mencari awak yang rajin. Kapal itu berangkat besok pagi."
+Nelayan: "Benar, Nak. Kebetulan kapal dagang di pelabuhan sedang mencari awak yang rajin. Coba temui kaptennya."
 
-Malin: "Besok pagi… Malin harus bicara dulu dengan Ibu."
-
-Nelayan: "Itu baru anak yang baik. Pulanglah, minta restu ibumu."
+Malin: "Baik, Pak. Malin ke pelabuhan sekarang."
 
 `merchantOpportunityDiscovered = true`
+
+## 5.3b BAGIAN 3b – MEMBANTU DI PELABUHAN
+
+**Lokasi:** Pelabuhan.  
+**Tujuan:** Membuktikan kesungguhan kepada kapten dengan memuat 3 karung dagangan ke kapal.
+
+### Alur gameplay
+
+1. Malin berbicara dengan kapten kapal dagang.
+2. Kapten meminta Malin memuat tiga karung dari tumpukan ke kapal.
+3. Pemain mengambil satu karung di tumpukan (Aksi: **Ambil**); karung tampil di punggung Malin.
+4. Pemain membawa karung ke papan muat di lambung kapal (Aksi: **Muat**); karung bertumpuk di kapal.
+5. Diulang sampai 3 karung (progres di tujuan HUD: 0/3).
+6. Malin kembali ke kapten untuk dialog penutup.
+
+### Dialog awal
+
+Malin: "Permisi, Pak Kapten. Kata Pak Nelayan, kapal ini sedang mencari awak?"
+
+Kapten: "Benar, anak muda. Tapi bekerja di kapal itu berat. Buktikan dulu kesungguhanmu."
+
+Kapten: "Bantu awakku memuat tiga karung dagangan dari tumpukan itu ke kapal."
+
+Malin: "Baik, Pak Kapten!"
+
+### Dialog setelah berhasil
+
+Kapten: "Kau rajin sekali, Malin. Tidak mengeluh sedikit pun."
+
+Kapten: "Kapal kami berangkat besok pagi. Kalau ibumu mengizinkan, datanglah ke sini."
+
+Malin: "Terima kasih, Pak Kapten! Malin akan minta izin kepada Ibu dulu."
+
+### Aturan
+
+- Jatuh ke air atau terkena rintangan saat membawa karung: karung kembali ke tumpukan, Malin ke checkpoint.
+- Karung yang sudah dimuat tetap tersimpan.
+- Rencana opsional: kantong uang tercecer di dekat tumpukan yang dikembalikan kepada kapten (+Jujur).
+
+### Kondisi keberhasilan
+
+`captainTalked = true`, `sacksLoaded = 3`, `captainQuestCompleted = true` → +Peduli. Tujuan berikutnya: pulang dan meminta izin kepada Ibu.
 
 ## 5.4 BAGIAN 4 – PULANG, MEMINTA IZIN, DAN TIDUR
 
@@ -322,7 +371,7 @@ Malin: "Bu, ada sesuatu yang ingin Malin bicarakan."
 
 Ibu: "Ada apa, Nak?"
 
-Malin: "Tadi Malin membantu seorang nelayan. Katanya di pulau seberang ada banyak kesempatan untuk bekerja dan berdagang. Ada kapal dagang yang berangkat besok pagi."
+Malin: "Tadi Malin membantu seorang nelayan dan kapten kapal dagang. Katanya di pulau seberang ada banyak kesempatan untuk bekerja dan berdagang. Kapalnya berangkat besok pagi."
 
 Ibu: "Lalu, apa yang sedang kamu pikirkan?"
 
@@ -416,9 +465,9 @@ Bekal ikan masuk ke tas. Warga yang barangnya tercecer dapat menunggu di pasar u
 **Lokasi:** Pelabuhan.  
 **Jenis:** Pemain berjalan ke pelabuhan, lalu cinematic.
 
-Kapten: "Kau pasti Malin. Nelayan di dermaga sudah bercerita tentangmu."
+Kapten: "Kau datang, Malin! Jadi ibumu mengizinkan?"
 
-Malin: "Benar, Pak. Saya siap bekerja keras."
+Malin: "Benar, Pak. Malin siap bekerja keras."
 
 Kapten: "Bagus. Naiklah, kita berangkat sekarang."
 
@@ -444,6 +493,7 @@ Game memakai satu sistem skor untuk ketiga chapter.
 |---|---|---:|
 | Menyelesaikan antar ikan | Bakti | +10 |
 | Menyelesaikan bantu nelayan | Peduli | +10 |
+| Memuat karung untuk kapten | Peduli | +10 |
 | Memilih berjanji kepada Ibu | Bakti | +10 |
 | Mengembalikan barang warga (per barang) | Peduli + Jujur | +5 + 5 |
 | Berterima kasih kepada pedagang ikan | Rendah Hati | +5 |
@@ -486,7 +536,7 @@ Tidak memakai timer mundur atau batas waktu penyelesaian misi. Waktu berubah ber
 | Warga pemilik barang tercecer | Jalan / pasar (pagi) | Idle, talk, menerima barang |
 | Nelayan utama | Dermaga | Memperbaiki jaring, talk |
 | Nelayan tambahan | Dermaga | Aktivitas kerja |
-| Kapten kapal | Pelabuhan | Idle, talk |
+| Kapten kapal | Pelabuhan | Idle, jalan pendek, talk (menunjuk kapal); pemberi tugas muat karung |
 | Awak kapal | Pelabuhan | Aktivitas kapal |
 
 NPC memiliki batas pergerakan, tidak keluar map atau menembus bangunan, dan NPC pekerjaan khusus tidak memakai random movement.
@@ -504,8 +554,10 @@ NPC memiliki batas pergerakan, tidak keluar map atau menembus bangunan, dan NPC 
 | OBJ-07 | Koin | Jalan, bukit | Disimpan di tas | Pagi |
 | OBJ-08 | Barang warga tercecer | Jalan, bukit | Disimpan, lalu dikembalikan | Pagi |
 | OBJ-09 | Pohon tumbang, papan patah, lumpur | Jalan, bukit | Rintangan | Pagi |
-| OBJ-10 | Kapten kapal | Pelabuhan | Dialog naik kapal | Pagi |
-| OBJ-11 | Kapal dagang | Pelabuhan | Cinematic keberangkatan | Pagi |
+| OBJ-10 | Kapten kapal | Pelabuhan | Tugas muat karung; dialog naik kapal | Siang, pagi |
+| OBJ-11 | Kapal dagang | Pelabuhan | Tujuan muat karung; cinematic keberangkatan | Siang, pagi |
+| OBJ-12 | Tumpukan karung | Pelabuhan | Mengambil karung (tak terbatas) | Siang |
+| OBJ-13 | Papan muat kapal | Pelabuhan | Memuat karung; karung bertumpuk | Siang |
 
 Setiap objek interaktif memiliki ID unik, posisi world, area interaksi, kondisi aktivasi, status selesai, dan indikator interaksi.
 
@@ -526,6 +578,11 @@ const chapter1State = {
   netRepaired: false,
   fishermanQuestCompleted: false,
   merchantOpportunityDiscovered: false,
+
+  // Bagian 3b — pelabuhan
+  captainTalked: false,
+  sacksLoaded: 0,
+  captainQuestCompleted: false,
 
   // Bagian 4
   motherPermissionGranted: false,
@@ -558,6 +615,8 @@ START
   → Kumpulkan 3 pelampung
   → Perbaiki jaring
   → Tawaran merantau
+  → Bicara dengan kapten
+  → Muat 3 karung ke kapal
   → [Cinematic] Pulang
   → [Cinematic] Meminta izin + pilihan janji (+ selendang)
   → [Cinematic] Tidur, malam badai
@@ -666,11 +725,12 @@ Volume dapat diatur dan tidak mengganggu dialog.
 | FR-05 | Collision berjalan benar | Must | Selesai |
 | FR-06 | Interaksi NPC | Must | Selesai |
 | FR-07 | Sistem dialog | Must | Selesai |
-| FR-08 | Sistem quest | Must | Sebagian |
+| FR-08 | Sistem quest | Must | Sebagian (hari pertama) |
 | FR-09 | Mengambil dan menyerahkan keranjang ikan | Must | Selesai |
 | FR-10 | Stability meter dan Jaga Ikan | Should | Belum |
 | FR-11 | Rintangan dan checkpoint | Must | Selesai |
-| FR-12 | Mengumpulkan pelampung dan memperbaiki jaring | Must | Belum |
+| FR-12 | Mengumpulkan pelampung dan memperbaiki jaring | Must | Selesai |
+| FR-12b | Muat karung untuk kapten | Must | Selesai |
 | FR-13 | Cinematic pulang, meminta izin, dan tidur | Must | Belum |
 | FR-14 | Pilihan dialog dengan umpan balik | Must | Belum |
 | FR-15 | Map keadaan pagi setelah badai | Must | Belum |
@@ -708,10 +768,15 @@ Volume dapat diatur dan tidak mengganggu dialog.
 - [ ] Stability meter bekerja.
 
 ### Bagian 2–3 – Nelayan dan tawaran merantau
-- [ ] Nelayan memberi tugas.
-- [ ] Tiga pelampung dapat dikumpulkan.
-- [ ] Jaring dapat diperbaiki.
-- [ ] Dialog tawaran merantau muncul.
+- [x] Nelayan memberi tugas.
+- [x] Tiga pelampung dapat dikumpulkan.
+- [x] Jaring dapat diperbaiki.
+- [x] Dialog tawaran merantau muncul.
+
+### Bagian 3b – Pelabuhan
+- [x] Kapten memberi tugas.
+- [x] Karung dapat diambil, dibawa di punggung, dan dimuat; progres 0/3 tampil.
+- [x] Dialog penutup kapten muncul dan tujuan berganti ke pulang.
 
 ### Bagian 4 – Rumah
 - [ ] Cinematic pulang, meminta izin, dan tidur berjalan berurutan.
@@ -742,7 +807,7 @@ Volume dapat diatur dan tidak mengganggu dialog.
 | 2 – Character | Spritesheet Malin, gerak, lompat, panjat, angkat keranjang | Selesai |
 | 3 – Antar ikan | Interaksi Ibu, keranjang, rintangan, checkpoint | Selesai (stability meter belum) |
 | 4 – Skor dan tas | Poin Kebajikan, toast, bintang, tas item | Berikutnya |
-| 5 – Nelayan | NPC nelayan, pelampung, jaring, dialog tawaran | Belum |
+| 5 – Nelayan dan pelabuhan | NPC nelayan, pelampung, jaring, dialog tawaran; kapten, muat karung | Selesai |
 | 6 – Rumah | Cinematic pulang, izin + pilihan, tidur | Belum |
 | 7 – Keberangkatan | Map pagi, item, barang warga, pamit pedagang, kapten, naik kapal | Belum |
 | 8 – Polishing | Stability meter, audio, perubahan waktu, efek cuaca, optimasi mobile, testing | Belum |
@@ -770,6 +835,7 @@ Chapter 1: Kampung Nelayan menceritakan hari terakhir Malin di kampung sebelum m
 Pemain:
 1. Mengantarkan ikan dari rumah ke pasar.
 2. Membantu nelayan memperbaiki jaring dan mendengar tawaran merantau.
+2b. Membantu kapten memuat karung dagangan ke kapal.
 3. Pulang dan meminta izin kepada Ibu, lalu melewati malam badai.
 4. Berangkat keesokan pagi melewati jalan rusak sambil mengumpulkan item dan membantu warga.
 5. Berpamitan dengan pedagang ikan, lalu naik kapal di pelabuhan.

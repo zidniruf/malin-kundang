@@ -40,6 +40,14 @@ export const fishBasketAsset = {
   frameHeight: 128, // 5 frame kemiringan, titik tempel di tengah sel
 }
 
+// Karung dagangan di punggung (muat karung di pelabuhan): format dan anchor sama dengan keranjang.
+export const sackBackAsset = {
+  key: 'sack-back',
+  url: `${import.meta.env.BASE_URL}assets/characters/malin/sack-back.png`,
+  frameWidth: 128,
+  frameHeight: 128,
+}
+
 const range = (start, end) => Array.from({ length: end - start + 1 }, (_, i) => start + i)
 
 // Nama `malin-idle`, `malin-walk`, `malin-jump` dipakai LevelOneScene; jangan diganti.

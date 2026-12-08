@@ -3,6 +3,8 @@
 Jalankan dari root proyek:  python3 art-source/tools/build_npc_sheets.py
 
 Masukan : art-source/characters/npc-pack-source/*.png (4x3, sel 362, tidak diubah)
+          art-source/characters/npc-pack-source/npc-kapten-kapal.png (4x3, sel tidak bulat; hasil prompt
+          art-source/characters/KAPTEN-NPC-SPRITESHEET-PROMPT.md, 8 Des 2026)
 Keluaran: public/assets/characters/mother/mother-malin-spritesheet.png
           public/assets/characters/npc/npc-{anak-desa,nelayan,buruh-pelabuhan,penjual-ikan}.png
           (4x3, sel CELL_W x CELL_H, urutan frame sama dengan sumber)
@@ -27,7 +29,11 @@ OUTPUTS = {
     'npc-nelayan.png': ROOT / 'public/assets/characters/npc/npc-nelayan.png',
     'npc-buruh-pelabuhan.png': ROOT / 'public/assets/characters/npc/npc-buruh-pelabuhan.png',
     'npc-penjual-ikan.png': ROOT / 'public/assets/characters/npc/npc-penjual-ikan.png',
+    'npc-kapten-kapal.png': ROOT / 'public/assets/characters/npc/npc-kapten-kapal.png',
 }
+# Sumber dari generator lain: ukuran sel dihitung dari ukuran gambar, skala dipilih agar tinggi
+# berdiri sama dengan NPC acuan (kapten setinggi nelayan dewasa).
+MATCH_HEIGHT = {'npc-kapten-kapal.png': 'npc-nelayan.png'}
 
 COLS, ROWS, SRC_CELL = 4, 3, 362
 OUT_SCALE = 0.6
@@ -38,11 +44,19 @@ SOLID = 200
 HEAD_FRACTION = 0.16  # hanya kepala: lengan yang menunjuk/melambai tidak ikut terhitung
 
 
-def source_frame(sheet, index):
+def source_frame(sheet, index, solidify=False):
     col, row = index % COLS, index // COLS
-    frame = sheet.crop((col * SRC_CELL, row * SRC_CELL, (col + 1) * SRC_CELL, (row + 1) * SRC_CELL))
-    frame.putalpha(frame.getchannel('A').point(lambda a: 0 if a < ALPHA_NOISE else a))
+    cw, ch = sheet.width / COLS, sheet.height / ROWS
+    frame = sheet.crop((round(col * cw), round(row * ch), round((col + 1) * cw), round((row + 1) * ch)))
+    # Sumber generator baru: alpha 250-254 digenapkan agar badan tidak sedikit tembus pandang.
+    top = 250 if solidify else 256
+    frame.putalpha(frame.getchannel('A').point(lambda a: 0 if a < ALPHA_NOISE else 255 if a >= top else a))
     return frame
+
+
+def idle_height(frames):
+    heights = sorted(measure(f)['bottom'] - measure(f)['top'] for f in frames[:4])
+    return heights[len(heights) // 2]
 
 
 def measure(frame):
@@ -60,16 +74,23 @@ def build(name):
     sheet = Image.open(SRC_DIR / name).convert('RGBA')
     out = Image.new('RGBA', (CELL_W * COLS, CELL_H * ROWS), (0, 0, 0, 0))
     report = []
-    for index in range(COLS * ROWS):
-        frame = source_frame(sheet, index)
+    fresh = name in MATCH_HEIGHT
+    frames = [source_frame(sheet, index, solidify=fresh) for index in range(COLS * ROWS)]
+    scale = OUT_SCALE
+    if fresh:
+        reference = Image.open(SRC_DIR / MATCH_HEIGHT[name]).convert('RGBA')
+        target = idle_height([source_frame(reference, i) for i in range(4)]) * OUT_SCALE
+        scale = target / idle_height(frames)
+    for index, frame in enumerate(frames):
         m = measure(frame)
-        size = round(SRC_CELL * OUT_SCALE)
-        scaled = frame.resize((size, size), Image.LANCZOS)
-        dx = round(ANCHOR_X - m['anchor_x'] * OUT_SCALE)
-        dy = round(BASELINE_Y - m['bottom'] * OUT_SCALE)
+        size = (round(frame.width * scale), round(frame.height * scale))
+        # Sumber baru di-resize premultiplied (tepi bersih); sheet lama tetap seperti hasil sebelumnya.
+        scaled = frame.convert('RGBa').resize(size, Image.LANCZOS).convert('RGBA') if fresh else frame.resize(size, Image.LANCZOS)
+        dx = round(ANCHOR_X - m['anchor_x'] * scale)
+        dy = round(BASELINE_Y - m['bottom'] * scale)
         # Pastikan tidak ada bagian karakter yang terpotong oleh sel keluaran.
-        left, right = m['left'] * OUT_SCALE + dx, m['right'] * OUT_SCALE + dx
-        top = m['top'] * OUT_SCALE + dy
+        left, right = m['left'] * scale + dx, m['right'] * scale + dx
+        top = m['top'] * scale + dy
         assert left >= 0 and right < CELL_W and top >= 0, (name, index, left, right, top)
         cell = Image.new('RGBA', (CELL_W, CELL_H), (0, 0, 0, 0))
         cell.paste(scaled, (dx, dy), scaled)  # sel masih kosong; offset negatif diperbolehkan

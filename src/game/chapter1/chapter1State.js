@@ -17,6 +17,11 @@ export function createChapter1State() {
     fishermanQuestCompleted: false,
     merchantOpportunityDiscovered: false,
 
+    // Pelabuhan — kapten menguji Malin: muat 3 karung ke kapal
+    captainTalked: false,
+    sacksLoaded: 0,
+    captainQuestCompleted: false,
+
     // Bagian 4 — rumah (cinematic)
     motherPermissionGranted: false,
     promiseMade: false,
@@ -47,6 +52,15 @@ export const SECTIONS = {
     label: 'Bagian 2 — Bantu nelayan',
     state: { motherTalked: true, fishBasketCollected: true, fishDeliveryCompleted: true },
     spawn: { x: 4700, y: 600, face: 1 },
+  },
+  pelabuhan: {
+    label: 'Bagian 3 — Membantu di pelabuhan',
+    state: {
+      motherTalked: true, fishBasketCollected: true, fishDeliveryCompleted: true,
+      fishermanTalked: true, floatsCollected: 3, netRepaired: true,
+      fishermanQuestCompleted: true, merchantOpportunityDiscovered: true,
+    },
+    spawn: { x: 7100, y: 600, face: 1 },
   },
 }
 

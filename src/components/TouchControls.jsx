@@ -114,11 +114,21 @@ const BasketIcon = ({ deliver = false }) => (
   </svg>
 )
 
+// Jaring dengan jarum: memperbaiki jaring nelayan.
+const RepairIcon = () => (
+  <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 6h16M4 12h16M4 18h12M7 4v16M13 4v16M19 4v10" opacity=".75" />
+    <path d="m17 27 10-10m-2-2 4 4" strokeWidth="2.6" />
+  </svg>
+)
+
 const INTERACTIONS = {
   talk: { text: 'Bicara', label: 'Bicara dengan warga', icon: <TalkIcon /> },
   continue: { text: 'Lanjut', label: 'Lanjutkan percakapan', icon: <TalkIcon /> },
-  pickup: { text: 'Ambil', label: 'Ambil keranjang', icon: <BasketIcon /> },
+  pickup: { text: 'Ambil', label: 'Ambil barang', icon: <BasketIcon /> },
   deliver: { text: 'Serahkan', label: 'Serahkan keranjang ikan', icon: <BasketIcon deliver /> },
+  repair: { text: 'Perbaiki', label: 'Perbaiki jaring', icon: <RepairIcon /> },
+  load: { text: 'Muat', label: 'Muat karung ke kapal', icon: <BasketIcon deliver /> },
 }
 
 // Tata letak kanan: Lompat besar di pojok, Aksi di atasnya, dan tombol tali di
