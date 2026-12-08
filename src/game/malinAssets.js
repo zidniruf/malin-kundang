@@ -54,7 +54,7 @@ const range = (start, end) => Array.from({ length: end - start + 1 }, (_, i) => 
 // `run`, `crouch`, dan `talk` sudah terdaftar untuk fitur gameplay berikutnya.
 export const malinAnimations = [
   { key: 'malin-idle', frames: range(0, 7), frameRate: 6, repeat: -1 },
-  { key: 'malin-walk', frames: range(8, 15), frameRate: 12, repeat: -1 },
+  { key: 'malin-walk', frames: range(8, 15), frameRate: 11, repeat: -1 }, // langkah ±83 px per 4 frame pada 230 px/s: kaki tidak meluncur
   { key: 'malin-run', frames: range(16, 23), frameRate: 13, repeat: -1 },
   { key: 'malin-jump', frames: range(24, 31), frameRate: 10, repeat: 0 },
   { key: 'malin-crouch', frames: range(32, 35), frameRate: 8, repeat: 0 },

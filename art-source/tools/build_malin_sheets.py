@@ -3,6 +3,8 @@
 Jalankan dari root proyek:  python3 art-source/tools/build_malin_sheets.py
 
 Masukan : art-source/characters/malin-gameplay-spritesheet-source.png (8x5, sel 198, tidak diubah)
+          art-source/characters/malin-walk-row-source.png (8x1, sel 352; hasil WALK-CYCLE-PROMPT.md,
+          8 Des 2026) menggantikan baris jalan (frame 8-15) sumber lama yang langkahnya tidak simetris.
 Keluaran: public/assets/characters/malin/malin-gameplay-spritesheet.png (8x5, sel 280)
 
 Gameplay: setiap frame dibersihkan dari piksel hampir transparan, diskalakan seragam, lalu
@@ -29,6 +31,14 @@ ALPHA_NOISE = 10
 SOLID = 200
 HEAD_FRACTION = 0.28  # jangkar horizontal: pusat kepala (paling stabil saat berjalan)
 
+WALK_SOURCE = ROOT / 'art-source/characters/malin-walk-row-source.png'
+WALK_FIRST = 8  # frame 8-15 = malin-walk
+WALK_PASSING = (2, 6)  # frame passing (kaki lurus di bawah badan) = tinggi berdiri, setara idle
+STAND_HEIGHT = 258  # tinggi idle keluaran
+# Sumber merendahkan badan ±6% di frame 'down' (±9 px di game, terlihat memantul dan membungkuk).
+# Frame yang lebih pendek dari passing diperbesar sedikit agar hanya separuh turunnya tersisa.
+BOB_KEEP = 0.5
+
 def source_frame(sheet, index):
     col, row = index % SRC_COLS, index // SRC_COLS
     frame = sheet.crop((col * SRC_CELL, row * SRC_CELL, (col + 1) * SRC_CELL, (row + 1) * SRC_CELL))
@@ -48,12 +58,13 @@ def measure(frame):
     return {'anchor_x': sum(head) / len(head), 'top': top, 'bottom': bottom}
 
 
-def place(frame):
+def place(frame, scale=SCALE, premultiplied=False):
     m = measure(frame)
-    size = round(SRC_CELL * SCALE)
-    scaled = frame.resize((size, size), Image.LANCZOS)
-    dx = round(ANCHOR_X - m['anchor_x'] * SCALE)
-    dy = round(BASELINE_Y - m['bottom'] * SCALE)
+    size = (round(frame.width * scale), round(frame.height * scale))
+    # Sumber baru di-resize premultiplied (tepi bersih); frame lama tetap seperti hasil sebelumnya.
+    scaled = frame.convert('RGBa').resize(size, Image.LANCZOS).convert('RGBA') if premultiplied else frame.resize(size, Image.LANCZOS)
+    dx = round(ANCHOR_X - m['anchor_x'] * scale)
+    dy = round(BASELINE_Y - m['bottom'] * scale)
     cell = Image.new('RGBA', (CELL, CELL), (0, 0, 0, 0))
     cell.paste(scaled, (dx, dy), scaled)  # sel masih kosong; paste memotong offset negatif dengan aman
     return cell
@@ -66,9 +77,31 @@ def build_sheet(frames, cols, rows):
     return sheet
 
 
+def walk_frames():
+    """Baris jalan baru: alpha 250+ digenapkan, skala dari tinggi frame passing = tinggi idle."""
+    sheet = Image.open(WALK_SOURCE).convert('RGBA')
+    cell = sheet.width / 8
+    frames = []
+    for i in range(8):
+        frame = sheet.crop((round(i * cell), 0, round((i + 1) * cell), sheet.height))
+        frame.putalpha(frame.getchannel('A').point(lambda a: 0 if a < ALPHA_NOISE else 255 if a >= 250 else a))
+        frames.append(frame)
+    passing = [measure(frames[i]) for i in WALK_PASSING]
+    stand = sum(m['bottom'] - m['top'] for m in passing) / len(passing)
+    scale = STAND_HEIGHT / stand
+    placed = []
+    for f in frames:
+        m = measure(f)
+        height = m['bottom'] - m['top']
+        keep = stand - (stand - height) * BOB_KEEP if height < stand else height
+        placed.append(place(f, scale * keep / height, premultiplied=True))
+    return placed
+
+
 def main():
     source = Image.open(SOURCE).convert('RGBA')
     gameplay = [place(source_frame(source, i)) for i in range(40)]
+    gameplay[WALK_FIRST:WALK_FIRST + 8] = walk_frames()
     build_sheet(gameplay, 8, 5).save(OUT_DIR / 'malin-gameplay-spritesheet.png', optimize=True)
     print('ok:', OUT_DIR / 'malin-gameplay-spritesheet.png')
 
