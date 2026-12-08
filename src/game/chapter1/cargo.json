@@ -1,0 +1,32 @@
+{
+  "_generated": "art-source/tools/build_chapter1_cargo.py \u2014 jangan diedit manual",
+  "gangway": {
+    "url": "assets/chapter-1/kit/gangway.webp",
+    "texW": 480,
+    "texH": 168,
+    "foot": [
+      [
+        15.4,
+        145.4
+      ],
+      [
+        418.5,
+        67.8
+      ]
+    ],
+    "base": [
+      15.4,
+      164.0
+    ]
+  },
+  "hatch": {
+    "urls": {
+      "kosong": "assets/chapter-1/kit/hatch-kosong.webp",
+      "isi": "assets/chapter-1/kit/hatch-isi.webp",
+      "tutup": "assets/chapter-1/kit/hatch-tutup.webp"
+    },
+    "texW": 197,
+    "texH": 102,
+    "frameW": 190
+  }
+}

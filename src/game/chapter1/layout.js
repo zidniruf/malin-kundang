@@ -152,15 +152,14 @@ put('fg-pier-post-near', 6140, 905, { layer: 'front' })
 walk('dock-long', 7000)
 walk('dock-rope', 7740)
 walk('dock-short', 8070)
-put('boat-fishing', 7320, 552, { layer: 'back', flip: true, s: 0.6 })
-put('ship-sail', 7870, 712, { layer: 'back' })
-put('obstacle-cargo-stack', 7220, 604)
-put('anchor', 7360, 604)
-put('sacks', 7450, 604) // tumpukan karung muatan (Chapter1Story SACK_PILE_X)
-put('obstacle-barrel', 7540, 604)
-put('crates', 7630, 604)
-put('flag', 7780, 604)
-// x 7870–7970: papan muat di tengah lambung kapal; karung yang dimuat Malin bertumpuk di sini.
+put('boat-fishing', 7180, 552, { layer: 'back', flip: true, s: 0.6 })
+// Kapal dagang bersandar dengan dek (y≈540) lebih tinggi dari dermaga. Titian dari x≈7330 naik ke
+// dek dan palka di x 7900 dipasang ShipDeck.js; tinggi dek di sana harus sama dengan gambar ini.
+put('ship-sail', 7870, 632, { layer: 'back' })
+put('sacks', 7230, 604) // tumpukan karung muatan (Chapter1Story SACK_PILE_X), di depan kaki titian
+put('anchor', 6905, 604)
+// Dermaga di bawah dek sengaja kosong: benda di sana menutupi kaki Malin saat berdiri di dek.
+put('flag', 8150, 604)
 put('fg-pier-post-near', 7600, 910, { layer: 'front' })
 
 // top/bottom = batas pijakan saat memanjat. Gambar boleh menggantung lebih panjang.

@@ -8,6 +8,7 @@ import Chapter1Story, { preloadChapter1Story } from '../chapter1/Chapter1Story'
 import Chapter1Progress, { readDevSection } from '../chapter1/chapter1State'
 import SeedShooters, { preloadSeedShooters } from '../chapter1/SeedShooter'
 import RopeClimber from '../chapter1/RopeClimber'
+import ShipDeck, { preloadShipDeck } from '../chapter1/ShipDeck'
 import { TRAIL_CHECKPOINTS, TRAIL_HAZARDS } from '../chapter1/layout'
 import { attachLevelCamera } from '../levelFraming'
 import { WORLD, WORLD_DEPTH, addWorldColliders, addWorldVisuals, preloadWorld } from '../chapter1/world'
@@ -49,6 +50,7 @@ export default class LevelOneScene extends Phaser.Scene {
       frameHeight: malinClimbAsset.frameHeight,
     })
     preloadChapter1Story(this)
+    preloadShipDeck(this)
     preloadSeedShooters(this)
   }
 
@@ -84,7 +86,8 @@ export default class LevelOneScene extends Phaser.Scene {
     this.player.setFlipX(spawn.face < 0).play('malin-idle')
     this.controls = new PlayerControls(this)
     this.ropeClimber = new RopeClimber(this, this.player, JUMP_SPEED)
-    this.story = new Chapter1Story(this, this.player, this.progress)
+    this.shipDeck = new ShipDeck(this, this.player, this.progress.state.sacksLoaded ?? 0)
+    this.story = new Chapter1Story(this, this.player, this.progress, this.shipDeck)
     this.seedShooters = new SeedShooters(this, this.player, WORLD_DEPTH.prop)
     this.hazardCooldown = 0
     // Checkpoint terdekat di belakang titik mulai.
@@ -118,6 +121,8 @@ export default class LevelOneScene extends Phaser.Scene {
       this.respawn()
     }
     const body = this.player.body
+    // Titian kapal (bidang miring) sebelum misi dan gerak membaca status pijakan.
+    if (!this.ropeClimber.rope) this.shipDeck.update()
     if (this.time.now >= this.hazardCooldown && TRAIL_HAZARDS.some((hazard) =>
       body.right > hazard.x - hazard.width / 2 && body.left < hazard.x + hazard.width / 2
       && body.bottom > hazard.y - hazard.height && body.top < hazard.y + 8)) {
@@ -129,7 +134,7 @@ export default class LevelOneScene extends Phaser.Scene {
     if (this.story.update(input, Boolean(this.ropeClimber.rope))) return
     if (this.ropeClimber.update(input, delta, nearby)) return
     const { direction, jumpPressed } = input
-    const grounded = this.player.body.blocked.down || this.player.body.touching.down
+    const grounded = this.player.body.blocked.down || this.player.body.touching.down || this.shipDeck.onRamp
     if (grounded) {
       for (const checkpoint of TRAIL_CHECKPOINTS) {
         if (Math.abs(this.player.x - checkpoint.x) <= 70

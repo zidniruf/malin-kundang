@@ -324,7 +324,7 @@ Malin: "Baik, Pak. Malin ke pelabuhan sekarang."
 1. Malin berbicara dengan kapten kapal dagang.
 2. Kapten meminta Malin memuat tiga karung dari tumpukan ke kapal.
 3. Pemain mengambil satu karung di tumpukan (Aksi: **Ambil**); karung tampil di punggung Malin.
-4. Pemain membawa karung ke papan muat di lambung kapal (Aksi: **Muat**); karung bertumpuk di kapal.
+4. Pemain membawa karung menaiki titian ke dek kapal, lalu memasukkannya ke palka (Aksi: **Muat**). Karung masuk ke dalam kapal; palka berganti dari kosong ke berisi, dan ditutup setelah karung terakhir.
 5. Diulang sampai 3 karung (progres di tujuan HUD: 0/3).
 6. Malin kembali ke kapten untuk dialog penutup.
 
@@ -557,7 +557,7 @@ NPC memiliki batas pergerakan, tidak keluar map atau menembus bangunan, dan NPC 
 | OBJ-10 | Kapten kapal | Pelabuhan | Tugas muat karung; dialog naik kapal | Siang, pagi |
 | OBJ-11 | Kapal dagang | Pelabuhan | Tujuan muat karung; cinematic keberangkatan | Siang, pagi |
 | OBJ-12 | Tumpukan karung | Pelabuhan | Mengambil karung (tak terbatas) | Siang |
-| OBJ-13 | Papan muat kapal | Pelabuhan | Memuat karung; karung bertumpuk | Siang |
+| OBJ-13 | Titian dan palka kapal | Pelabuhan | Naik ke dek lewat titian; karung dimasukkan ke palka (kosong → berisi → tertutup). Titian dipakai lagi saat naik kapal | Siang, pagi |
 
 Setiap objek interaktif memiliki ID unik, posisi world, area interaksi, kondisi aktivasi, status selesai, dan indikator interaksi.
 

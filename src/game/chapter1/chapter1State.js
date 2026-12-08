@@ -60,7 +60,7 @@ export const SECTIONS = {
       fishermanTalked: true, floatsCollected: 3, netRepaired: true,
       fishermanQuestCompleted: true, merchantOpportunityDiscovered: true,
     },
-    spawn: { x: 7100, y: 600, face: 1 },
+    spawn: { x: 6930, y: 600, face: 1 },
   },
 }
 

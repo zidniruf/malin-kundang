@@ -3,6 +3,7 @@ import { EventBus } from '../EventBus'
 import { fishBasketAsset, malinPickupAsset, sackBackAsset } from '../malinAssets'
 import { preloadAsset } from '../preloadAsset'
 import { floatItemAsset } from './items'
+import { HATCH } from './ShipDeck'
 import basketAnchors from './basketAnchors.json'
 
 // Alur misi Chapter 1 hari pertama (PRD_Chapter1 §5.1–§5.3 + Bagian "Membantu di Pelabuhan").
@@ -23,12 +24,13 @@ const FLOATS = [ // pelampung hanyut; dasar gambar di pijakan dermaga
   { x: 6570, y: 604 },
   { x: 7020, y: 604 },
 ]
-const CAPTAIN = { id: 'kapten', name: 'Kapten', x: 7720, reach: 120 }
-const SACK_PILE_X = 7450 // tumpukan karung (layout.js)
-const LOAD_X = 7870 // papan muat di tengah lambung kapal; tumpukan di kanannya tetap terlihat di HP (tidak tertutup tombol)
+const CAPTAIN = { id: 'kapten', name: 'Kapten', x: 7060, reach: 120 }
+const SACK_PILE_X = 7230 // tumpukan karung (layout.js), di depan kaki titian kapal
+const LOAD_X = HATCH.x - 95 // Malin berdiri di kiri palka di atas dek (ShipDeck.js)
 const SACK_GOAL = 3
 const SACK_KIT_KEY = 'c1-kit-sacks' // gambar kit 'sacks' (dimuat world.js)
-const SACK_KIT_SCALE = 0.8 // skala kit (kit.json)
+const SACK_DROP_SCALE = 0.5 // karung yang dijatuhkan ke palka
+const DOCK_FLOOR_Y = 600
 const TALK_REACH = 110
 const PICKUP_REACH = 90
 const FLOAT_REACH = { x: 46, top: 40 } // jarak sentuh pelampung dari badan Malin
@@ -45,7 +47,7 @@ const OBJECTIVES = {
   floats: (s) => `Kumpulkan pelampung yang hanyut di dermaga (${s.floatsCollected}/${FLOATS.length}).`,
   net: () => 'Kembali ke nelayan dan perbaiki jaringnya.',
   captain: () => 'Temui kapten kapal dagang di pelabuhan.',
-  sacks: (s) => `Muat karung dagangan ke kapal (${s.sacksLoaded}/${SACK_GOAL}).`,
+  sacks: (s) => `Naik titian dan masukkan karung ke palka kapal (${s.sacksLoaded}/${SACK_GOAL}).`,
   home: () => 'Pulang ke rumah dan minta izin kepada Ibu.',
 }
 const DIALOGS = {
@@ -82,7 +84,7 @@ const DIALOGS = {
   captainTask: [
     { name: 'Malin', text: 'Permisi, Pak Kapten. Kata Pak Nelayan, kapal ini sedang mencari awak?' },
     { name: 'Kapten', text: 'Benar, anak muda. Tapi bekerja di kapal itu berat. Buktikan dulu kesungguhanmu.' },
-    { name: 'Kapten', text: 'Bantu awakku memuat tiga karung dagangan dari tumpukan itu ke kapal.' },
+    { name: 'Kapten', text: 'Angkut tiga karung dagangan dari tumpukan itu. Naik lewat titian, lalu masukkan ke palka di dek.' },
     { name: 'Malin', text: 'Baik, Pak Kapten!' },
   ],
   captainThanks: [
@@ -115,10 +117,11 @@ function stepFrom(state) {
 }
 
 export default class Chapter1Story {
-  constructor(scene, player, progress) {
+  constructor(scene, player, progress, ship) {
     this.scene = scene
     this.player = player
     this.progress = progress
+    this.ship = ship // ShipDeck: titian, dek, palka
     this.step = stepFrom(progress.state)
     this.carrying = this.step === 'carry' ? 'basket' : null // basket | sack | null
     this.busy = false // animasi angkat/taruh/jalan sedang berjalan
@@ -140,8 +143,6 @@ export default class Chapter1Story {
       .setDepth(player.depth - 0.01)
       .setVisible(false)
     this.floats = this.createFloats()
-    this.loaded = [] // karung yang sudah dimuat, bertumpuk di depan kapal
-    for (let i = 0; i < (progress.state.sacksLoaded ?? 0); i += 1) this.stackSack()
     // Setelah physics dan animasi frame ini selesai, supaya bawaan tidak tertinggal.
     scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.followPlayer, this)
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -212,18 +213,6 @@ export default class Chapter1Story {
 
   // ---------- karung (pelabuhan) ----------
 
-  // Karung yang dimuat memakai gambar karung kit pelabuhan (sama dengan tumpukan asal), bukan
-  // gambar karung punggung yang bertali gendong.
-  stackSack() {
-    const n = this.loaded.length
-    const image = this.scene.add.image(LOAD_X + 30 + n * 34, 604, SACK_KIT_KEY)
-      .setOrigin(0.5, 1)
-      .setScale(SACK_KIT_SCALE * (n % 2 ? 0.66 : 0.72))
-      .setFlipX(n % 2 === 1)
-      .setDepth(this.player.depth - 0.03)
-    this.loaded.push(image)
-  }
-
   crouch(done, hold = CROUCH_HOLD) {
     this.busy = true
     this.player.setVelocity(0, 0).play('malin-crouch')
@@ -245,15 +234,32 @@ export default class Chapter1Story {
     })
   }
 
+  // Karung dimasukkan ke palka: turun dari punggung Malin ke mulut palka lalu hilang ke dalam;
+  // palka berganti dari kosong ke berisi, dan ditutup setelah karung terakhir.
   loadSack() {
     this.busy = true
-    this.walkTo(LOAD_X - 20, () => {
+    this.walkTo(LOAD_X, () => {
       this.player.setFlipX(false)
       this.player.setVelocity(0, 0).play('malin-crouch')
       this.scene.time.delayedCall(CROUCH_HOLD, () => {
+        const from = this.back.getCenter()
         this.carrying = null
-        this.stackSack()
-        const count = this.loaded.length
+        const count = (this.progress.state.sacksLoaded ?? 0) + 1
+        const sack = this.scene.add.image(from.x, from.y, SACK_KIT_KEY)
+          .setScale(SACK_DROP_SCALE).setDepth(this.ship.hatch.depth - 0.01)
+        const mouth = HATCH.y - this.ship.hatch.displayHeight * 0.55
+        this.scene.tweens.chain({
+          targets: sack,
+          tweens: [
+            { x: HATCH.x, y: mouth - 30, duration: 220, ease: 'Quad.out' },
+            { y: mouth + 20, scale: SACK_DROP_SCALE * 0.7, alpha: 0, duration: 260, ease: 'Quad.in' },
+          ],
+          onComplete: () => {
+            sack.destroy()
+            this.ship.setFill(count, SACK_GOAL)
+            this.scene.tweens.add({ targets: this.ship.hatch, scaleY: this.ship.hatch.scaleY * 0.94, duration: 90, yoyo: true })
+          },
+        })
         this.progress.set({ sacksLoaded: count })
         this.player.playReverse('malin-crouch')
         this.player.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
@@ -474,6 +480,7 @@ export default class Chapter1Story {
   // Interaksi yang tersedia di posisi Malin sekarang: { prompt, interaction, action } atau null.
   available() {
     const near = (x, reach) => Math.abs(this.player.x - x) <= reach
+    const onDock = Math.abs(this.player.body.bottom - DOCK_FLOOR_Y) < 4
     switch (this.step) {
       case 'talk':
         return near(MOTHER.x, TALK_REACH) && { prompt: 'Bicara dengan Ibu', interaction: 'talk', action: () => this.meetMother() }
@@ -488,8 +495,8 @@ export default class Chapter1Story {
       case 'captain':
         return near(CAPTAIN.x, CAPTAIN.reach) && { prompt: 'Bicara dengan Kapten', interaction: 'talk', action: () => this.meetCaptain() }
       case 'sacks':
-        if (!this.carrying) return near(SACK_PILE_X, PICKUP_REACH) && { prompt: 'Ambil karung', interaction: 'pickup', action: () => this.takeSack() }
-        return near(LOAD_X, PICKUP_REACH + 20) && { prompt: 'Muat karung ke kapal', interaction: 'load', action: () => this.loadSack() }
+        if (!this.carrying) return onDock && near(SACK_PILE_X, PICKUP_REACH) && { prompt: 'Ambil karung', interaction: 'pickup', action: () => this.takeSack() }
+        return this.ship.standingOnDeck() && near(HATCH.x, PICKUP_REACH + 30) && { prompt: 'Masukkan karung ke palka', interaction: 'load', action: () => this.loadSack() }
       default:
         return null
     }
@@ -520,7 +527,7 @@ export default class Chapter1Story {
     }
 
     if (this.step === 'floats') this.collectFloats()
-    const grounded = player.body.blocked.down || player.body.touching.down
+    const grounded = player.body.blocked.down || player.body.touching.down || this.ship.onRamp
     const option = grounded && !climbing ? this.available() : null
     if (option && input.interactPressed) {
       option.action()
