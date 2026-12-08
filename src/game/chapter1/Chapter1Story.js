@@ -24,7 +24,7 @@ const FLOATS = [ // pelampung hanyut; dasar gambar di pijakan dermaga
   { x: 6570, y: 604 },
   { x: 7020, y: 604 },
 ]
-const CAPTAIN = { id: 'kapten', name: 'Kapten', x: 7060, reach: 120 }
+const CAPTAIN = { id: 'kapten', name: 'Kapten', x: 7130, reach: 120 }
 const SACK_PILE_X = 7230 // tumpukan karung (layout.js), di depan kaki titian kapal
 const LOAD_X = HATCH.x - 95 // Malin berdiri di kiri palka di atas dek (ShipDeck.js)
 const SACK_GOAL = 3

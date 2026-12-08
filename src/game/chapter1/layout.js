@@ -169,11 +169,16 @@ put('barrels', 7400, 604)
 put('rope-coil', 7470, 604)
 put('crate-stack', 7560, 604, { s: 0.8 })
 // Dermaga di bawah dek sengaja kosong: benda di sana menutupi kaki Malin saat berdiri di dek.
-// Ujung dermaga sesudah kapal.
-put('buoys', 8620, 604)
-put('crates', 8700, 604)
-put('barrels', 8790, 604)
-put('flag', 8860, 604)
+// Ujung dermaga sesudah kapal: tiang tambat buritan, perahu-perahu kecil di air, karang di laut.
+put('island-rock', 8700, 478, { layer: 'far', s: 0.7 })
+put('boat-canoe', 8800, 520, { layer: 'back', s: 0.45 })
+put('boat-row', 8700, 552, { layer: 'back', s: 0.62, flip: true })
+put('pier-post-rope', 8540, 606, { s: 0.75 })
+put('obstacle-net-pile', 8600, 606, { s: 0.7 })
+put('buoys', 8665, 604)
+put('fish-traps', 8735, 604, { s: 0.85 })
+put('crates', 8800, 604)
+put('flag', 8865, 604)
 put('fg-pier-post-near', 7520, 910, { layer: 'front' })
 put('fg-pier-post-near', 8640, 910, { layer: 'front' })
 

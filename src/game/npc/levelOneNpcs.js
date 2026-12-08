@@ -17,7 +17,7 @@ export const LEVEL_ONE_NPCS = [
   // Anak desa: berjalan santai di jalan kampung, sesekali menunjuk.
   { id: 'anak', asset: npcAssets.anak, x: 1760, height: 100, minX: 1710, maxX: 1790, face: -1, walkChance: 0.6, actionChance: 0.2, idle: [1.5, 4], walkDistance: [50, 150], speed: 60 },
   // Kapten kapal dagang: awal pelabuhan, di kiri tumpukan karung dan titian; pemberi tugas muat karung.
-  { id: 'kapten', asset: npcAssets.kapten, x: 7060, height: 140, minX: 7040, maxX: 7090, face: -1, walkChance: 0.15, actionChance: 0.15, idle: [3, 6], walkDistance: [20, 50], speed: 35, actionHold: [1, 2] },
+  { id: 'kapten', asset: npcAssets.kapten, x: 7130, height: 140, minX: 7110, maxX: 7155, face: -1, walkChance: 0.15, actionChance: 0.15, idle: [3, 6], walkDistance: [20, 50], speed: 35, actionHold: [1, 2] },
   // Penjual ikan: di depan lapak pasar, kebanyakan diam/menawarkan ikan.
   { id: 'penjual', asset: npcAssets.penjual, x: 4860, height: 128, minX: 4820, maxX: 4980, face: -1, walkChance: 0.2, actionChance: 0.45, walkDistance: [20, 50], speed: 32, actionHold: [1, 2.5] },
 ]
