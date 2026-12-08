@@ -265,6 +265,7 @@ function addFadedStrip(scene, config, depth) {
   const alpha = config.alpha ?? 1
   const bottomAlpha = config.fadeBottom ? 0 : alpha
   main.setAlpha(alpha, alpha, bottomAlpha, bottomAlpha)
+  if (fade <= 0) return // ujung tegas (mis. hutan daratan di pantai, ditutup pohon di layout.js)
   const left = addStrip(scene, config, depth, x0, x0 + fade)
   left.tilePositionX = (config.offsetX ?? 0) - fade
   left.setAlpha(0, alpha, 0, bottomAlpha)

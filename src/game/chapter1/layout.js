@@ -76,10 +76,10 @@ const run = (piece, x0, x1, opts = {}) => runs.push({ piece, x0, x1, opts })
 export const LAND_BASE = 586
 export const DECK_BASE = 615
 export const LAND_FOREST = [
-  { strip: 'forest-front', x0: -2500, x1: COAST_START + 60, fade: 70, bottom: 1000, fadeBottom: true, tint: 0x63836a, offsetX: 420 },
-  { strip: 'forest-front', x0: -2500, x1: COAST_START + 60, fade: 70, bottom: 825, fadeBottom: true, tint: 0x78947a, offsetX: 1260 },
-  { strip: 'forest-front', x0: -2500, x1: COAST_START + 60, fade: 70, bottom: 650, fadeBottom: true, tint: 0x9eb49a, offsetX: 720 },
-  { strip: 'forest-front', x0: -2500, x1: COAST_START + 60, fade: 70, bottom: 578, fadeBottom: true, tint: 0xb8c8b0 },
+  { strip: 'forest-front', x0: -2500, x1: COAST_START + 60, fade: 0, bottom: 1000, fadeBottom: true, tint: 0x63836a, offsetX: 420 },
+  { strip: 'forest-front', x0: -2500, x1: COAST_START + 60, fade: 0, bottom: 825, fadeBottom: true, tint: 0x78947a, offsetX: 1260 },
+  { strip: 'forest-front', x0: -2500, x1: COAST_START + 60, fade: 0, bottom: 650, fadeBottom: true, tint: 0x9eb49a, offsetX: 720 },
+  { strip: 'forest-front', x0: -2500, x1: COAST_START + 60, fade: 0, bottom: 578, fadeBottom: true, tint: 0xb8c8b0 },
 ]
 
 // Area 1 — Rumah Malin. Posisi rumah/Ibu/Malin tetap cocok dengan cinematic.
@@ -120,6 +120,11 @@ put('tree-shade-b', 4320, LAND_BASE, { layer: 'back', s: 0.65 })
 
 // Area 4 — Pasar tetap di daratan. Dermaga baru dimulai sesudah batas pasar x=5600.
 ground('trail-sand', 4540, 5630)
+// Ujung hutan daratan dipotong tegas (tanpa gradasi ke laut); garis potongnya ditutup pohon
+// rindang dan semak pantai di depannya.
+put('tree-shade-a', COAST_START + 40, LAND_BASE, { layer: 'back', s: 0.72 })
+put('plant-pandan', COAST_START + 75, LAND_BASE + 6, { layer: 'back', s: 0.9 })
+put('bush-a', COAST_START + 20, LAND_BASE + 8, { layer: 'back' })
 put('stall-thatch', 4730, LAND_BASE, { layer: 'back', s: 0.72 })
 put('stall-large', 5110, LAND_BASE, { layer: 'back', s: 0.68 })
 put('stall-canopy', 5460, LAND_BASE, { layer: 'back', s: 0.7 })
