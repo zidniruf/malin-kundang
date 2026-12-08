@@ -78,3 +78,28 @@ CONSISTENCY
 - The torso stays upright with a very slight forward lean, the same lean in every frame.
 
 AVOID: running, jogging, jumping, marching with high knees, tiptoeing, sliding poses, the same leg in front in every frame, both feet together in the contact frames, uneven stride widths, a body that moves left or right between cells, changing the face, hair, headband or outfit, a shirt under the vest, shoes or sandals, front or back view, facing left, motion lines, dust, shadows, text, cropped feet, hands or head.
+
+---
+
+## Revisi 1 (8 Des 2026): tambahkan ke prompt di atas
+
+Hasil pertama (`~/Downloads/asset/malin-walk-row-source.png`) sudah punya lebar langkah yang simetris,
+tetapi gaya gambarnya berbeda dari sheet gameplay, dan frame 5 sama dengan frame 1 (tangan dan kaki
+tidak bergantian). Untuk percobaan berikutnya:
+
+**Lampirkan:**
+1. `art-source/characters/malin-style-reference.png`: frame idle dan bicara dari sheet gameplay.
+   Ini sekarang referensi UTAMA untuk gaya.
+2. `public/assets/characters/malin/malin-gameplay-spritesheet.png`
+3. Hasil pertama (`malin-walk-row-source.png`): hanya untuk urutan dan lebar langkah.
+
+Tambahkan teks ini di akhir prompt:
+
+```
+REVISION (most important, overrides anything above)
+- STYLE: match Image 1 exactly, not Image 3. Soft painterly shading with gentle gradients, THIN dark-brown outline (not thick black cartoon lines), the same muted colors. Head size exactly as in Image 1: the head is about one fifth of his full height, not bigger. Messy, slightly spiky black hair as in Image 1. The red-orange headband's two short tails hang down beside the side of the head, as in Image 1; no bow or knot sticking out at the back.
+- ANGLE: the same slight three-quarter side view as Image 1 (chest turned a little toward the viewer, both shoulders visible), facing right. Not a flat profile.
+- Image 3 (previous attempt): keep only its stride widths and step timing. Do not copy its drawing style.
+- ALTERNATION: frame 5 must NOT look like frame 1. In frame 1 the FAR leg (darker, partly hidden) is in front and the NEAR arm swings forward in front of the torso. In frame 5 the NEAR leg (lighter, fully visible) is in front and the FAR arm swings forward while the near arm swings back behind the hip. The same rule applies to frames 2/6, 3/7 and 4/8.
+- Draw the far leg and far arm clearly darker than the near ones so the alternation is readable at small size.
+```
