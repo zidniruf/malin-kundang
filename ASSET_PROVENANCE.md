@@ -1,5 +1,13 @@
 # Asal-usul aset (Asset Provenance)
 
+Kontrol mobile (29 November 2026, diperbarui 8 Desember 2026): ikon lompat, tali, percakapan, serta keranjang
+dengan panah ambil/serahkan di
+`src/components/TouchControls.jsx` disusun sebagai kode SVG oleh Codex untuk
+proyek ini. Bingkai dan warna dibuat melalui CSS. Lampiran pengguna menjadi
+acuan susunan tombol saja; tidak ada gambar atau ikon game referensi yang disalin.
+Ikon ikan untuk tombol Lempar dihapus pada 8 Desember 2026 bersama tombolnya; tata letak
+baru disusun oleh Claude Code.
+
 Catatan asal setiap aset gambar yang dipakai game. Terakhir diperbarui: 27 November 2026.
 
 **Aturan:** kolom yang belum diketahui ditulis "belum dikonfirmasi". Jangan mengisi

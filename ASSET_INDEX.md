@@ -1,5 +1,9 @@
 # Indeks aset gambar
 
+Kontrol mobile (diperbarui 8 Desember 2026): ikon lompat, tali, percakapan, dan keranjang dengan panah ambil/serahkan berupa SVG inline
+di `src/components/TouchControls.jsx`; bingkai memakai CSS, tanpa PNG tambahan.
+Asal kode ikon dicatat di `ASSET_PROVENANCE.md`.
+
 Semua PNG di `public/assets/` (ikut ke build produksi). Asal-usul, alat, dan status
 lisensi ada di [ASSET_PROVENANCE.md](ASSET_PROVENANCE.md). Terakhir diperbarui: 26 November 2026.
 

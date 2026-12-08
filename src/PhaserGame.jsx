@@ -30,8 +30,8 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade' }) {
   const [error, setError] = useState('')
   const [hint, setHint] = useState('shown') // shown | leaving | gone (tidak muncul lagi)
   const [toast, setToast] = useState(true) // label chapter singkat, hilang otomatis
-  const [climb, setClimb] = useState({ available: false, climbing: false })
-  const [mission, setMission] = useState(null) // { objective, prompt, dialog } dari FishDelivery
+  const [climb, setClimb] = useState({ available: false, climbing: false, action: 'climbUp' })
+  const [mission, setMission] = useState(null) // { objective, prompt, dialog, interaction } dari FishDelivery
   const onReadyRef = useRef(onReady)
   useEffect(() => {
     onReadyRef.current = onReady
@@ -192,7 +192,7 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade' }) {
           <div className="ch-hint-slot">
             {status === 'ready' && climb.available && (
               <p className="ch-hint" role="status">{touch
-                ? 'Tali: gunakan tombol naik/turun • Arah atau Lompat untuk lepas'
+                ? 'Tali: tahan tombol tali untuk naik/turun • Arah atau Lompat untuk lepas'
                 : 'Tali: ↑/↓ atau W/S untuk memanjat • A/D atau Space untuk lepas'}</p>
             )}
             {status === 'ready' && !climb.available && hint !== 'gone' && (
@@ -247,14 +247,26 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade' }) {
           </button>
         )}
 
-        {touch && status === 'ready' && <TouchControls onUse={dismissHint} canClimb={climb.available} />}
+        {touch && status === 'ready' && (
+          <TouchControls
+            onUse={dismissHint}
+            canClimb={climb.available}
+            climbAction={climb.action}
+            climbing={climb.climbing}
+            canInteract={Boolean(mission?.prompt || mission?.dialog)}
+            interaction={mission?.interaction}
+          />
+        )}
       </div>
 
       <p id="game-controls" className="sr-only">
         A/D atau panah kiri dan kanan untuk bergerak, Space atau panah atas untuk melompat.
         Di perangkat sentuh gunakan tombol arah di kiri bawah dan tombol Lompat di kanan bawah.
         Tekan E, atau ketuk petunjuk di layar, untuk berbicara dan mengambil atau menyerahkan barang.
-        Di dekat tali gunakan W/S atau panah atas/bawah untuk memanjat; tombol panjat muncul di perangkat sentuh.
+        Di dekat tali gunakan W/S atau panah atas/bawah untuk memanjat.
+        Di perangkat sentuh, tombol Aksi di atas tombol Lompat menjadi Bicara, Ambil, atau Serahkan,
+        dan tombol tali di kiri bawah Lompat menjadi Panjat, Naik, atau Turun. Keduanya selalu
+        tampil, tetapi pucat dan tidak berfungsi bila tidak ada objek di dekat Malin.
       </p>
 
       {touch && <OrientationGuard active={blocked} />}

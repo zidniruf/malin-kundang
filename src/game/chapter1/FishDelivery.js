@@ -95,8 +95,9 @@ export default class FishDelivery {
   }
 
   // Terbitkan hanya saat berubah (React tidak dirender ulang tiap frame).
-  publish(prompt) {
-    const state = { objective: OBJECTIVES[this.step], prompt, dialog: this.lines[0] ?? null }
+  publish(prompt, interaction = null) {
+    const dialog = this.lines[0] ?? null
+    const state = { objective: OBJECTIVES[this.step], prompt, dialog, interaction: dialog ? 'continue' : interaction }
     const key = JSON.stringify(state)
     if (key === this.lastState) return
     this.lastState = key
@@ -241,25 +242,30 @@ export default class FishDelivery {
 
     const grounded = player.body.blocked.down || player.body.touching.down
     let prompt = null
+    let interaction = null
     let action = null
     if (grounded && !climbing) {
       const near = (x, reach) => Math.abs(player.x - x) <= reach
       if (this.step === 'talk' && near(MOTHER.x, TALK_REACH)) {
         prompt = 'Bicara dengan Ibu'
+        interaction = 'talk'
         action = () => this.meetMother()
       } else if (this.step === 'take' && near(BASKET.x, PICKUP_REACH)) {
         prompt = 'Ambil keranjang'
+        interaction = 'pickup'
         action = () => this.take()
       } else if (this.step === 'carry' && near(SELLER.x, SELLER.reach)) {
         prompt = 'Serahkan keranjang ikan'
+        interaction = 'deliver'
         action = () => this.meetSeller()
       }
     }
     if (action && input.interactPressed) {
       action()
       prompt = null
+      interaction = null
     }
-    this.publish(prompt)
+    this.publish(prompt, interaction)
     return this.busy || this.lines.length > 0
   }
 }

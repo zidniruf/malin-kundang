@@ -353,12 +353,13 @@
 }
 
 /* ---------- Tombol sentuh ---------- */
-/* Tombol diletakkan di bawah garis pijakan Malin (84% tinggi game), sehingga tidak menutupi
-   karakter di mana pun ia berdiri. */
+/* Arah sedikit terangkat; Lompat besar di pojok kanan, Aksi di atasnya, tali di kiri bawahnya.
+   Ukuran dibatasi tinggi layar agar tetap terjangkau pada HP landscape. */
 
 .ch-controls {
   --size: clamp(48px, var(--gh) * 0.14, 76px);
-  --bottom: max(var(--gh) * 0.018, env(safe-area-inset-bottom) * 0.5);
+  --action-size: clamp(44px, var(--gh) * 0.13, 68px);
+  --bottom: max(var(--gh) * 0.065, env(safe-area-inset-bottom));
   position: absolute;
   inset: auto var(--safe-r) var(--bottom) var(--safe-l);
   display: flex;
@@ -370,11 +371,15 @@
 .ch-controls-move {
   display: flex;
   gap: calc(var(--size) * 0.28);
+  margin-bottom: calc(var(--size) * 0.15);
 }
 
-.ch-controls-climb { position: relative; display: flex; gap: 8px; }
-.ch-climb-label { position: absolute; bottom: calc(100% + 4px); left: 50%; translate: -50% 0; padding: 1px 10px; border-radius: 12px; background: #4f2e14cc; color: #fff3d6; font-size: 14px; }
-.ch-controls-climb .ch-pad { width: max(44px, var(--size) * .72); height: max(44px, var(--size) * .72); }
+.ch-controls-actions {
+  position: relative;
+  width: calc(var(--action-size) * 2.65);
+  height: calc(var(--action-size) * 2.8);
+  flex: none;
+}
 
 .ch-pad {
   display: inline-flex;
@@ -413,7 +418,7 @@
   flex: none;
 }
 
-.ch-pad:active {
+.ch-pad:active:not(:disabled) {
   transform: scale(0.94);
   border-color: #ffe3a0;
   background: radial-gradient(circle at 50% 30%, rgb(240 190 96 / 0.85), rgb(176 112 36 / 0.85));
@@ -424,15 +429,106 @@
   outline-offset: 3px;
 }
 
-.ch-pad--jump {
-  width: calc(var(--size) * 1.75);
-  border-radius: 999px;
-  font-size: max(13px, var(--size) * 0.27);
+.ch-controls-actions .ch-pad {
+  --face-light: #568b85;
+  --face-dark: #183f44;
+  position: absolute;
+  flex-direction: column;
+  gap: 0;
+  width: var(--action-size);
+  height: var(--action-size);
+  border: 3px solid #c49a52;
+  background:
+    radial-gradient(ellipse at 45% 8%, rgb(255 245 194 / 0.24), transparent 55%),
+    linear-gradient(155deg, var(--face-light), var(--face-dark));
+  box-shadow:
+    0 0 0 2px #493321,
+    inset 0 0 0 2px rgb(255 223 155 / 0.3),
+    inset 0 -4px 7px rgb(12 22 22 / 0.35),
+    0 4px 8px rgb(22 16 9 / 0.4);
+  color: #fff0cd;
+  text-shadow: 0 1px 2px #251b10;
+  transition: transform 0.08s ease, filter 0.12s ease;
 }
 
-.ch-pad--jump svg {
-  width: calc(var(--size) * 0.42);
-  height: calc(var(--size) * 0.42);
+.ch-controls-actions .ch-pad::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid rgb(255 231 174 / 0.35);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.ch-controls-actions .ch-pad svg {
+  width: 48%;
+  height: 48%;
+  filter: drop-shadow(0 2px 1px rgb(20 23 15 / 0.35));
+}
+
+.ch-controls-actions .ch-pad-text {
+  font-size: clamp(10px, var(--action-size) * 0.19, 13px);
+  line-height: 1.15;
+  font-weight: 600;
+}
+
+.ch-controls-actions .ch-pad:active:not(:disabled) {
+  background:
+    radial-gradient(ellipse at 45% 8%, rgb(255 245 194 / 0.4), transparent 65%),
+    linear-gradient(155deg, var(--face-light), var(--face-dark));
+  filter: brightness(1.25);
+}
+
+.ch-controls-actions .ch-pad:disabled {
+  filter: saturate(0.45);
+  opacity: 0.65;
+  cursor: default;
+}
+
+/* Lompat: tombol utama, paling besar, di pojok. Aksi di atasnya, tombol tali di kiri bawahnya. */
+.ch-controls-actions .ch-pad--jump {
+  --face-light: #dca74c;
+  --face-dark: #875025;
+  right: 2px;
+  bottom: 2px;
+  width: calc(var(--action-size) * 1.5);
+  height: calc(var(--action-size) * 1.5);
+  border-width: 4px;
+  border-color: #efd08c;
+}
+
+.ch-pad--jump::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border: 1px solid rgb(239 208 140 / 0.4);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.ch-controls-actions .ch-pad--jump svg {
+  width: 54%;
+  height: 54%;
+}
+
+.ch-controls-actions .ch-pad--jump .ch-pad-text {
+  font-size: clamp(12px, var(--action-size) * 0.24, 16px);
+}
+
+.ch-controls-actions .ch-pad--talk {
+  --face-light: #a77452;
+  --face-dark: #573529;
+  right: calc(var(--action-size) * 0.25 + 2px);
+  bottom: calc(var(--action-size) * 1.75);
+}
+
+.ch-controls-actions .ch-pad--climb {
+  --face-light: #7b9260;
+  --face-dark: #34452b;
+  right: calc(var(--action-size) * 1.72);
+  bottom: 2px;
+  width: calc(var(--action-size) * 0.9);
+  height: calc(var(--action-size) * 0.9);
 }
 
 /* ---------- Status muat / galat ---------- */

@@ -413,14 +413,35 @@ bergantung langsung pada jenis perangkat. Uji sentuhan, ukuran tombol,
 dan area aman layar. Jangan mengklaim dukungan semua perangkat sebelum
 diuji.
 
-Pada prototipe saat ini hanya kiri/kanan dan lompat yang diimplementasikan.
-Klik area permainan untuk memberi fokus keyboard. Tombol sentuh (hanya pada
-perangkat `pointer: coarse`) mengirim input melalui EventBus; pointerup,
-pointercancel, dan pointerleave melepas tombol. Layar gameplay memenuhi
-viewport (`100dvh`, safe-area) tanpa scroll; perangkat sentuh dalam portrait
-menampilkan overlay putar perangkat dan menjeda scene. E/interaksi,
-Escape/pause, dan tombol interaksi mobile masih target. Layout sudah diuji di
-emulasi Chrome, belum di perangkat fisik.
+Pembaruan kontrol mobile **8 Desember 2026**: Malin tidak menyerang atau
+melempar ikan, sehingga tombol Lempar (`attack`) dihapus. Kiri/kanan tetap di
+kiri bawah. Di kanan, Lompat menjadi tombol utama terbesar (emas). Tombol Aksi
+berada di atas Lompat, dan satu tombol tali (naik/turun) di kiri bawah Lompat.
+Keduanya selalu tampil; bila tidak ada objek di dekat Malin, tombol menjadi
+pucat dan disabled (input dilepas). Aksi berubah menjadi Bicara/Lanjut, Ambil,
+atau Serahkan sesuai `mission-state.interaction`. Tombol tali memakai
+`climb-state.action`: Panjat saat mendekati dari bawah (Naik saat sedang
+memanjat), Turun saat mendekati dari atas atau mencapai ujung atas. Arah tetap
+sepanjang perjalanan dan berubah di ujung; pergantian aksi melepas input
+sebelumnya sehingga pemain perlu menekan lagi untuk bergerak sebaliknya.
+Logo opening tidak memakai `will-change` permanen maupun animasi `filter: blur`,
+karena keduanya memicu artefak tile (logo "hantu" berpola kotak) di Chrome ber-GPU.
+Input `interact` memakai antrean yang sama dengan tombol E.
+
+Klik area permainan untuk memberi fokus keyboard. Tombol sentuh hanya pada
+perangkat `pointer: coarse`; pointerup, pointercancel, pointerleave, serta
+perubahan tombol menjadi disabled melepas input. Gameplay memenuhi viewport
+dengan safe-area; portrait pada perangkat sentuh menjeda scene dan meminta
+pemain memutar perangkat. Escape/pause masih target.
+
+Verifikasi pembaruan: build dan lint lulus; emulasi Chrome menguji kiri/kanan,
+dua jari bergerak + lompat, pelepasan/cancel sentuhan, dialog Ibu hingga selesai,
+serta panjat naik/turun. Pada 568×320, 844×390, dan 1024×768 seluruh tombol
+minimal 44px, berada di viewport dan tidak bertumpuk, termasuk tombol Turun.
+Belum diuji di perangkat fisik. Screenshot: `docs/screenshots/mobile-action-controls.png`.
+Screenshot tersebut mendahului penggabungan Panjat/Turun. Penggabungan juga
+diverifikasi melalui simulasi RopeClimber: naik/turun melewati titik tengah,
+pergantian aksi di ujung atas, pelepasan di bawah, dan mendekati tali dari atas.
 
 ## 7. Aturan implementasi
 

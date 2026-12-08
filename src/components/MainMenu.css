@@ -241,10 +241,12 @@
   width: min(100%, 48dvh);
 }
 
+/* Tanpa will-change permanen: layer judul yang diperbesar (scale > 1) dan dipromosikan terus
+   dapat menyisakan tile raster lama di Chrome dengan GPU (logo "hantu" berpola kotak di
+   opening). Browser tetap mempromosikan layer selama transisi berjalan. */
 .mm-title {
   margin: 0;
   transform-origin: 50% 50%;
-  will-change: transform;
 }
 
 .mm[data-phase='loading'] .mm-title,
@@ -279,8 +281,10 @@
   animation: mm-float 6s ease-in-out infinite alternate;
 }
 
+/* Tanpa filter: blur — menganimasikan filter di atas layer yang diskalakan dan gambar
+   ber-drop-shadow memicu artefak tile yang sama. */
 @keyframes mm-title-in {
-  from { opacity: 0; transform: translateY(24px) scale(0.92); filter: blur(8px); }
+  from { opacity: 0; transform: translateY(24px) scale(0.92); }
 }
 
 @keyframes mm-float {

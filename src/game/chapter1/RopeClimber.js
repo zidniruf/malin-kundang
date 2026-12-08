@@ -15,7 +15,8 @@ export default class RopeClimber {
     this.rope = null
     this.cooldownUntil = 0
     this.lastStatus = ''
-    scene.events.once('shutdown', () => EventBus.emit('climb-state', { available: false, climbing: false }))
+    this.touchAction = 'climbUp'
+    scene.events.once('shutdown', () => EventBus.emit('climb-state', { available: false, climbing: false, action: 'climbUp' }))
   }
 
   nearby() {
@@ -26,12 +27,25 @@ export default class RopeClimber {
       && body.bottom >= rope.top - 12 && body.bottom <= rope.bottom + 18) ?? null
   }
 
-  publish(available) {
+  publish(nearby = null) {
+    const available = Boolean(nearby)
     const climbing = Boolean(this.rope)
-    const status = `${available}:${climbing}`
+    // Pilih arah saat mendekati tali; pertahankan sepanjang perjalanan agar
+    // melewati titik tengah tidak membalik arah. Ganti hanya di ujung tali.
+    if (!nearby) {
+      this.touchAction = 'climbUp'
+    } else if (!climbing) {
+      this.touchAction = this.player.body.bottom < (nearby.top + nearby.bottom) / 2 ? 'climbDown' : 'climbUp'
+    } else if (this.player.body.bottom <= nearby.top + 1) {
+      this.touchAction = 'climbDown'
+    } else if (this.player.body.bottom >= nearby.bottom - 1) {
+      this.touchAction = 'climbUp'
+    }
+    const action = this.touchAction
+    const status = `${available}:${climbing}:${action}`
     if (status === this.lastStatus) return
     this.lastStatus = status
-    EventBus.emit('climb-state', { available, climbing })
+    EventBus.emit('climb-state', { available, climbing, action })
   }
 
   release() {
@@ -51,7 +65,7 @@ export default class RopeClimber {
       player.body.setVelocity(0, 0)
     }
     if (!this.rope) {
-      this.publish(Boolean(nearby))
+      this.publish(nearby)
       return false
     }
     if (input.jumpPressed || input.direction !== 0) {
@@ -77,7 +91,7 @@ export default class RopeClimber {
     const frame = Math.floor((rope.bottom - feet) / FRAME_STEP) % malinClimbAsset.frameCount
     player.anims.stop()
     player.setTexture(malinClimbAsset.key, frame)
-    this.publish(true)
+    this.publish(rope)
     // Di ujung bawah lepas ke tanah; di atas tunggu pemain berjalan/lompat ke platform.
     if (input.climb > 0 && feet >= rope.bottom) this.release()
     return true

@@ -8,8 +8,15 @@
 **Framework:** React + Vite  
 **Platform:** Web Desktop, Tablet, dan Mobile Landscape  
 **Gameplay Perspective:** 2D / 2.5D Side-Scrolling  
-**Versi Dokumen:** 1.0  
-**Status:** Rancangan untuk Implementasi
+**Versi Dokumen:** 1.1 (8 Desember 2026)  
+**Status:** Acuan implementasi dan pengujian
+
+### Riwayat perubahan
+
+| Versi | Tanggal | Perubahan |
+|---|---|---|
+| 1.0 | 27 November 2026 | Rancangan awal: antar ikan, berjualan, bantu nelayan, pelabuhan, pamit. |
+| 1.1 | 8 Desember 2026 | Misi berjualan dipindah ke Chapter 2. Alur baru: antar ikan → bantu nelayan → tawaran merantau → pulang, minta izin, tidur (cinematic) → pagi berangkat lewat jalan rusak sambil mengumpulkan item → pamit pedagang ikan dan bekal → naik kapal. Ditambah Poin Kebajikan, tas item, dan kontrol mobile terbaru. Ukuran world disesuaikan dengan kode. |
 
 ---
 
@@ -19,34 +26,47 @@
 
 Malin Kundang: The Moral Adventure merupakan game petualangan edukasi yang mengangkat cerita rakyat Indonesia, khususnya cerita Malin Kundang dari Sumatera Barat.
 
-Game menggunakan perspektif 2D/2.5D side-scrolling dengan lingkungan ilustrasi kartun yang memiliki kedalaman visual, animasi karakter, interaksi NPC, eksplorasi, dan berbagai aktivitas gameplay.
+Game menggunakan perspektif 2D/2.5D side-scrolling dengan lingkungan ilustrasi kartun yang memiliki kedalaman visual, animasi karakter, interaksi NPC, eksplorasi, dan aktivitas gameplay.
 
-Chapter 1 mengambil latar kehidupan Malin ketika masih tinggal bersama ibunya di sebuah kampung nelayan.
+Game terdiri dari tiga chapter dengan satu ending sesuai legenda:
 
-Pemain akan mengendalikan Malin untuk menjalankan aktivitas sehari-hari, membantu ibu, menjual ikan, membantu nelayan, serta mengenal kesempatan untuk merantau.
+| Chapter | Judul | Isi singkat |
+|---|---|---|
+| 1 | Kampung Nelayan | Kehidupan Malin bersama Ibu sampai Malin berangkat merantau. |
+| 2 | Perjalanan Merantau | Bekerja di kapal, berdagang di pulau seberang, Malin menjadi kaya. |
+| 3 | Kembali ke Kampung | Malin pulang, menyangkal Ibu, dan dikutuk menjadi batu. |
+
+Chapter 1 mengambil latar satu hari terakhir Malin di kampung nelayan, ditambah pagi keberangkatannya.
 
 ## 1.2 Tujuan Chapter 1
-
-Chapter 1 bertujuan untuk:
 
 1. Memperkenalkan kehidupan Malin sebelum merantau.
 2. Memperlihatkan hubungan Malin dengan ibunya.
 3. Memperlihatkan karakter Malin yang rajin dan suka membantu.
 4. Memberikan pengalaman eksplorasi kampung nelayan.
-5. Memperkenalkan berbagai mekanik gameplay.
+5. Memperkenalkan mekanik dasar: berjalan, melompat, memanjat, membawa barang, berinteraksi, dan mengumpulkan item.
 6. Menjelaskan alasan Malin ingin merantau.
-7. Mengakhiri chapter dengan adegan Malin meminta izin kepada ibunya.
+7. Memperlihatkan Malin meminta izin dan berjanji tidak melupakan ibunya.
+8. Mengakhiri chapter dengan Malin naik kapal dan meninggalkan kampung.
 
 ## 1.3 Target Pengalaman Pemain
 
-Pemain diharapkan merasakan:
-
 - Kehidupan masyarakat kampung nelayan.
-- Aktivitas membantu keluarga.
+- Aktivitas membantu keluarga dan tetangga.
 - Tantangan sederhana dalam perjalanan.
-- Kesibukan berjualan di pasar.
-- Kepedulian terhadap masyarakat.
-- Keinginan Malin untuk memperbaiki kehidupan keluarganya.
+- Perpisahan yang hangat dengan Ibu dan warga kampung.
+- Keinginan Malin memperbaiki kehidupan keluarganya.
+
+## 1.4 Nilai edukasi
+
+Nilai yang diajarkan sepanjang game:
+
+| Nilai | Contoh di Chapter 1 |
+|---|---|
+| Bakti | Menuruti permintaan Ibu, meminta izin sebelum pergi, berjanji tidak melupakan Ibu. |
+| Peduli | Membantu nelayan, mengembalikan barang warga yang tercecer. |
+| Jujur | Mengembalikan barang yang bukan milik Malin. |
+| Rendah Hati | Berterima kasih atas pemberian dan nasihat warga. |
 
 # 2. TARGET PLATFORM DAN TEKNOLOGI
 
@@ -64,12 +84,12 @@ Perangkat target:
 
 | Teknologi | Fungsi |
 |---|---|
-| React | UI, menu, dan integrasi aplikasi |
+| React | UI, menu, dialog, HUD, dan integrasi aplikasi |
 | Phaser 4.2.1 | Gameplay dan rendering game |
 | Vite | Development dan build |
 | JavaScript | Logika gameplay |
 | CSS / Tailwind | Tampilan UI |
-| PNG | Background, karakter, dan objek |
+| PNG / WebP | Background, karakter, dan objek |
 | Spritesheet | Animasi karakter |
 
 ## 2.3 Ketentuan teknis
@@ -79,960 +99,679 @@ Perangkat target:
 - Jangan menghapus gameplay yang sudah berfungsi.
 - Jangan mengubah versi dependency tanpa kebutuhan.
 - Integrasikan fitur baru ke struktur proyek yang sudah tersedia.
-- Pisahkan UI React dan gameplay Phaser secara jelas.
+- Pisahkan UI React dan gameplay Phaser secara jelas; komunikasi melalui `EventBus`.
 
 # 3. WORLD DESIGN
 
 ## 3.1 Konsep Map
 
-Chapter 1 menggunakan satu map panjang dengan sistem horizontal side-scrolling.
+Chapter 1 menggunakan satu map panjang dengan sistem horizontal side-scrolling. Pemain berjalan dari rumah Malin menuju pasar ikan, dermaga nelayan, dan pelabuhan tanpa berpindah scene.
 
-Pemain dapat berjalan dari rumah Malin menuju pasar ikan, dermaga nelayan, dan pelabuhan kapal dagang tanpa berpindah scene.
+Map yang sama dipakai dalam **dua keadaan**:
 
-Lingkungan harus terasa seperti satu kampung yang saling terhubung.
+| Keadaan | Kapan | Perbedaan |
+|---|---|---|
+| Siang | Bagian 1–2 (antar ikan, bantu nelayan) | Map normal. |
+| Pagi setelah badai | Bagian 6–8 (berangkat merantau) | Jalan rusak: pohon tumbang, papan/jembatan patah, genangan lumpur, barang warga tercecer, dan item yang dapat diambil. |
+
+Keadaan pagi dibuat dengan mengubah penempatan elemen kit (`layout.js`), bukan dengan membuat world baru.
 
 ## 3.2 Spesifikasi World
 
 | Komponen | Spesifikasi |
 |---|---|
-| World Width implementasi | 7502 px |
-| World Height implementasi | 849 px |
-| Viewport Referensi | 1280 × 720 px |
-| Jumlah Area | 4 lokasi cerita + 2 area perjalanan |
+| World width | 8202 px (`WORLD_WIDTH` di `src/game/chapter1/layout.js`) |
+| World height | 849 px |
+| Viewport referensi | 1280 × 720 px |
+| Jumlah area | 6 area |
 | Arah eksplorasi | Kiri ke kanan |
-| Kamera | Side-scrolling |
-| Ground Referensi | Y = 600 |
-| Spawn Malin | X = 700 (menyambung cinematic) |
-
-Ukuran tersebut merupakan target desain dan harus disesuaikan dengan konfigurasi `LEVEL_SIZE` yang sudah ada pada proyek.
+| Kamera | Side-scrolling mengikuti Malin |
+| Ground referensi | Y = 600 |
+| Spawn Malin | X = 700 (menyambung cinematic opening) |
 
 ## 3.3 Pembagian Area
 
 | Area | Koordinat X | Fungsi |
 |---|---:|---|
-| Rumah Malin | 0–1280 | Awal cerita, tanah berumput |
+| Rumah Malin | 0–1280 | Awal cerita, Ibu, keranjang ikan, adegan izin dan tidur |
 | Jalan Kampung | 1280–2350 | Tanah bawah menerus dan jalur atas opsional dengan tali panjat |
-| Jalur Bukit | 2350–3650 | Tanah bertingkat, duri, jurang wajib dan lompatan antarpulau tanah |
-| Pasar Ikan | 3650–4900 | Mengantar dan menjual ikan, tetap di daratan |
-| Dermaga Nelayan | 4900–6350 | Papan kayu dimulai setelah pasar; membantu nelayan |
-| Pelabuhan | 6350–7502 | Dermaga kapal dagang dan kesempatan merantau |
+| Jalur Bukit | 2350–4350 | Tanah bertingkat, duri, jurang, dan lompatan antarpulau tanah |
+| Pasar Ikan | 4350–5600 | Tujuan antar ikan; pamit pedagang ikan dan bekal |
+| Dermaga Nelayan | 5600–7050 | Membantu nelayan; tawaran merantau |
+| Pelabuhan | 7050–8202 | Kapal dagang dan keberangkatan |
 
-Arahan pemilik proyek, 27 November 2026: jalur dari rumah sampai pasar memakai
-tanah, bukan papan dermaga. Aset tanah/akar berasal dari `Pasted image (7).png`.
-Tali dapat dipanjat (W/S atau panah atas/bawah; tombol kontekstual di mobile),
-dan jalur bertingkat harus bisa dilalui dalam perjalanan pulang. Implementasi
-lokal tahap ini mencakup traversal, duri dan checkpoint; misi membawa/menjual
-ikan serta dialog interaktif tetap kebutuhan yang belum diimplementasikan.
+Arahan pemilik proyek, 27 November 2026: jalur dari rumah sampai pasar memakai tanah, bukan papan dermaga. Tali dapat dipanjat, dan jalur bertingkat harus bisa dilalui dalam dua arah.
 
 ## 3.4 Desain Visual
 
-Gaya visual yang digunakan:
-
-- Kartun 2D/2.5D.
-- Hand-painted environment.
-- Warna cerah dan hangat.
-- Arsitektur rumah panggung pesisir.
-- Dermaga kayu.
-- Pasar ikan tradisional.
-- Kapal dagang tradisional.
+- Kartun 2D/2.5D, hand-painted environment.
+- Warna cerah dan hangat; pagi setelah badai lebih basah dan berkabut tipis.
+- Arsitektur rumah panggung pesisir Minangkabau.
+- Pasar ikan tradisional, dermaga kayu, kapal dagang tradisional.
 - Laut tropis dan pegunungan.
 
-Background harus dipisahkan menjadi layer:
-
-1. Sky.
-2. Mountains.
-3. Sea.
-4. Village background.
-5. Midground.
-6. Ground.
-7. Characters.
-8. Foreground.
-
-Setiap area background dibuat terpisah tetapi harus memiliki sambungan visual yang konsisten.
+Background dipisahkan menjadi layer: sky, mountains, sea, village background, midground, ground, characters, foreground.
 
 # 4. STORYLINE CHAPTER 1
 
 ## 4.1 Sinopsis
 
-Malin Kundang merupakan pemuda sederhana yang tinggal bersama ibunya di sebuah kampung nelayan.
+Malin Kundang adalah pemuda sederhana yang tinggal bersama ibunya di sebuah kampung nelayan. Ia dikenal rajin, berbakti, dan suka membantu.
 
-Sejak kecil Malin dikenal sebagai anak yang rajin, berbakti kepada ibunya, dan suka membantu masyarakat.
+Suatu pagi, Ibu meminta Malin mengantarkan hasil tangkapan ikan ke pasar. Malin melewati jalan kampung dan jalur bukit sampai keranjang ikan tiba di tangan pedagang.
 
-Suatu hari, ibu meminta Malin mengantarkan hasil tangkapan ikan ke pasar. Dalam perjalanan, Malin menghadapi berbagai rintangan sebelum akhirnya berhasil menjual ikan.
+Setelah itu Malin melewati dermaga dan membantu seorang nelayan mengumpulkan pelampung jaring yang terlepas. Sebagai balasan, nelayan bercerita tentang pemuda kampung yang berhasil di pulau seberang, lalu memberi tahu bahwa sebuah kapal dagang membutuhkan awak dan akan berangkat **besok pagi**.
 
-Setelah menyelesaikan pekerjaannya, Malin bertemu seorang nelayan yang sedang kesulitan memperbaiki jaring. Malin membantu nelayan tersebut.
+Malin pulang dan meminta izin kepada ibunya. Dengan berat hati Ibu merestui, dan Malin berjanji tidak akan melupakan Ibu. Malam itu badai datang.
 
-Sebagai ucapan terima kasih, nelayan menceritakan peluang bekerja dan berdagang di luar pulau. Cerita tersebut membuat Malin mulai berpikir untuk merantau.
-
-Malin kemudian melihat kapal dagang yang sedang bersandar di pelabuhan.
-
-Setelah mempertimbangkan kesempatan tersebut, Malin kembali kepada ibunya dan meminta izin untuk merantau demi mendapatkan penghasilan lebih baik dan memperbaiki kehidupan keluarganya.
+Keesokan paginya Malin berangkat. Jalan kampung rusak akibat badai. Di sepanjang jalan Malin mengumpulkan barang yang ia perlukan dan mengembalikan barang warga yang tercecer. Di pasar, pedagang ikan berpesan agar Malin berhati-hati dan memberinya bekal ikan. Malin tiba di pelabuhan dan naik ke kapal dagang.
 
 ## 4.2 Urutan Cerita
 
-1. Kehidupan Malin bersama ibu.
-2. Ibu meminta Malin menjual ikan.
-3. Malin mengantarkan ikan ke pasar.
-4. Malin membantu menjual ikan.
-5. Malin membantu nelayan memperbaiki jaring.
-6. Nelayan menceritakan peluang merantau.
-7. Malin melihat kapal dagang.
-8. Malin kembali kepada ibu.
-9. Malin meminta izin merantau.
-10. Chapter 1 selesai.
+1. Ibu meminta Malin mengantarkan ikan ke pasar.
+2. Malin mengantarkan ikan ke pasar.
+3. Malin membantu nelayan mengumpulkan pelampung.
+4. Nelayan menceritakan peluang merantau dan kapal yang berangkat besok pagi.
+5. Malin pulang (cinematic).
+6. Malin meminta izin kepada Ibu (cinematic + pilihan dialog).
+7. Malin tidur; malam badai (cinematic).
+8. Pagi hari: Malin berangkat melewati jalan rusak dan mengumpulkan item.
+9. Pedagang ikan berpamitan dan memberi bekal ikan.
+10. Malin tiba di pelabuhan dan naik kapal (cinematic).
+11. Chapter 1 selesai; lanjut ke Chapter 2.
 
 # 5. GAMEPLAY REQUIREMENTS
 
-Chapter 1 memiliki tiga misi gameplay utama dan satu bagian penutup cerita.
+Chapter 1 terdiri dari tiga bagian gameplay utama, disambung cinematic dan dialog.
 
-## 5.1 MISI 1 – MENGANTARKAN IKAN
+| Bagian | Jenis | Lokasi |
+|---|---|---|
+| 5.1 Mengantarkan ikan | Gameplay | Rumah → Pasar |
+| 5.2 Membantu nelayan | Gameplay | Dermaga Nelayan |
+| 5.3 Tawaran merantau | Dialog | Dermaga Nelayan |
+| 5.4 Pulang, meminta izin, tidur | Cinematic + pilihan dialog | Rumah Malin |
+| 5.5 Berangkat melewati jalan rusak | Gameplay | Rumah → Pasar |
+| 5.6 Pamit pedagang ikan | Dialog | Pasar Ikan |
+| 5.7 Naik kapal | Cinematic | Pelabuhan |
 
-**Lokasi:** Rumah Malin sampai Pasar Ikan.
+## 5.1 BAGIAN 1 – MENGANTARKAN IKAN
 
-**Tujuan:** Mengantarkan keranjang berisi tiga ikan dari rumah menuju pasar.
+**Lokasi:** Rumah Malin sampai Pasar Ikan.  
+**Tujuan:** Mengantarkan keranjang ikan dari rumah ke pedagang ikan di pasar.  
+**Status implementasi:** alur bicara → ambil → antar → serahkan sudah berjalan (`FishDelivery.js`). Stability meter belum.
 
 ### Alur gameplay
 
-1. Pemain mendekati ibu.
-2. Pemain menekan tombol interaksi.
-3. Ibu meminta Malin membawa ikan ke pasar.
-4. Malin mengambil keranjang ikan.
-5. Gameplay membawa ikan dimulai.
-6. Pemain melewati berbagai rintangan.
-7. Pemain menjaga keseimbangan keranjang.
-8. Malin berhasil sampai di pasar.
+1. Pemain mendekati Ibu dan menekan tombol interaksi.
+2. Ibu meminta Malin membawa ikan ke pasar.
+3. Malin mengambil keranjang ikan.
+4. Pemain melewati rintangan jalan kampung dan jalur bukit.
+5. Pemain menjaga keseimbangan keranjang.
+6. Malin menyerahkan keranjang kepada pedagang ikan.
 
-### Dialog ibu
+### Dialog
 
-"Malin, tolong antarkan ikan ini ke pasar, Nak. Hasil tangkapan hari ini harus segera dijual."
+Ibu: "Malin, tolong antarkan ikan ini ke pasar, Nak. Hasil tangkapan hari ini harus segera dijual."
 
-Malin:
+Malin: "Baik, Bu. Malin akan membawanya sekarang."
 
-"Baik, Bu. Malin akan membawanya sekarang."
+Di pasar — Malin: "Permisi, ini ikan hasil tangkapan titipan Ibu."  
+Pedagang Ikan: "Wah, Malin! Banyak sekali ikannya. Taruh di sini saja, Nak."  
+Pedagang Ikan: "Terima kasih, Malin. Ikannya masih segar, kamu anak yang rajin."
 
 ### Mekanik membawa ikan
 
-Pemain harus menjaga keseimbangan keranjang selama perjalanan.
+- Stability meter tampil selama Malin membawa keranjang.
+- Melompat, mendarat keras, atau terkena rintangan menurunkan keseimbangan.
+- Pemain menahan **Jaga Ikan** saat keranjang mulai miring.
+  - Desktop: Shift.
+  - Mobile: tombol **Aksi** berfungsi sebagai Jaga Ikan selama Malin membawa keranjang (tidak ada tombol tambahan).
+- Animasi keranjang bergoyang dan ikan hampir jatuh.
 
-Komponen:
-- Stability meter.
-- Tombol Jaga Ikan.
-- Animasi keranjang bergoyang.
-- Animasi ikan hampir jatuh.
-- Efek ketika keranjang kehilangan keseimbangan.
-
-### Kontrol
-
-Desktop:
-- A / D atau panah: bergerak.
-- Space: melompat.
-- Shift: menjaga keseimbangan.
-
-Mobile:
-- Kiri.
-- Kanan.
-- Lompat.
-- Jaga Ikan.
-
-### Tantangan perjalanan
+### Rintangan
 
 | Rintangan | Mekanik |
 |---|---|
-| Batu | Melompat |
-| Lubang papan | Melompat melewati celah |
-| Papan tidak rata | Menjaga keseimbangan |
-| Dermaga sempit | Bergerak dengan hati-hati |
+| Duri | Dilompati; tersentuh = kembali ke checkpoint |
+| Tanaman penembak biji | Bijinya dilompati; dapat diinjak sampai gepeng (rintangan hidup, bukan pertarungan) |
+| Jurang / pulau tanah | Melompat antarpijakan |
+| Tali | Dipanjat untuk jalur atas opsional |
 
 ### Aturan kegagalan
 
-- Keranjang memiliki indikator keseimbangan.
-- Ketika melewati rintangan, keseimbangan dapat menurun.
-- Pemain harus menggunakan tombol Jaga Ikan ketika keranjang mulai miring.
-- Jika keseimbangan mencapai nol, keranjang terjatuh dan ikan tumpah.
-- Pemain harus mengulang bagian pengantaran dari titik awal misi.
-- Pemain tidak perlu mengulang seluruh chapter.
+- Jika keseimbangan mencapai nol atau Malin terkena rintangan, ikan tumpah dan Malin kembali ke checkpoint terakhir dengan keranjang penuh.
+- Pemain tidak mengulang seluruh chapter.
 
 ### Kondisi keberhasilan
 
-Malin berhasil mencapai pasar dengan membawa keranjang ikan.
+`fishDeliveryCompleted = true` → +Bakti.
 
-`fishDeliveryCompleted = true`
+## 5.2 BAGIAN 2 – MEMBANTU NELAYAN
 
----
-
-## 5.2 MISI 2 – BERJUALAN DI PASAR
-
-**Lokasi:** Pasar Ikan.
-
-**Tujuan:** Membantu ibu menjual tiga ikan kepada pembeli.
-
-### Konsep gameplay
-
-Misi jualan dibuat sebagai mini-game berdagang.
-
-Pemain berperan langsung sebagai Malin yang melayani pembeli.
-
-Mini-game terdiri dari tiga tahap:
-
-1. Memilih ikan.
-2. Menimbang ikan.
-3. Melakukan transaksi.
-
-### Tahap 1 – Melayani pembeli
-
-Terdapat tiga pembeli yang datang secara bergantian.
-
-| Pembeli | Permintaan |
-|---|---|
-| Pembeli 1 | 1 ikan tongkol |
-| Pembeli 2 | 1 ikan kakap |
-| Pembeli 3 | 1 ikan kembung |
-
-Pembeli memberikan dialog ketika mendekati lapak.
-
-Contoh:
-
-"Malin, ada ikan tongkol? Saya ingin membeli satu ekor."
-
-Malin:
-
-"Ada, Bu. Sebentar, saya ambilkan."
-
-### Tahap 2 – Memilih ikan
-
-Pemain melihat pilihan ikan yang tersedia.
-
-Aset ikan:
-- Tongkol.
-- Kakap.
-- Kembung.
-
-Pemain harus memilih ikan sesuai pesanan.
-
-Jika benar, proses berlanjut.
-
-Jika salah, pembeli memberikan respons dan pemain dapat mencoba kembali.
-
-Tidak ada pengurangan stok akibat salah memilih.
-
-### Tahap 3 – Menimbang ikan
-
-Setelah memilih ikan, pemain harus menimbangnya.
-
-Mekanik:
-- Indikator timbangan bergerak.
-- Terdapat zona hijau sebagai target.
-- Pemain menekan tombol ketika indikator berada di zona yang tepat.
-
-Hasil:
-- Tepat: harga penuh.
-- Sedikit meleset: harga sedikit berkurang.
-- Sangat meleset: pemain dapat mencoba menimbang kembali.
-
-Mini-game tidak menggunakan batas waktu yang terlalu ketat.
-
-### Tahap 4 – Tawar-menawar
-
-Pembeli ketiga mencoba menawar harga.
-
-Pemain mendapatkan dua pilihan dialog:
-
-Pilihan A:
-
-"Baik, Pak. Saya berikan dengan harga yang sedikit lebih murah."
-
-Pilihan B:
-
-"Maaf, Pak. Ikan ini masih segar dan harganya sesuai kualitasnya."
-
-Kedua pilihan dapat menyelesaikan transaksi. Perbedaannya hanya pada jumlah uang yang diperoleh.
-
-### Sistem transaksi
-
-Setelah transaksi berhasil:
-
-- Ikan berkurang satu.
-- Jumlah pembeli terlayani bertambah.
-- Uang hasil penjualan bertambah.
-- UI transaksi diperbarui.
-
-### Kondisi keberhasilan
-
-- Tiga pembeli berhasil dilayani.
-- Tiga ikan berhasil dijual.
-- Semua transaksi tercatat.
-
-`marketQuestCompleted = true`
-
-### Reward
-
-Malin mendapatkan uang dari hasil penjualan ikan.
-
-Nilai uang digunakan sebagai elemen naratif dan tidak perlu menjadi sistem ekonomi kompleks.
-
----
-
-## 5.3 MISI 3 – MEMBANTU NELAYAN
-
-**Lokasi:** Dermaga Nelayan.
-
-**Tujuan:** Membantu nelayan memperbaiki jaring yang rusak.
-
-### Cerita
-
-Setelah menyelesaikan pekerjaan di pasar, Malin melewati dermaga.
-
-Malin melihat seorang nelayan yang kesulitan memperbaiki jaring karena beberapa pelampung terlepas.
-
-Malin menawarkan bantuan.
-
-### Dialog awal
-
-Nelayan:
-
-"Malin, kebetulan kau lewat. Bisakah kau membantu mengambil pelampung jaring yang terlepas?"
-
-Malin:
-
-"Tentu, Pak. Malin akan mencarinya."
+**Lokasi:** Dermaga Nelayan.  
+**Tujuan:** Mengumpulkan tiga pelampung jaring yang terlepas.
 
 ### Alur gameplay
 
-1. Malin berbicara dengan nelayan.
-2. Pemain menerima misi.
-3. Pemain mencari tiga pelampung.
-4. Pemain menjelajahi area dermaga.
-5. Pemain menghindari celah kecil.
-6. Pemain mengumpulkan tiga pelampung.
-7. Pemain kembali kepada nelayan.
-8. Pemain berinteraksi dengan jaring.
-9. Jaring berhasil diperbaiki.
+1. Setelah dari pasar, Malin berjalan ke dermaga.
+2. Malin berbicara dengan nelayan dan menerima tugas.
+3. Pemain menjelajahi dermaga dan sekitar perahu, melompati celah papan.
+4. Pemain mengumpulkan tiga pelampung (progres tampil di HUD: 0/3).
+5. Pemain kembali kepada nelayan dan memperbaiki jaring (interaksi dengan jaring).
 
-### Objek yang dibutuhkan
+### Dialog awal
+
+Nelayan: "Malin, kebetulan kau lewat. Bisakah kau membantu mengambil pelampung jaring yang terlepas?"
+
+Malin: "Tentu, Pak. Malin akan mencarinya."
+
+### Dialog setelah berhasil
+
+Nelayan: "Terima kasih banyak, Malin. Kau memang anak yang suka membantu orang lain."
+
+Malin: "Sama-sama, Pak. Senang rasanya bisa membantu."
+
+### Objek
 
 | Objek | Jumlah |
 |---|---:|
 | Pelampung jaring | 3 |
 | Jaring nelayan | 1 |
-| Gulungan tali | 1 |
 
-### Tantangan
-
-- Mencari objek di area dermaga.
-- Mengumpulkan tiga pelampung.
-- Melompati celah kecil.
-- Menjelajahi area sekitar perahu.
-
-Tidak ada pertarungan atau batas waktu.
-
-### Dialog setelah berhasil
-
-Nelayan:
-
-"Terima kasih banyak, Malin. Kau memang anak yang suka membantu orang lain."
-
-Malin:
-
-"Sama-sama, Pak. Senang rasanya bisa membantu."
+Tidak ada pertarungan atau batas waktu. Jatuh ke air mengembalikan Malin ke checkpoint dermaga; pelampung yang sudah diambil tetap tersimpan.
 
 ### Kondisi keberhasilan
 
-- Tiga pelampung terkumpul.
-- Jaring diperbaiki.
-- Dialog selesai.
+`floatsCollected = 3`, `netRepaired = true`, `fishermanQuestCompleted = true` → +Peduli.
 
-`fishermanQuestCompleted = true`
+## 5.3 BAGIAN 3 – TAWARAN MERANTAU
 
-### Bagian cerita penting: Kesempatan merantau
+**Lokasi:** Dermaga Nelayan (langsung setelah 5.2).  
+**Jenis:** Dialog.
 
-Setelah Malin membantu, nelayan menceritakan kehidupan perdagangan di luar pulau.
+Nelayan: "Malin, banyak pemuda dari kampung ini yang pergi ke pulau seberang untuk berdagang. Ada yang dahulu hidup sederhana, tetapi setelah bekerja keras di sana, mereka berhasil memiliki usaha sendiri."
 
-Nelayan:
+Malin: "Benarkah, Pak? Berarti di luar pulau ada banyak kesempatan untuk mendapatkan penghasilan lebih baik?"
 
-"Malin, banyak pemuda dari kampung ini yang pergi ke pulau seberang untuk berdagang. Ada yang dahulu hidup sederhana, tetapi setelah bekerja keras di sana, mereka berhasil memiliki usaha sendiri."
+Nelayan: "Benar, Nak. Kebetulan kapal dagang di pelabuhan sedang mencari awak yang rajin. Kapal itu berangkat besok pagi."
 
-Malin:
+Malin: "Besok pagi… Malin harus bicara dulu dengan Ibu."
 
-"Benarkah, Pak? Berarti di luar pulau ada banyak kesempatan untuk mendapatkan penghasilan lebih baik?"
-
-Nelayan:
-
-"Benar, Nak. Tapi semuanya membutuhkan kerja keras dan keberanian."
-
-Malin mulai memikirkan kemungkinan merantau untuk membantu ibunya.
-
----
-
-## 5.4 BAGIAN CERITA – PELABUHAN KAPAL DAGANG
-
-**Lokasi:** Pelabuhan.
-
-**Tujuan:** Memperkuat motivasi Malin untuk merantau.
-
-Bagian ini merupakan eksplorasi dan interaksi cerita, bukan misi gameplay tambahan.
-
-### Aktivitas pemain
-
-- Berjalan menuju pelabuhan.
-- Melihat kapal dagang.
-- Melihat aktivitas awak kapal.
-- Berinteraksi dengan kapten kapal.
-
-### Dialog kapten
-
-"Anak muda, kapal ini akan berlayar ke pulau lain untuk berdagang. Kami membutuhkan orang yang rajin untuk membantu pekerjaan di kapal."
-
-Malin:
-
-"Apakah saya bisa ikut bekerja, Pak?"
-
-Kapten:
-
-"Tentu. Jika kau bersedia bekerja keras, akan ada banyak hal yang bisa kau pelajari."
-
-### Kondisi keberhasilan
-
-Malin mengetahui adanya kesempatan untuk bekerja dan berdagang di luar pulau.
+Nelayan: "Itu baru anak yang baik. Pulanglah, minta restu ibumu."
 
 `merchantOpportunityDiscovered = true`
 
----
+## 5.4 BAGIAN 4 – PULANG, MEMINTA IZIN, DAN TIDUR
 
-## 5.5 PENUTUP – MEMINTA IZIN IBU
+**Lokasi:** Rumah Malin.  
+**Jenis:** Tiga cinematic pendek berurutan. Pemain tidak berjalan kembali ke rumah.
 
-**Lokasi:** Rumah Malin.
+### Cinematic A – Pulang
 
-**Tujuan:** Menyelesaikan Chapter 1 dan membuka cerita perantauan.
+Layar memudar dari dermaga ke rumah Malin pada sore hari. Malin datang dan Ibu sedang di depan rumah.
 
-Setelah melihat kapal dan mengetahui kesempatan bekerja, Malin kembali kepada ibunya.
+### Cinematic B – Meminta izin
 
-Untuk menghindari perjalanan ulang yang terlalu panjang, gunakan transisi waktu/cinematic singkat dari pelabuhan menuju rumah. Scene gameplay tetap sama.
+Malin: "Bu, ada sesuatu yang ingin Malin bicarakan."
 
-### Dialog
+Ibu: "Ada apa, Nak?"
 
-Malin:
+Malin: "Tadi Malin membantu seorang nelayan. Katanya di pulau seberang ada banyak kesempatan untuk bekerja dan berdagang. Ada kapal dagang yang berangkat besok pagi."
 
-"Bu, ada sesuatu yang ingin Malin bicarakan."
+Ibu: "Lalu, apa yang sedang kamu pikirkan?"
 
-Ibu:
+Malin: "Malin ingin mencoba merantau. Malin ingin mendapatkan penghasilan lebih baik supaya kehidupan kita bisa berubah."
 
-"Ada apa, Nak?"
+Ibu: "Ibu sebenarnya berat melepasmu pergi jauh, Nak. Tetapi jika itu memang keinginanmu, pergilah dengan hati-hati."
 
-Malin:
+**Pilihan dialog pemain** (keduanya melanjutkan cerita; perbedaannya pada poin dan respons Ibu):
 
-"Tadi Malin bertemu seorang nelayan. Katanya di pulau seberang ada banyak kesempatan untuk bekerja dan berdagang."
+| Pilihan | Respons Ibu | Poin |
+|---|---|---|
+| "Malin berjanji akan bekerja keras dan tidak melupakan Ibu." | "Jangan pernah lupakan Ibu dan kampung halamanmu." | +Bakti |
+| "Tenang saja, Bu. Nanti Malin pasti kaya." | "Harta bukan segalanya, Nak. Jangan lupakan dari mana kamu berasal." | 0 (umpan balik: "Malin lupa berjanji kepada Ibu.") |
 
-Ibu:
+Ibu memberikan **selendang** sebagai kenang-kenangan. Selendang masuk ke tas Malin (item kunci, dipakai di Chapter 3).
 
-"Lalu, apa yang sedang kamu pikirkan?"
+`motherPermissionGranted = true`
 
-Malin:
+### Cinematic C – Malam badai
 
-"Malin ingin mencoba merantau. Malin ingin mendapatkan penghasilan lebih baik supaya kehidupan kita bisa berubah."
+Malin tidur. Hujan dan angin terdengar di luar; kilat menerangi rumah. Layar menggelap, lalu pagi tiba.
 
-Ibu:
+Teks singkat: *"Malam itu badai melanda kampung."*
 
-"Ibu sebenarnya berat melepasmu pergi jauh, Nak. Tetapi jika itu memang keinginanmu, pergilah dengan hati-hati."
+## 5.5 BAGIAN 5 – BERANGKAT MELEWATI JALAN RUSAK
 
-Malin:
+**Lokasi:** Rumah Malin sampai Pasar Ikan (map keadaan pagi setelah badai).  
+**Tujuan:** Mencapai pasar dan pelabuhan sebelum kapal berangkat, sambil mengumpulkan item.
 
-"Malin berjanji akan bekerja keras dan tidak melupakan Ibu."
+### Alur gameplay
 
-Ibu:
+1. Ibu mengantar Malin sampai depan rumah. Dialog singkat:
+   - Ibu: "Hati-hati di jalan, Nak. Semalam badai, jalan pasti rusak."
+   - Malin: "Baik, Bu. Malin pamit."
+2. Pemain melewati jalan kampung dan jalur bukit yang rusak.
+3. Pemain mengambil item dan menyimpannya di tas.
+4. Pemain dapat mengembalikan barang warga yang tercecer kepada pemiliknya.
+5. Malin tiba di pasar.
 
-"Jangan pernah lupakan Ibu dan kampung halamanmu."
+### Rintangan jalan rusak
+
+| Rintangan | Mekanik |
+|---|---|
+| Pohon tumbang | Menutup jalan bawah; pemain melompat atau memakai jalur atas/tali |
+| Papan atau jembatan patah | Celah yang harus dilompati |
+| Genangan lumpur | Gerak Malin melambat |
+| Duri dan tanaman penembak | Sama seperti Bagian 1 |
+
+Tidak ada batas waktu. Kalimat "sebelum kapal berangkat" hanya motivasi cerita.
+
+### Item yang dapat diambil
+
+Setiap item disimpan di tas dan memiliki kegunaan di chapter berikutnya.
+
+| Item | Wajib | Cara mendapat | Kegunaan |
+|---|---|---|---|
+| Selendang Ibu | Ya | Diberikan Ibu di Bagian 4 | Kenang-kenangan; muncul di Chapter 3 |
+| Koin | Tidak | Tersebar di jalur atas dan tempat tersembunyi | Modal awal berdagang di Chapter 2 |
+| Bekal ikan | Ya | Diberikan pedagang ikan (5.6) | Dibagikan kepada awak kapal di Chapter 2 |
+| Barang warga tercecer (mis. topi caping, bakul) | Tidak | Ditemukan di jalan | Dikembalikan ke pemiliknya di jalan/pasar → +Peduli, +Jujur |
+
+### Aturan
+
+- Terkena rintangan: kembali ke checkpoint terakhir. Item yang sudah diambil tetap tersimpan.
+- Item yang sudah diambil tidak muncul lagi.
+- Tas memiliki slot terbatas (maksimal 6) dan hanya menampilkan item cerita; bukan inventory besar.
+
+### Kondisi keberhasilan
+
+Malin tiba di pasar. `departureRouteCompleted = true`
+
+## 5.6 BAGIAN 6 – PAMIT PEDAGANG IKAN
+
+**Lokasi:** Pasar Ikan.  
+**Jenis:** Dialog.
+
+Pedagang Ikan: "Malin! Jadi benar kau mau merantau hari ini?"
+
+Malin: "Benar, Bu. Malin mau mencoba peruntungan di pulau seberang."
+
+Pedagang Ikan: "Hati-hati di laut, Nak. Bawa ini untuk bekal di perjalanan."
+
+Malin: "Terima kasih banyak, Bu. Malin tidak akan lupa kebaikan Ibu."
+
+Bekal ikan masuk ke tas. Warga yang barangnya tercecer dapat menunggu di pasar untuk menerima barangnya kembali.
+
+`fishProvisionReceived = true`
+
+## 5.7 BAGIAN 7 – NAIK KAPAL
+
+**Lokasi:** Pelabuhan.  
+**Jenis:** Pemain berjalan ke pelabuhan, lalu cinematic.
+
+Kapten: "Kau pasti Malin. Nelayan di dermaga sudah bercerita tentangmu."
+
+Malin: "Benar, Pak. Saya siap bekerja keras."
+
+Kapten: "Bagus. Naiklah, kita berangkat sekarang."
 
 ### Cinematic akhir
 
-- Ibu dan Malin berpelukan.
-- Malin memainkan animasi perpisahan.
-- Kamera perlahan menjauh.
-- Tampilan berubah menuju kapal dagang.
-- Kapal mulai berlayar.
-- Tampilkan teks penutup.
+- Malin naik ke kapal.
+- Malin menoleh ke arah kampung.
+- Kapal mulai berlayar; kamera perlahan menjauh.
+- Tampilkan ringkasan Poin Kebajikan Chapter 1 dan bintang.
+- Tampilkan teks penutup:
 
-Teks:
+"Berbekal restu Ibu dan harapan untuk mengubah hidup, Malin meninggalkan kampung halaman. Perjalanan panjang pun dimulai."
 
-"Berbekal harapan untuk mengubah kehidupannya, Malin meninggalkan kampung halaman. Perjalanan panjang menuju kehidupan yang lebih baik pun dimulai."
+`chapter1Completed = true` → lanjut ke Chapter 2: Perjalanan Merantau.
 
-### Kondisi penyelesaian
+# 6. SISTEM SKOR: POIN KEBAJIKAN
 
-`chapter1Completed = true`
+Game memakai satu sistem skor untuk ketiga chapter.
 
-Lanjut ke Chapter 2: Perjalanan Merantau.
+## 6.1 Aturan
 
-# 6. SISTEM WAKTU
+| Aksi | Nilai | Poin |
+|---|---|---:|
+| Menyelesaikan antar ikan | Bakti | +10 |
+| Menyelesaikan bantu nelayan | Peduli | +10 |
+| Memilih berjanji kepada Ibu | Bakti | +10 |
+| Mengembalikan barang warga (per barang) | Peduli + Jujur | +5 + 5 |
+| Berterima kasih kepada pedagang ikan | Rendah Hati | +5 |
 
-Chapter 1 menggunakan sistem perubahan waktu berdasarkan perkembangan cerita.
+Nilai poin dapat disesuaikan saat balancing; aturannya dicatat di satu file konfigurasi.
 
-Tidak menggunakan timer mundur atau batas waktu penyelesaian misi.
+## 6.2 Bintang per chapter
+
+| Bintang | Syarat |
+|---|---|
+| 1 | Chapter selesai |
+| 2 | ≥ 60% poin maksimal chapter |
+| 3 | ≥ 90% poin maksimal chapter |
+
+## 6.3 Umpan balik
+
+- Setiap perubahan poin menampilkan toast singkat, misalnya "+10 Peduli — kamu membantu nelayan".
+- Pilihan yang kurang baik menampilkan umpan balik netral dan mendidik, tanpa mengurangi poin di bawah nol.
+- Ringkasan chapter tampil di akhir Chapter 1. Rapor akhir di Chapter 3 membandingkan pilihan pemain dengan pilihan Malin di legenda.
+
+# 7. SISTEM WAKTU
+
+Tidak memakai timer mundur atau batas waktu penyelesaian misi. Waktu berubah berdasarkan perkembangan cerita melalui pencahayaan, warna langit, dan suasana.
 
 | Waktu | Aktivitas |
 |---|---|
-| Pagi | Rumah dan pengantaran ikan |
-| Siang | Pasar dan dermaga nelayan |
-| Sore | Pelabuhan dan perjalanan kembali ke rumah |
+| Pagi | Antar ikan |
+| Siang | Bantu nelayan dan tawaran merantau |
+| Sore | Pulang dan meminta izin (cinematic) |
+| Malam | Tidur dan badai (cinematic) |
+| Pagi berikutnya | Berangkat melewati jalan rusak, pasar, pelabuhan |
 
-Perubahan waktu dilakukan melalui perubahan pencahayaan, warna langit, dan suasana lingkungan.
-
-Waktu berubah ketika tahapan cerita tertentu selesai.
-
-# 7. NPC REQUIREMENTS
-
-NPC harus membuat lingkungan kampung terasa hidup.
+# 8. NPC REQUIREMENTS
 
 | NPC | Lokasi | Perilaku |
 |---|---|---|
-| Ibu Malin | Rumah | Idle, talk, gesture |
-| Pedagang ikan | Pasar | Berjualan |
-| Pembeli 1 | Pasar | Membeli ikan |
-| Pembeli 2 | Pasar | Membeli ikan |
-| Pembeli 3 | Pasar | Menawar harga |
-| Warga | Pasar | Berjalan random |
-| Nelayan utama | Dermaga | Memperbaiki jaring |
+| Ibu Malin | Rumah | Idle, talk, gesture, farewell |
+| Pedagang ikan | Pasar | Berjualan, talk |
+| Warga pasar | Pasar | Berjalan dalam batas area |
+| Warga pemilik barang tercecer | Jalan / pasar (pagi) | Idle, talk, menerima barang |
+| Nelayan utama | Dermaga | Memperbaiki jaring, talk |
 | Nelayan tambahan | Dermaga | Aktivitas kerja |
-| Warga dermaga | Dermaga | Berjalan random |
 | Kapten kapal | Pelabuhan | Idle, talk |
 | Awak kapal | Pelabuhan | Aktivitas kapal |
 
-### NPC behavior
+NPC memiliki batas pergerakan, tidak keluar map atau menembus bangunan, dan NPC pekerjaan khusus tidak memakai random movement.
 
-- NPC memiliki batas pergerakan.
-- NPC tidak boleh berjalan keluar map.
-- NPC tidak boleh menembus bangunan.
-- NPC memiliki animasi idle dan walk.
-- NPC pekerjaan khusus tidak menggunakan random movement.
-- NPC pembeli hanya aktif selama misi pasar.
+# 9. OBJECT INTERACTION REQUIREMENTS
 
-# 8. OBJECT INTERACTION REQUIREMENTS
+| ID | Objek | Lokasi | Fungsi | Keadaan map |
+|---|---|---|---|---|
+| OBJ-01 | Ibu Malin | Rumah | Memulai Bagian 1 | Siang |
+| OBJ-02 | Keranjang ikan | Rumah | Diambil dan dibawa | Siang |
+| OBJ-03 | Pedagang ikan | Pasar | Menerima ikan; pamit dan bekal | Siang, pagi |
+| OBJ-04 | Nelayan | Dermaga | Memberi tugas dan tawaran merantau | Siang |
+| OBJ-05 | Pelampung (×3) | Dermaga | Dikumpulkan | Siang |
+| OBJ-06 | Jaring | Dermaga | Diperbaiki | Siang |
+| OBJ-07 | Koin | Jalan, bukit | Disimpan di tas | Pagi |
+| OBJ-08 | Barang warga tercecer | Jalan, bukit | Disimpan, lalu dikembalikan | Pagi |
+| OBJ-09 | Pohon tumbang, papan patah, lumpur | Jalan, bukit | Rintangan | Pagi |
+| OBJ-10 | Kapten kapal | Pelabuhan | Dialog naik kapal | Pagi |
+| OBJ-11 | Kapal dagang | Pelabuhan | Cinematic keberangkatan | Pagi |
 
-| ID | Objek | Lokasi | Fungsi |
-|---|---|---|---|
-| OBJ-01 | Ibu Malin | Rumah | Memulai misi |
-| OBJ-02 | Keranjang ikan | Rumah | Mengambil ikan |
-| OBJ-03 | Batu | Jalur pasar | Rintangan |
-| OBJ-04 | Lubang dermaga | Jalur pasar | Rintangan |
-| OBJ-05 | Lapak ikan | Pasar | Memulai jualan |
-| OBJ-06 | Ikan tongkol | Pasar | Barang dagangan |
-| OBJ-07 | Ikan kakap | Pasar | Barang dagangan |
-| OBJ-08 | Ikan kembung | Pasar | Barang dagangan |
-| OBJ-09 | Timbangan | Pasar | Mini-game |
-| OBJ-10 | Pelampung | Dermaga | Dikumpulkan |
-| OBJ-11 | Jaring | Dermaga | Diperbaiki |
-| OBJ-12 | Kapal dagang | Pelabuhan | Elemen cerita |
-| OBJ-13 | Kapten kapal | Pelabuhan | Dialog |
+Setiap objek interaktif memiliki ID unik, posisi world, area interaksi, kondisi aktivasi, status selesai, dan indikator interaksi.
 
-Setiap objek interaktif memiliki:
-- ID unik.
-- Posisi world.
-- Area interaksi.
-- Kondisi aktivasi.
-- Status selesai.
-- Indikator interaksi.
+# 10. QUEST SYSTEM
 
-# 9. QUEST SYSTEM
-
-## 9.1 Quest State
-
-Gunakan satu sistem state untuk mengatur progres Chapter 1.
-
-Contoh struktur:
+## 10.1 Quest State
 
 ```js
 const chapter1State = {
+  // Bagian 1
   motherTalked: false,
-
   fishBasketCollected: false,
   fishDeliveryCompleted: false,
 
-  buyersServed: 0,
-  fishSold: 0,
-  marketQuestCompleted: false,
-
+  // Bagian 2–3
   fishermanTalked: false,
   floatsCollected: 0,
   netRepaired: false,
   fishermanQuestCompleted: false,
-
   merchantOpportunityDiscovered: false,
 
-  motherFarewellCompleted: false,
-  chapter1Completed: false
+  // Bagian 4
+  motherPermissionGranted: false,
+  promiseMade: false, // pilihan janji kepada Ibu
+
+  // Bagian 5–6
+  inventory: [], // id item: 'selendang', 'koin', 'bekal-ikan', 'caping', ...
+  returnedItems: [],
+  departureRouteCompleted: false,
+  fishProvisionReceived: false,
+
+  // Bagian 7
+  chapter1Completed: false,
+
+  // Skor
+  virtue: { bakti: 0, peduli: 0, jujur: 0, rendahHati: 0 },
 };
 ```
 
-## 9.2 Urutan Quest
+`inventory` dan `virtue` dibawa ke Chapter 2 dan 3.
+
+## 10.2 Urutan Quest
 
 ```text
 START
-  |
-  v
-Talk to Mother
-  |
-  v
-Collect Fish Basket
-  |
-  v
-Deliver Fish
-  |
-  v
-Sell 3 Fish
-  |
-  v
-Help Fisherman
-  |
-  v
-Collect 3 Floats
-  |
-  v
-Repair Fishing Net
-  |
-  v
-Learn About Overseas Opportunities
-  |
-  v
-Visit Merchant Ship
-  |
-  v
-Return to Mother
-  |
-  v
-Ask Permission
-  |
-  v
+  → Bicara dengan Ibu
+  → Ambil keranjang ikan
+  → Antar ikan ke pasar
+  → Bicara dengan nelayan
+  → Kumpulkan 3 pelampung
+  → Perbaiki jaring
+  → Tawaran merantau
+  → [Cinematic] Pulang
+  → [Cinematic] Meminta izin + pilihan janji (+ selendang)
+  → [Cinematic] Tidur, malam badai
+  → Berangkat melewati jalan rusak (+ item)
+  → Pamit pedagang ikan (+ bekal ikan)
+  → Bicara dengan kapten
+  → [Cinematic] Naik kapal + ringkasan skor
 CHAPTER 1 COMPLETED
 ```
 
-Quest berikutnya hanya aktif ketika persyaratan sebelumnya terpenuhi.
+Quest berikutnya hanya aktif bila persyaratan sebelumnya terpenuhi.
 
-# 10. UI/UX REQUIREMENTS
+# 11. UI/UX REQUIREMENTS
 
-## 10.1 Gameplay HUD
+## 11.1 Gameplay HUD
 
-UI gameplay harus sederhana dan sesuai tema kampung nelayan.
+- Nama chapter dan area.
+- Tujuan aktif (sudah ada).
+- Progres misi (mis. pelampung 2/3).
+- Stability meter saat membawa keranjang.
+- Ikon tas dengan jumlah item; ketuk/klik untuk melihat isi.
+- Toast Poin Kebajikan.
 
-Elemen:
-- Nama chapter.
-- Informasi misi aktif.
-- Progres misi.
-- Indikator interaksi.
-- Tombol kontrol mobile.
-- Stability meter ketika membawa ikan.
-- Stok ikan ketika berjualan.
-- Uang hasil penjualan.
+## 11.2 Dialogue UI
 
-## 10.2 Dialogue UI
-
-- Panel dialog berada di bagian bawah layar.
-- Potret karakter dapat ditampilkan.
-- Nama karakter terlihat jelas.
-- Teks muncul secara bertahap.
-- Pemain dapat melanjutkan dialog.
+- Panel dialog di bagian bawah layar dengan nama karakter (sudah ada).
+- Pilihan dialog tampil sebagai dua tombol besar yang mudah disentuh.
 - Panel tidak menutupi karakter dan objek penting.
 
-## 10.3 Market UI
+## 11.3 Mobile Controls
 
-Mini-game pasar memiliki:
-- Permintaan pembeli.
-- Pilihan ikan.
-- Tampilan timbangan.
-- Indikator zona akurasi.
-- Pilihan tawar-menawar.
-- Hasil transaksi.
+Landscape saja. Tata letak saat ini:
 
-## 10.4 Mobile Controls
+| Posisi | Tombol | Perilaku |
+|---|---|---|
+| Kiri bawah | ← → | Bergerak |
+| Kanan bawah (pojok) | Lompat | Tombol utama terbesar |
+| Di atas Lompat | Aksi | Bicara/Lanjut, Ambil, Serahkan, Jaga Ikan (saat membawa keranjang), Kembalikan barang |
+| Kiri bawah Lompat | Tali | Panjat / Naik / Turun |
 
-Mobile harus menggunakan orientasi landscape.
+Tombol Aksi dan Tali selalu tampil; bila tidak ada objek di dekat Malin, tombol pucat dan tidak berfungsi. Malin tidak memiliki aksi menyerang atau melempar.
 
-Kontrol:
-- Kiri.
-- Kanan.
-- Lompat.
-- Interaksi.
-- Jaga Ikan.
+Jika perangkat portrait, tampilkan: "Silakan putar perangkat ke posisi horizontal untuk bermain."
 
-Tombol harus memiliki ukuran yang nyaman disentuh dan tidak saling bertumpuk.
+## 11.4 Kontrol Desktop
 
-Jika perangkat portrait, tampilkan pesan:
-
-"Silakan putar perangkat ke posisi horizontal untuk bermain."
-
-Tidak menggunakan background blur untuk mengisi ruang kosong.
-
-# 11. ASSET REQUIREMENTS
-
-## 11.1 Background
-
-| Asset | Penggunaan |
+| Tombol | Fungsi |
 |---|---|
-| Sky | Langit |
-| Mountains | Pegunungan |
-| Sea | Laut |
-| House background | Area rumah |
-| Market background | Area pasar |
-| Fishing dock background | Dermaga nelayan |
-| Harbor background | Pelabuhan |
-| Foreground | Elemen dekorasi depan |
+| A / D atau ← → | Bergerak |
+| Space atau ↑ | Melompat |
+| W / S atau ↑ ↓ (dekat tali) | Memanjat |
+| E | Interaksi |
+| Shift | Jaga Ikan |
+| I atau klik ikon tas | Membuka tas |
 
-Background dibuat dalam beberapa bagian dengan sambungan yang konsisten.
+# 12. ASSET REQUIREMENTS
 
-## 11.2 Character
+## 12.1 Background dan kit
 
-**Malin:**
-- Idle.
-- Walk.
-- Run.
-- Jump.
-- Fall.
-- Land.
-- Interact.
-- Carry basket.
-- Balance basket.
-- Talk.
+- Kit world Chapter 1 yang sudah ada (`public/assets/chapter-1/kit/`).
+- Elemen tambahan untuk keadaan pagi setelah badai: pohon tumbang, papan patah, genangan lumpur, ranting dan daun berserakan.
+- Overlay cuaca: hujan dan kilat (cinematic malam), kabut tipis (pagi).
 
-**Ibu:**
-- Idle.
-- Walk.
-- Talk.
-- Gesture.
-- Farewell.
+## 12.2 Character
 
-**NPC:**
-- Idle.
-- Walk.
-- Talk.
-- Work.
-- Carry item.
+**Malin:** idle, walk, jump, fall, climb, pickup, carry basket, balance basket, talk, sleep (cinematic), wave/farewell.
 
-Gunakan spritesheet yang sudah tersedia jika animasinya sesuai. Jangan membuat ulang aset yang sudah benar.
+**Ibu:** idle, walk, talk, gesture, farewell.
 
-## 11.3 Props
+**NPC:** idle, walk, talk, work.
 
-- Keranjang ikan.
-- Ikan tongkol.
-- Ikan kakap.
-- Ikan kembung.
-- Meja jualan.
-- Timbangan.
-- Keranjang bambu.
-- Pelampung jaring.
-- Jaring nelayan.
-- Tali tambang.
-- Peti kayu.
-- Kapal dagang.
-- Karung dagangan.
+Gunakan spritesheet yang sudah tersedia jika animasinya sesuai.
 
-# 12. AUDIO REQUIREMENTS
+## 12.3 Props dan item
+
+- Keranjang ikan (sudah ada).
+- Pelampung jaring, jaring nelayan.
+- Selendang, koin, bungkusan bekal ikan, barang warga (caping, bakul).
+- Ikon item untuk tas.
+- Kapal dagang dan papan naik kapal.
+
+# 13. AUDIO REQUIREMENTS
 
 | Audio | Penggunaan |
 |---|---|
-| Suara ombak | Background |
-| Suara burung | Background |
+| Ombak, burung | Background |
 | Aktivitas pasar | Area pasar |
-| Suara kayu | Langkah kaki |
-| Suara mengambil objek | Interaksi |
-| Suara ikan jatuh | Tantangan membawa ikan |
-| Suara timbangan | Mini-game pasar |
-| Suara transaksi | Penjualan |
-| Suara jaring | Misi nelayan |
+| Langkah tanah / kayu | Berjalan |
+| Mengambil item | Interaksi |
+| Ikan jatuh | Gagal menjaga keranjang |
+| Jaring | Bagian 2 |
+| Hujan, angin, petir | Cinematic malam |
 | Musik lembut | Gameplay |
-| Musik emosional | Perpisahan |
+| Musik emosional | Meminta izin dan naik kapal |
 
-Audio harus dapat dikontrol volumenya dan tidak mengganggu dialog.
+Volume dapat diatur dan tidak mengganggu dialog.
 
-# 13. FUNCTIONAL REQUIREMENTS
+# 14. FUNCTIONAL REQUIREMENTS
 
-| ID | Requirement | Prioritas |
-|---|---|---|
-| FR-01 | Malin dapat berjalan | Must |
-| FR-02 | Malin dapat melompat | Must |
-| FR-03 | Kamera mengikuti pemain | Must |
-| FR-04 | Map dapat dieksplorasi | Must |
-| FR-05 | Collision berjalan benar | Must |
-| FR-06 | Interaksi NPC | Must |
-| FR-07 | Sistem dialog | Must |
-| FR-08 | Sistem quest | Must |
-| FR-09 | Mengambil keranjang ikan | Must |
-| FR-10 | Sistem keseimbangan ikan | Must |
-| FR-11 | Rintangan perjalanan | Must |
-| FR-12 | Mini-game jualan | Must |
-| FR-13 | Mini-game timbangan | Must |
-| FR-14 | Sistem transaksi | Must |
-| FR-15 | Mengumpulkan pelampung | Must |
-| FR-16 | Memperbaiki jaring | Must |
-| FR-17 | NPC random movement | Should |
-| FR-18 | Perubahan waktu | Should |
-| FR-19 | Cinematic perpisahan | Must |
-| FR-20 | Kontrol mobile landscape | Must |
+| ID | Requirement | Prioritas | Status |
+|---|---|---|---|
+| FR-01 | Malin dapat berjalan | Must | Selesai |
+| FR-02 | Malin dapat melompat | Must | Selesai |
+| FR-03 | Kamera mengikuti pemain | Must | Selesai |
+| FR-04 | Map dapat dieksplorasi | Must | Selesai |
+| FR-05 | Collision berjalan benar | Must | Selesai |
+| FR-06 | Interaksi NPC | Must | Selesai |
+| FR-07 | Sistem dialog | Must | Selesai |
+| FR-08 | Sistem quest | Must | Sebagian |
+| FR-09 | Mengambil dan menyerahkan keranjang ikan | Must | Selesai |
+| FR-10 | Stability meter dan Jaga Ikan | Should | Belum |
+| FR-11 | Rintangan dan checkpoint | Must | Selesai |
+| FR-12 | Mengumpulkan pelampung dan memperbaiki jaring | Must | Belum |
+| FR-13 | Cinematic pulang, meminta izin, dan tidur | Must | Belum |
+| FR-14 | Pilihan dialog dengan umpan balik | Must | Belum |
+| FR-15 | Map keadaan pagi setelah badai | Must | Belum |
+| FR-16 | Tas dan pengumpulan item | Must | Belum |
+| FR-17 | Mengembalikan barang warga | Should | Belum |
+| FR-18 | Pamit pedagang ikan dan bekal | Must | Belum |
+| FR-19 | Cinematic naik kapal | Must | Belum |
+| FR-20 | Poin Kebajikan, toast, dan bintang | Must | Belum |
+| FR-21 | Kontrol mobile landscape | Must | Selesai |
+| FR-22 | Perubahan waktu | Should | Belum |
+| FR-23 | NPC random movement | Could | Belum |
 
-# 14. NON-FUNCTIONAL REQUIREMENTS
+# 15. NON-FUNCTIONAL REQUIREMENTS
 
-## Performance
+**Performance:** gameplay lancar di browser; aset dioptimalkan; tidak memuat ulang seluruh aset saat berpindah keadaan map; target 60 FPS dan stabil di HP kelas menengah.
 
-- Gameplay berjalan lancar di browser.
-- Aset gambar dioptimalkan.
-- Tidak memuat ulang seluruh aset ketika pemain berpindah area.
-- Animasi NPC tidak membebani performa.
-- Target 60 FPS pada perangkat yang mendukung dan performa stabil pada HP kelas menengah.
+**Responsive:** desktop, tablet landscape, mobile landscape; elemen penting tidak terpotong.
 
-## Responsive
+**Usability:** pemain selalu tahu tujuan berikutnya; tombol interaksi mudah ditemukan; dialog mudah dibaca.
 
-- Mendukung desktop.
-- Mendukung tablet landscape.
-- Mendukung mobile landscape.
-- Tidak memotong elemen penting.
-- UI menyesuaikan ukuran layar.
+**Reliability:** quest tidak terjebak pada status tidak valid; item dan objek tidak dapat diambil dua kali; NPC tidak hilang; tidak ada softlock setelah gagal.
 
-## Usability
-
-- Pemain memahami instruksi misi.
-- Tombol interaksi mudah ditemukan.
-- Dialog mudah dibaca.
-- Pemain mengetahui tujuan berikutnya.
-- Kegagalan misi tidak membuat pemain mengulang seluruh chapter.
-
-## Reliability
-
-- Quest tidak dapat terjebak pada status yang tidak valid.
-- Objek tidak dapat diambil berulang kali jika sudah selesai.
-- NPC tidak menghilang dari area.
-- Tidak terjadi softlock ketika pemain gagal dalam mini-game.
-
-# 15. ACCEPTANCE CRITERIA
-
-Chapter 1 dinyatakan berhasil apabila seluruh kriteria berikut terpenuhi.
+# 16. ACCEPTANCE CRITERIA
 
 ### Map
-- [ ] Empat area saling terhubung.
+- [ ] Enam area saling terhubung dan dapat dieksplorasi.
 - [ ] Kamera mengikuti Malin.
-- [ ] Map dapat dieksplorasi.
-- [ ] Background tidak memiliki sambungan yang terlihat.
-- [ ] Collision sesuai dengan pijakan.
+- [ ] Collision sesuai pijakan.
+- [ ] Keadaan pagi setelah badai menampilkan jalan rusak.
 
-### Misi mengantar ikan
-- [ ] Malin menerima keranjang dari ibu.
-- [ ] Malin dapat membawa keranjang.
+### Bagian 1 – Antar ikan
+- [x] Malin menerima tugas dari Ibu dan mengambil keranjang.
+- [x] Malin membawa keranjang dan menyerahkannya ke pedagang.
+- [x] Rintangan dapat dilewati; gagal kembali ke checkpoint.
 - [ ] Stability meter bekerja.
-- [ ] Rintangan dapat dilewati.
-- [ ] Kegagalan dapat mengulang misi.
 
-### Misi pasar
-- [ ] Tiga pembeli muncul.
-- [ ] Pembeli memiliki permintaan berbeda.
-- [ ] Pemain dapat memilih ikan.
-- [ ] Mini-game timbangan berfungsi.
-- [ ] Tawar-menawar berfungsi.
-- [ ] Transaksi memperbarui jumlah uang.
-
-### Misi nelayan
-- [ ] Nelayan dapat memberikan tugas.
+### Bagian 2–3 – Nelayan dan tawaran merantau
+- [ ] Nelayan memberi tugas.
 - [ ] Tiga pelampung dapat dikumpulkan.
 - [ ] Jaring dapat diperbaiki.
-- [ ] Dialog peluang merantau muncul.
+- [ ] Dialog tawaran merantau muncul.
 
-### Penutup
-- [ ] Kapal dagang dapat ditemukan.
-- [ ] Kapten dapat diajak berbicara.
-- [ ] Malin kembali kepada ibu.
-- [ ] Dialog meminta izin berjalan.
-- [ ] Cinematic perpisahan berjalan.
+### Bagian 4 – Rumah
+- [ ] Cinematic pulang, meminta izin, dan tidur berjalan berurutan.
+- [ ] Pilihan janji memberi respons dan poin yang sesuai.
+- [ ] Selendang masuk ke tas.
+
+### Bagian 5–7 – Keberangkatan
+- [ ] Item dapat diambil dan tersimpan di tas, termasuk setelah kembali ke checkpoint.
+- [ ] Barang warga dapat dikembalikan.
+- [ ] Pedagang ikan memberi bekal ikan.
+- [ ] Kapten dapat diajak bicara.
+- [ ] Cinematic naik kapal dan ringkasan skor tampil.
 - [ ] Chapter 2 dapat dibuka.
 
+### Skor
+- [ ] Poin bertambah sesuai aturan dan toast tampil.
+- [ ] Bintang chapter dihitung benar.
+
 ### Mobile
-- [ ] Kontrol sentuh berfungsi.
-- [ ] Tombol tidak saling menutupi.
-- [ ] Landscape berjalan dengan baik.
-- [ ] Portrait menampilkan perintah memutar perangkat.
+- [x] Kontrol sentuh berfungsi dan tidak saling menutupi.
+- [x] Landscape berjalan; portrait menampilkan perintah memutar perangkat.
 
-# 16. DEVELOPMENT PRIORITY
+# 17. DEVELOPMENT PRIORITY
 
-Pengembangan dilakukan secara bertahap agar setiap fitur bisa diuji sebelum melanjutkan fitur berikutnya.
+| Phase | Isi | Status |
+|---|---|---|
+| 1 – World building | World panjang, ground, collision, kamera | Selesai |
+| 2 – Character | Spritesheet Malin, gerak, lompat, panjat, angkat keranjang | Selesai |
+| 3 – Antar ikan | Interaksi Ibu, keranjang, rintangan, checkpoint | Selesai (stability meter belum) |
+| 4 – Skor dan tas | Poin Kebajikan, toast, bintang, tas item | Berikutnya |
+| 5 – Nelayan | NPC nelayan, pelampung, jaring, dialog tawaran | Belum |
+| 6 – Rumah | Cinematic pulang, izin + pilihan, tidur | Belum |
+| 7 – Keberangkatan | Map pagi, item, barang warga, pamit pedagang, kapten, naik kapal | Belum |
+| 8 – Polishing | Stability meter, audio, perubahan waktu, efek cuaca, optimasi mobile, testing | Belum |
 
-**PHASE 1 – WORLD BUILDING**
-- Membuat world panjang.
-- Menyambungkan empat background.
-- Membuat ground dan collision.
-- Mengatur kamera.
+# 18. OUT OF SCOPE
 
-**PHASE 2 – CHARACTER**
-- Integrasi spritesheet Malin.
-- Mengatur animasi.
-- Movement dan jump.
-- Animasi membawa keranjang.
+Tidak diperlukan di Chapter 1:
 
-**PHASE 3 – FISH DELIVERY**
-- Interaksi ibu.
-- Mengambil keranjang.
-- Stability meter.
-- Rintangan.
-- Sistem gagal dan retry.
-
-**PHASE 4 – MARKET GAMEPLAY**
-- NPC pembeli.
-- Sistem pesanan.
-- Memilih ikan.
-- Menimbang.
-- Tawar-menawar.
-- Transaksi.
-
-**PHASE 5 – FISHERMAN QUEST**
-- NPC nelayan.
-- Objek pelampung.
-- Sistem pengumpulan.
-- Memperbaiki jaring.
-- Dialog merantau.
-
-**PHASE 6 – STORY PROGRESSION**
-- Pelabuhan.
-- Kapten kapal.
-- Kembali kepada ibu.
-- Dialog perpisahan.
-- Cinematic ending.
-
-**PHASE 7 – POLISHING**
-- NPC behavior.
-- Audio.
-- Efek visual.
-- Perubahan waktu.
-- Optimasi mobile.
-- Testing.
-
-# 17. OUT OF SCOPE
-
-Fitur berikut tidak diperlukan untuk Chapter 1:
-
-- Sistem pertarungan.
-- Sistem musuh.
+- Misi berjualan di pasar (pindah ke Chapter 2).
+- Sistem pertarungan atau aksi menyerang/melempar.
 - Sistem lapar dan energi.
 - Sistem crafting.
 - Sistem ekonomi kompleks.
-- Sistem inventory besar.
+- Inventory besar (tas dibatasi untuk item cerita).
 - Multiplayer.
-- Sistem quest sampingan yang banyak.
-- Siklus siang dan malam real-time.
-- Sistem batas waktu misi.
+- Banyak quest sampingan.
+- Siklus siang-malam real-time.
+- Batas waktu misi.
+- Lebih dari satu ending (game memakai satu ending sesuai legenda di Chapter 3).
 
-Fitur tersebut dapat dipertimbangkan untuk chapter lain apabila memang dibutuhkan.
+# 19. FINAL CHAPTER 1 DEFINITION
 
-# 18. FINAL CHAPTER 1 DEFINITION
+Chapter 1: Kampung Nelayan menceritakan hari terakhir Malin di kampung sebelum merantau.
 
-Chapter 1: Kampung Nelayan merupakan pengenalan kehidupan Malin sebelum merantau.
+Pemain:
+1. Mengantarkan ikan dari rumah ke pasar.
+2. Membantu nelayan memperbaiki jaring dan mendengar tawaran merantau.
+3. Pulang dan meminta izin kepada Ibu, lalu melewati malam badai.
+4. Berangkat keesokan pagi melewati jalan rusak sambil mengumpulkan item dan membantu warga.
+5. Berpamitan dengan pedagang ikan, lalu naik kapal di pelabuhan.
 
-Pemain menjalani tiga misi utama:
+Chapter berakhir ketika kapal berlayar membawa Malin meninggalkan kampung halaman.
 
-1. Mengantarkan ikan dari rumah ke pasar dengan menjaga keseimbangan keranjang.
-2. Menjual tiga ikan melalui mini-game berdagang.
-3. Membantu nelayan memperbaiki jaring dan mendengar cerita tentang peluang merantau.
-
-Setelah itu pemain menjelajahi pelabuhan, melihat kapal dagang, dan kembali kepada ibunya untuk meminta izin merantau.
-
-Chapter berakhir ketika ibu memberikan restu dan Malin memulai perjalanan meninggalkan kampung halaman.
-
-**Pesan moral utama:**
-Berbakti kepada orang tua, bekerja keras, membantu sesama, dan tidak melupakan keluarga serta kampung halaman.
+**Pesan moral utama:** berbakti kepada orang tua, bekerja keras, membantu sesama, dan tidak melupakan keluarga serta kampung halaman.
 
 ---
 
-**STATUS AKHIR:** PRD Chapter 1 v1.0 – Siap dijadikan acuan implementasi dan pengujian.
-
-**CATATAN:** Koordinat, jumlah objek, dan ukuran world merupakan spesifikasi target awal. Implementasi wajib menyesuaikan struktur proyek, ukuran aset aktual, dan konfigurasi scene yang sudah tersedia. Jangan menghapus atau menulis ulang fitur existing yang sudah berfungsi tanpa kebutuhan dan persetujuan.
+**CATATAN:** Koordinat, jumlah objek, dan nilai poin merupakan spesifikasi awal. Implementasi wajib menyesuaikan struktur proyek, ukuran aset aktual, dan konfigurasi scene yang sudah tersedia. Jangan menghapus atau menulis ulang fitur existing yang sudah berfungsi tanpa kebutuhan dan persetujuan.
