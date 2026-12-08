@@ -35,6 +35,7 @@ const SUN_KEY = 'c1-sun-glow'
 
 // 0 = pagi, 1 = sore. Karung dimuat menyumbang langkah terakhir: karung ketiga = sore penuh.
 export function dayProgress(state) {
+  if (state.stormNightPassed) return 0 // pagi sesudah badai
   if (state.captainQuestCompleted) return 1
   if (state.captainTalked) return 0.45 + Math.min(3, state.sacksLoaded ?? 0) * (0.55 / 3)
   if (state.fishermanQuestCompleted) return 0.36
@@ -91,6 +92,12 @@ export default class DayLight {
     this.grade = scene.cameras.main.filters.internal.addColorMatrix()
     this.grade.colorMatrix.set(GRADE.matrix)
 
+    this.apply()
+  }
+
+  // Langsung ke waktu sekarang tanpa transisi (dipakai saat layar gelap di antara adegan).
+  snap() {
+    this.value = dayProgress(this.progress.state)
     this.apply()
   }
 

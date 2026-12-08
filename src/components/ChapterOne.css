@@ -708,3 +708,107 @@
     transition-duration: 0.01ms;
   }
 }
+
+/* ---------- Cinematic: narasi, pilihan dialog, toast poin/item ---------- */
+/* Narasi di atas layar yang sudah digelapkan kamera Phaser. */
+.ch-caption {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 0 8%;
+  color: #f6e7c4;
+  font-size: clamp(1.1rem, 3.2cqw, 1.9rem);
+  font-style: italic;
+  font-weight: 500;
+  text-align: center;
+  text-shadow: 0 2px 8px rgb(0 0 0 / 0.6);
+  pointer-events: none;
+  animation: ch-hint-in 0.8s ease backwards;
+}
+
+.ch-choice {
+  position: absolute;
+  top: calc(var(--safe-t) + 62px);
+  left: 50%;
+  display: grid;
+  gap: 0.5em;
+  width: min(86cqw, 36em);
+  padding: 0.7em 1em 0.9em;
+  border: 2px solid var(--ch-gold);
+  border-radius: 1em;
+  background: linear-gradient(180deg, rgb(248 236 208 / 0.97), rgb(236 214 166 / 0.97));
+  box-shadow: 0 4px 12px rgb(40 22 6 / 0.35);
+  color: var(--ch-ink);
+  translate: -50% 0;
+  pointer-events: auto;
+  animation: ch-hint-in 0.25s ease backwards;
+}
+
+.ch-choice-title { color: #b5521a; font-weight: 700; }
+
+.ch-choice-option {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.55em 0.8em;
+  border: 2px solid rgb(181 82 26 / 0.45);
+  border-radius: 0.7em;
+  background: rgb(255 250 236 / 0.9);
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.ch-choice-option:hover,
+.ch-choice-option:focus-visible {
+  border-color: #b5521a;
+  background: #fff4d8;
+  outline: none;
+}
+
+.ch-choice-option kbd {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.6em;
+  height: 1.6em;
+  border-radius: 0.4em;
+  background: #b5521a;
+  color: #fff4d8;
+  font: inherit;
+  font-size: 0.85em;
+  font-weight: 700;
+}
+
+.ch-notices {
+  position: absolute;
+  top: calc(var(--safe-t) + 62px);
+  right: var(--safe-r);
+  display: grid;
+  justify-items: end;
+  gap: 0.4em;
+  pointer-events: none;
+}
+
+.ch-notice {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin: 0;
+  padding: 0.4em 0.9em;
+  border: 2px solid var(--ch-gold);
+  border-radius: 0.8em;
+  background: linear-gradient(180deg, rgb(255 248 230 / 0.95), rgb(243 223 178 / 0.95));
+  box-shadow: 0 3px 10px rgb(40 22 6 / 0.25);
+  color: var(--ch-ink);
+  font-size: 0.85em;
+  font-weight: 600;
+  animation: ch-hint-in 0.3s ease backwards;
+}
+
+.ch-notice img { width: 2em; height: 2em; object-fit: contain; }

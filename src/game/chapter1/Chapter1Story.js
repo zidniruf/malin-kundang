@@ -2,7 +2,8 @@ import Phaser from 'phaser'
 import { EventBus } from '../EventBus'
 import { fishBasketAsset, malinPickupAsset, sackBackAsset } from '../malinAssets'
 import { preloadAsset } from '../preloadAsset'
-import { floatItemAsset } from './items'
+import { floatItemAsset, STORY_ITEMS } from './items'
+import { award, notify } from './virtue'
 import { HATCH } from './ShipDeck'
 import basketAnchors from './basketAnchors.json'
 
@@ -10,9 +11,10 @@ import basketAnchors from './basketAnchors.json'
 // Satu pengendali supaya HUD hanya menerima satu tujuan/prompt/dialog (event `mission-state`).
 //   talk → take → carry      Ibu, keranjang ikan, penjual ikan
 //   fisher → floats → net    nelayan memberi tugas, 3 pelampung, perbaiki jaring + tawaran merantau
-//   captain → sacks → home   kapten memberi tugas, muat 3 karung, lalu pulang (cinematic menyusul)
+//   captain → sacks → home   kapten memberi tugas, muat 3 karung, lalu pulang (cinematic)
+//   home → night → morning   pulang ke Ibu, meminta izin + pilihan janji, malam badai, pagi
 // Progres disimpan di Chapter1Progress; langkah awal diturunkan dari sana (`?bagian=` di dev).
-// Belum termasuk: stability meter / Jaga Ikan, Poin Kebajikan, cinematic pulang.
+// Belum termasuk: stability meter / Jaga Ikan, adegan interior malam badai (menunggu aset).
 const MOTHER = { id: 'ibu', name: 'Ibu', x: 610, gap: 75 } // gap = jarak minimal saat berbicara
 const BASKET = { x: 520, y: 606, scale: 0.55, textureKey: 'c1-kit-basket-fish' } // sama dengan layout.js
 const SELLER = { id: 'penjual', name: 'Penjual Ikan', x: 4860, reach: 130 } // x = tempat penjual berdiri saat berbicara
@@ -38,6 +40,10 @@ const FRAME = 280
 const BASKET_TINT = 0xe6cda6 // samakan dengan warna keranjang di sheet angkat
 const CROUCH_HOLD = 450 // ms berjongkok saat mengambil/menaruh karung
 const REPAIR_HOLD = 1100 // ms berjongkok saat memperbaiki jaring
+const FADE_MS = 700 // layar memudar antar adegan cinematic
+const CAPTION_HOLD = 2200 // ms teks narasi di layar gelap
+const HOME_ENTER = 430 // Malin pulang: muncul di kanan Ibu sejauh ini, lalu berjalan mendekat
+const HOME_TALK = 95 // jarak Malin dari Ibu saat meminta izin
 
 const OBJECTIVES = {
   talk: () => 'Temui Ibu di depan rumah.',
@@ -49,6 +55,8 @@ const OBJECTIVES = {
   captain: () => 'Temui kapten kapal dagang di pelabuhan.',
   sacks: (s) => `Naik titian dan masukkan karung ke palka kapal (${s.sacksLoaded}/${SACK_GOAL}).`,
   home: () => 'Pulang ke rumah dan minta izin kepada Ibu.',
+  night: () => 'Beristirahatlah. Kapal berangkat besok pagi.',
+  morning: () => 'Pagi tiba. Bersiaplah berangkat ke pelabuhan (bagian berikutnya segera hadir).',
 }
 const DIALOGS = {
   talk: [
@@ -87,6 +95,18 @@ const DIALOGS = {
     { name: 'Kapten', text: 'Angkut tiga karung dagangan dari tumpukan itu. Naik lewat titian, lalu masukkan ke palka di dek.' },
     { name: 'Malin', text: 'Baik, Pak Kapten!' },
   ],
+  askPermission: [
+    { name: 'Malin', text: 'Bu, ada sesuatu yang ingin Malin bicarakan.' },
+    { name: 'Ibu', text: 'Ada apa, Nak?' },
+    { name: 'Malin', text: 'Tadi Malin membantu seorang nelayan dan kapten kapal dagang. Katanya di pulau seberang ada banyak kesempatan untuk bekerja dan berdagang. Kapalnya berangkat besok pagi.' },
+    { name: 'Ibu', text: 'Lalu, apa yang sedang kamu pikirkan?' },
+    { name: 'Malin', text: 'Malin ingin mencoba merantau. Malin ingin mendapatkan penghasilan lebih baik supaya kehidupan kita bisa berubah.' },
+    { name: 'Ibu', text: 'Ibu sebenarnya berat melepasmu pergi jauh, Nak. Tetapi jika itu memang keinginanmu, pergilah dengan hati-hati.' },
+  ],
+  giveShawl: [
+    { name: 'Ibu', text: 'Bawalah selendang ini. Kalau kamu rindu, lihatlah selendang ini dan ingatlah Ibu.' },
+    { name: 'Malin', text: 'Terima kasih, Bu. Malin akan menjaganya baik-baik.' },
+  ],
   captainThanks: [
     { name: 'Kapten', text: 'Kau rajin sekali, Malin. Tidak mengeluh sedikit pun.' },
     { name: 'Kapten', text: 'Kapal kami berangkat besok pagi. Kalau ibumu mengizinkan, datanglah ke sini.' },
@@ -103,8 +123,25 @@ export function preloadChapter1Story(scene) {
   preloadAsset(scene, floatItemAsset.key, floatItemAsset.url)
 }
 
+// Pilihan pemain saat meminta izin (PRD §5.4 Cinematic B): keduanya melanjutkan cerita.
+const PROMISE_CHOICES = [
+  {
+    text: 'Malin berjanji akan bekerja keras dan tidak melupakan Ibu.',
+    reply: 'Jangan pernah lupakan Ibu dan kampung halamanmu.',
+    promise: true,
+  },
+  {
+    text: 'Tenang saja, Bu. Nanti Malin pasti kaya.',
+    reply: 'Harta bukan segalanya, Nak. Jangan lupakan dari mana kamu berasal.',
+    promise: false,
+    feedback: 'Malin lupa berjanji kepada Ibu.',
+  },
+]
+
 // Langkah misi diturunkan dari progres Chapter 1 (mendukung mulai dari bagian lain).
 function stepFrom(state) {
+  if (state.stormNightPassed) return 'morning'
+  if (state.motherPermissionGranted) return 'night'
   if (state.captainQuestCompleted) return 'home'
   if (state.captainTalked) return 'sacks'
   if (state.fishermanQuestCompleted) return 'captain'
@@ -130,6 +167,8 @@ export default class Chapter1Story {
     this.partner = null // data NPC itu (MOTHER / SELLER / FISHER / CAPTAIN)
     this.afterDialog = null
     this.lastState = ''
+    this.caption = null // teks narasi di layar gelap antar adegan
+    this.choice = null // { options, pick } saat pemain memilih jawaban
 
     if (!scene.anims.exists('malin-pickup')) {
       scene.anims.create({
@@ -145,13 +184,18 @@ export default class Chapter1Story {
     this.floats = this.createFloats()
     // Setelah physics dan animasi frame ini selesai, supaya bawaan tidak tertinggal.
     scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.followPlayer, this)
+    EventBus.on('chapter1-choice', this.onChoice, this)
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      EventBus.off('chapter1-choice', this.onChoice, this)
       scene.events.off(Phaser.Scenes.Events.POST_UPDATE, this.followPlayer, this)
       player.off(Phaser.Animations.Events.ANIMATION_COMPLETE, this.onPutDown, this)
     })
     if (this.step === 'carry') this.prop?.setVisible(false)
     if (this.stepAtLeast('fisher')) this.placeBasketAtStall()
     this.publish(null)
+    // Mulai dari bagian lain (dev): cinematic yang belum selesai langsung diputar.
+    if (this.step === 'home') scene.time.delayedCall(600, () => this.goHome())
+    if (this.step === 'night') scene.time.delayedCall(600, () => this.stormNight())
   }
 
   stepAtLeast(step) {
@@ -300,7 +344,11 @@ export default class Chapter1Story {
   publish(prompt, interaction = null) {
     const dialog = this.lines[0] ?? null
     const objective = OBJECTIVES[this.step](this.progress.state)
-    const state = { objective, prompt, dialog, interaction: dialog ? 'continue' : interaction }
+    const choice = this.choice ? this.choice.options.map((option) => option.text) : null
+    const state = {
+      objective, prompt: this.caption || choice ? null : prompt, dialog: this.caption || choice ? null : dialog,
+      interaction: dialog && !choice ? 'continue' : interaction, caption: this.caption, choice,
+    }
     const key = JSON.stringify(state)
     if (key === this.lastState) return
     this.lastState = key
@@ -428,6 +476,7 @@ export default class Chapter1Story {
     this.step = 'fisher'
     this.busy = false
     this.progress.set({ fishDeliveryCompleted: true })
+    award(this.progress, 'antarIkan')
     this.talk(DIALOGS.thanks, SELLER.x, () => this.release())
   }
 
@@ -453,6 +502,7 @@ export default class Chapter1Story {
           this.release()
           this.step = 'captain'
           this.progress.set({ fishermanQuestCompleted: true, merchantOpportunityDiscovered: true })
+          award(this.progress, 'bantuNelayan')
         })
       }, REPAIR_HOLD)
     })
@@ -474,7 +524,97 @@ export default class Chapter1Story {
       this.release()
       this.step = 'home'
       this.progress.set({ captainQuestCompleted: true })
+      award(this.progress, 'muatKarung')
+      this.goHome()
     })
+  }
+
+  // ---------- Bagian 4: pulang, meminta izin, malam badai (cinematic) ----------
+
+  // Layar gelap dengan narasi; `during` dijalankan saat gelap (pindah tempat/waktu), `after`
+  // setelah layar terang kembali.
+  cut(caption, during, after, hold = CAPTION_HOLD) {
+    this.busy = true
+    const camera = this.scene.cameras.main
+    camera.fadeOut(FADE_MS, 0, 0, 0)
+    camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+      this.caption = caption
+      during?.()
+      this.scene.time.delayedCall(hold, () => {
+        this.caption = null
+        camera.fadeIn(FADE_MS, 0, 0, 0)
+        camera.once(Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE, () => after?.())
+      })
+    })
+  }
+
+  // Malin muncul di kanan rumah, menghadap Ibu, dan kamera langsung di sana (tanpa menggeser).
+  placeAtHome(x) {
+    this.carrying = null
+    this.player.body.reset(x, DOCK_FLOOR_Y - 10)
+    this.player.setFlipX(x > MOTHER.x).play('malin-idle')
+    const camera = this.scene.cameras.main
+    camera.centerOn(x, camera.midPoint.y)
+  }
+
+  // Cinematic A + B: dari pelabuhan ke rumah pada sore hari, lalu meminta izin kepada Ibu.
+  goHome() {
+    this.cut('Sore itu, Malin pulang ke rumah…', () => this.placeAtHome(MOTHER.x + HOME_ENTER), () => {
+      this.meet(MOTHER, MOTHER.x + HOME_TALK, DIALOGS.askPermission, () => this.ask(PROMISE_CHOICES, (pick) => this.answerMother(pick)))
+    })
+  }
+
+  ask(options, pick) {
+    this.npc?.setSpeaking(false)
+    this.player.play('malin-idle', true)
+    this.choice = { options, pick }
+    this.publish(null)
+  }
+
+  // Dari HUD (tombol pilihan / tombol angka).
+  onChoice(index) {
+    const choice = this.choice
+    const option = choice?.options[index]
+    if (!option) return
+    this.choice = null
+    choice.pick(option)
+  }
+
+  answerMother(pick) {
+    this.talk([
+      { name: 'Malin', text: pick.text },
+      { name: 'Ibu', text: pick.reply },
+      ...DIALOGS.giveShawl,
+    ], MOTHER.x, () => {
+      this.release()
+      const inventory = this.progress.state.inventory ?? []
+      this.progress.set({
+        promiseMade: pick.promise,
+        motherPermissionGranted: true,
+        inventory: inventory.includes('selendang') ? inventory : [...inventory, 'selendang'],
+      })
+      if (pick.promise) award(this.progress, 'janjiIbu')
+      else notify(pick.feedback)
+      notify(`${STORY_ITEMS.selendang.label} masuk ke tas`, STORY_ITEMS.selendang.url)
+      this.step = 'night'
+      this.busy = true // Malin tetap diam sampai layar gelap
+      this.player.play('malin-idle', true)
+      this.scene.time.delayedCall(1400, () => this.stormNight())
+    })
+  }
+
+  // Cinematic C (sementara): layar gelap dengan narasi badai, lalu pagi di depan rumah.
+  // Adegan interior (Malin tidur, hujan di jendela, kilat) dipasang di sini setelah asetnya ada
+  // (art-source/chapter-1/RUMAH-MALAM-PROMPT.md).
+  stormNight() {
+    this.cut('Malam itu, badai melanda kampung.', () => {
+      this.progress.set({ stormNightPassed: true })
+      this.scene.dayLight?.snap()
+      this.step = 'morning'
+      this.placeAtHome(MOTHER.x + HOME_TALK)
+    }, () => {
+      this.busy = false
+    }, CAPTION_HOLD + 800)
   }
 
   // Interaksi yang tersedia di posisi Malin sekarang: { prompt, interaction, action } atau null.
@@ -505,7 +645,7 @@ export default class Chapter1Story {
   // true = misi sedang memegang kendali, gerak pemain ditahan.
   update(input, climbing) {
     const { player } = this
-    if (this.busy) {
+    if (this.busy || this.choice) {
       player.setVelocityX(0)
       this.publish(null)
       return true

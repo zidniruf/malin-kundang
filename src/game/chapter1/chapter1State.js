@@ -25,6 +25,7 @@ export function createChapter1State() {
     // Bagian 4 — rumah (cinematic)
     motherPermissionGranted: false,
     promiseMade: false,
+    stormNightPassed: false, // cinematic malam badai selesai, pagi hari kedua
 
     // Bagian 5–6 — keberangkatan
     inventory: [],
@@ -37,6 +38,7 @@ export function createChapter1State() {
 
     // Skor (Langkah 2)
     virtue: { bakti: 0, peduli: 0, jujur: 0, rendahHati: 0 },
+    virtueAwarded: [], // aturan virtue.js yang sudah diberikan (masing-masing sekali)
   }
 }
 
@@ -61,6 +63,16 @@ export const SECTIONS = {
       fishermanQuestCompleted: true, merchantOpportunityDiscovered: true,
     },
     spawn: { x: 6930, y: 600, face: 1 },
+  },
+  pulang: {
+    label: 'Bagian 4 — Pulang dan meminta izin (cinematic)',
+    state: {
+      motherTalked: true, fishBasketCollected: true, fishDeliveryCompleted: true,
+      fishermanTalked: true, floatsCollected: 3, netRepaired: true,
+      fishermanQuestCompleted: true, merchantOpportunityDiscovered: true,
+      captainTalked: true, sacksLoaded: 3, captainQuestCompleted: true,
+    },
+    spawn: { x: 7210, y: 600, face: -1 },
   },
 }
 

@@ -21,6 +21,8 @@ const SCENE_KEY = 'LevelOneScene'
 const HINT_FADE_MS = 400
 const MOVE_KEYS = new Set(['KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight', 'Space', 'ArrowUp'])
 const CHAPTER_TOAST_MS = 3200
+const NOTICE_MS = 3200 // toast poin kebajikan / item masuk tas
+const CHOICE_KEYS = ['Digit1', 'Digit2', 'Digit3']
 
 // entrance: 'seamless' (dari akhir intro, frame sama) | 'fade' (setelah Lewati / dari gelap)
 export default function PhaserGame({ onExit, onReady, entrance = 'fade' }) {
@@ -31,7 +33,8 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade' }) {
   const [hint, setHint] = useState('shown') // shown | leaving | gone (tidak muncul lagi)
   const [toast, setToast] = useState(true) // label chapter singkat, hilang otomatis
   const [climb, setClimb] = useState({ available: false, climbing: false, action: 'climbUp' })
-  const [mission, setMission] = useState(null) // { objective, prompt, dialog, interaction } dari Chapter1Story
+  const [mission, setMission] = useState(null) // { objective, prompt, dialog, interaction, caption, choice } dari Chapter1Story
+  const [notices, setNotices] = useState([]) // [{ id, text, icon }]
   const onReadyRef = useRef(onReady)
   useEffect(() => {
     onReadyRef.current = onReady
@@ -80,6 +83,18 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade' }) {
     EventBus.on('game-error', onError)
     EventBus.on('climb-state', setClimb)
     EventBus.on('mission-state', setMission)
+    let noticeId = 0
+    const noticeTimers = new Set()
+    const onNotice = ({ text, icon }) => {
+      const id = ++noticeId
+      setNotices((list) => [...list, { id, text, icon }])
+      const timer = window.setTimeout(() => {
+        noticeTimers.delete(timer)
+        setNotices((list) => list.filter((notice) => notice.id !== id))
+      }, NOTICE_MS)
+      noticeTimers.add(timer)
+    }
+    EventBus.on('chapter1-notice', onNotice)
 
     // Strict Mode cancels its first effect before a Phaser instance is created.
     const start = window.setTimeout(() => {
@@ -115,6 +130,8 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade' }) {
       EventBus.off('game-error', onError)
       EventBus.off('climb-state', setClimb)
       EventBus.off('mission-state', setMission)
+      EventBus.off('chapter1-notice', onNotice)
+      for (const timer of noticeTimers) window.clearTimeout(timer)
       gameRef.current = null
       if (import.meta.env.DEV && window.__MALIN_GAME__ === game) delete window.__MALIN_GAME__
       if (game) game.destroy(true)
@@ -153,6 +170,18 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade' }) {
     return () => window.clearTimeout(id)
   }, [hint])
 
+  // Pilihan dialog juga bisa dipilih dengan tombol angka 1, 2, … di keyboard.
+  const choiceCount = mission?.choice?.length ?? 0
+  useEffect(() => {
+    if (!choiceCount) return undefined
+    const onKey = (event) => {
+      const index = CHOICE_KEYS.indexOf(event.code)
+      if (index >= 0 && index < choiceCount) EventBus.emit('chapter1-choice', index)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [choiceCount])
+
   const hintText = touch
     ? 'Gunakan tombol arah untuk bergerak • Lompat untuk melompat'
     : 'A / D atau ← → untuk bergerak • Space / ↑ untuk melompat'
@@ -176,6 +205,9 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade' }) {
         }}
         onBlur={() => EventBus.emit('release-controls')}
       />
+      {mission?.caption && (
+        <p className="ch-caption" role="status">{mission.caption}</p>
+      )}
       {status !== 'ready' && (
         <div className="ch-status" role={error ? 'alert' : 'status'}>
           <p className="ch-status-card">{error || 'Memuat kampung dan karakter Malin…'}</p>
@@ -245,6 +277,35 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade' }) {
               <>{!touch && <kbd>E</kbd>}<span>{mission.prompt}</span></>
             )}
           </button>
+        )}
+
+        {status === 'ready' && mission?.choice && (
+          <div className="ch-choice" role="group" aria-label="Pilih jawaban Malin">
+            <span className="ch-choice-title">Apa jawaban Malin?</span>
+            {mission.choice.map((text, index) => (
+              <button
+                key={text}
+                type="button"
+                className="ch-choice-option"
+                onPointerDown={(event) => event.preventDefault()}
+                onClick={() => EventBus.emit('chapter1-choice', index)}
+              >
+                {!touch && <kbd>{index + 1}</kbd>}
+                <span>{text}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {notices.length > 0 && (
+          <div className="ch-notices" role="status">
+            {notices.map((notice) => (
+              <p key={notice.id} className="ch-notice">
+                {notice.icon && <img src={notice.icon} alt="" />}
+                <span>{notice.text}</span>
+              </p>
+            ))}
+          </div>
         )}
 
         {touch && status === 'ready' && (
