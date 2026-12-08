@@ -10,10 +10,10 @@ export const FLOOR_Y = 600
 export const LEVEL_ONE_NPCS = [
   // Ibu: NPC cerita di ujung jalan setapak rumah, menghadap Malin. Tidak berpatroli.
   { id: 'ibu', asset: motherAsset, x: 610, height: 128, minX: 610, maxX: 610, face: 1, walkChance: 0, actionChance: 0.15, idle: [4, 8] },
-  // Buruh: awal dermaga (kiri), bolak-balik dan mengangkat peti di titik kerjanya.
-  { id: 'buruh', asset: npcAssets.buruh, x: 5860, height: 134, minX: 5800, maxX: 5990, face: 1, walkChance: 0.45, actionChance: 0.35, walkDistance: [50, 130], speed: 42, actionHold: [1, 2], crate: { spotX: 5910 } },
-  // Nelayan pemberi tugas (Bagian 2): ujung kanan dermaga dekat jaring, berjalan pendek lalu memakai jala.
-  { id: 'nelayan', asset: npcAssets.nelayan, x: 6660, height: 138, minX: 6560, maxX: 6740, face: -1, walkChance: 0.35, actionChance: 0.4, walkDistance: [40, 110], speed: 48, actionHold: [0.5, 1.5] },
+  // Buruh: awal dermaga, di kiri tangga rumah panggung; bolak-balik dan mengangkat peti di titik kerjanya.
+  { id: 'buruh', asset: npcAssets.buruh, x: 5780, height: 134, minX: 5765, maxX: 5815, face: 1, walkChance: 0.4, actionChance: 0.4, walkDistance: [30, 70], speed: 42, actionHold: [1, 2], crate: { spotX: 5775 } },
+  // Nelayan pemberi tugas (Bagian 2): di kanan rak jaringnya, berjalan pendek lalu memakai jala.
+  { id: 'nelayan', asset: npcAssets.nelayan, x: 6680, height: 138, minX: 6650, maxX: 6710, face: -1, walkChance: 0.3, actionChance: 0.4, walkDistance: [20, 50], speed: 48, actionHold: [0.5, 1.5] },
   // Anak desa: berjalan santai di jalan kampung, sesekali menunjuk.
   { id: 'anak', asset: npcAssets.anak, x: 1760, height: 100, minX: 1710, maxX: 1790, face: -1, walkChance: 0.6, actionChance: 0.2, idle: [1.5, 4], walkDistance: [50, 150], speed: 60 },
   // Kapten kapal dagang: pelabuhan, di antara tumpukan karung dan kapal; pemberi tugas muat karung.

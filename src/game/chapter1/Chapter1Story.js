@@ -16,12 +16,12 @@ const MOTHER = { id: 'ibu', name: 'Ibu', x: 610, gap: 75 } // gap = jarak minima
 const BASKET = { x: 520, y: 606, scale: 0.55, textureKey: 'c1-kit-basket-fish' } // sama dengan layout.js
 const SELLER = { id: 'penjual', name: 'Penjual Ikan', x: 4860, reach: 130 } // x = tempat penjual berdiri saat berbicara
 const DELIVERY_X = 4790 // tempat Malin menaruh keranjang, di depan lapak
-const FISHER = { id: 'nelayan', name: 'Pak Nelayan', x: 6660, reach: 120 }
-const NET_X = 6600 // rak jaring (layout.js): Malin berjongkok di depannya saat memperbaiki
+const FISHER = { id: 'nelayan', name: 'Pak Nelayan', x: 6680, reach: 120 }
+const NET_X = 6530 // rak jaring (layout.js): Malin berjongkok di depannya saat memperbaiki
 const FLOATS = [ // pelampung hanyut; dasar gambar di pijakan dermaga
-  { x: 5700, y: 604 },
+  { x: 5620, y: 604 },
   { x: 6300, y: 604 },
-  { x: 6985, y: 604 },
+  { x: 7020, y: 604 },
 ]
 const CAPTAIN = { id: 'kapten', name: 'Kapten', x: 7720, reach: 120 }
 const SACK_PILE_X = 7450 // tumpukan karung (layout.js)

@@ -135,15 +135,17 @@ put('boat-row', 5750, 548, { layer: 'back', s: 0.6 })
 put('hut-fisher', 6050, DECK_BASE, { layer: 'back' })
 put('boat-fishing', 6460, 552, { layer: 'back', s: 0.6 })
 put('hut-fisher', 6820, DECK_BASE, { layer: 'back', flip: true, s: 0.92 })
-// Kiri: area buruh (peti). Kanan: area nelayan pemberi tugas (jaring, bubu, pelampung).
-put('crates', 5780, 604)
+// Kiri (x 5600–5840, sebelum tangga rumah panggung 5840–6260): area buruh dan peti.
+// Kanan: rak jaring, lalu nelayan pemberi tugas (x 6650–6710), lalu bubu, pelampung, dayung —
+// nelayan berdiri di samping jaringnya, tidak menutupinya.
+put('crates', 5690, 604)
 put('drying-rack', 6200, 604)
 put('barrels', 6330, 604)
-put('rope-coil', 6460, 604)
-put('net-stand', 6600, 606)
-put('fish-traps', 6700, 604)
-put('floats', 6770, 604)
-put('oars', 6880, 606)
+put('rope-coil', 6420, 604)
+put('net-stand', 6530, 606)
+put('fish-traps', 6800, 604)
+put('floats', 6880, 604)
+put('oars', 6975, 606)
 put('fg-pier-post-near', 6140, 905, { layer: 'front' })
 
 // Area 6 — Pelabuhan kapal dagang.
