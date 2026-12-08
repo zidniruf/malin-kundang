@@ -396,6 +396,13 @@ export function addWorldVisuals(scene, range = {}) {
     if (item.displayHeight) image.setDisplaySize(item.w, item.h)
     if (item.sf !== 1) image.setScrollFactor(item.sf, 1)
     if (item.alpha !== undefined) image.setAlpha(item.alpha)
+    // Perahu di air terayun pelan naik-turun (amplitudo px dari layout, fase berbeda per perahu).
+    if (item.bob) {
+      scene.tweens.add({
+        targets: image, y: image.y + item.bob, duration: 1700 + (item.index % 5) * 230,
+        delay: (item.index * 377) % 1500, ease: 'Sine.InOut', yoyo: true, repeat: -1,
+      })
+    }
   }
 
   // Laut bergerak pelan (tekstur bergeser, objek tidak dibuat ulang). Air di depan tiang mengikuti

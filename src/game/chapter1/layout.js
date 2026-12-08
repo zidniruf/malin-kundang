@@ -159,6 +159,10 @@ walk('dock-rope', 7740)
 walk('dock-short', 8070)
 walk('dock-long', 8440)
 put('boat-fishing', 7180, 552, { layer: 'back', flip: true, s: 0.6 })
+// Laut antara perahu nelayan dan kapal dagang: perahu kecil makin jauh makin kecil dan tinggi.
+put('boat-fishing', 7480, 486, { layer: 'back', s: 0.26, bob: 1.5 })
+put('boat-canoe', 7600, 512, { layer: 'back', s: 0.38, flip: true, bob: 2 })
+put('boat-row', 7760, 548, { layer: 'back', s: 0.5, bob: 3 })
 // Kapal dagang bersandar dengan dek (y≈540) lebih tinggi dari dermaga. Titian dari x≈7680 naik ke
 // dek dan palka di x 8250 dipasang ShipDeck.js; tinggi dek di sana harus sama dengan gambar ini.
 put('ship-sail', 8220, 632, { layer: 'back' })
@@ -171,8 +175,8 @@ put('crate-stack', 7560, 604, { s: 0.8 })
 // Dermaga di bawah dek sengaja kosong: benda di sana menutupi kaki Malin saat berdiri di dek.
 // Ujung dermaga sesudah kapal: tiang tambat buritan, perahu-perahu kecil di air, karang di laut.
 put('island-rock', 8700, 478, { layer: 'far', s: 0.7 })
-put('boat-canoe', 8800, 520, { layer: 'back', s: 0.45 })
-put('boat-row', 8700, 552, { layer: 'back', s: 0.62, flip: true })
+put('boat-canoe', 8800, 520, { layer: 'back', s: 0.45, bob: 2 })
+put('boat-row', 8700, 552, { layer: 'back', s: 0.62, flip: true, bob: 3 })
 put('pier-post-rope', 8540, 606, { s: 0.75 })
 put('obstacle-net-pile', 8600, 606, { s: 0.7 })
 put('buoys', 8665, 604)
