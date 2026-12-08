@@ -9,6 +9,7 @@ import Chapter1Progress, { readDevSection } from '../chapter1/chapter1State'
 import SeedShooters, { preloadSeedShooters } from '../chapter1/SeedShooter'
 import RopeClimber from '../chapter1/RopeClimber'
 import ShipDeck, { preloadShipDeck } from '../chapter1/ShipDeck'
+import DayLight from '../chapter1/DayLight'
 import { TRAIL_CHECKPOINTS, TRAIL_HAZARDS } from '../chapter1/layout'
 import { attachLevelCamera } from '../levelFraming'
 import { WORLD, WORLD_DEPTH, addWorldColliders, addWorldVisuals, preloadWorld } from '../chapter1/world'
@@ -82,6 +83,8 @@ export default class LevelOneScene extends Phaser.Scene {
     // Progres Chapter 1. Di mode dev, `?bagian=...` memulai dari bagian lain (chapter1State.js).
     this.progress = new Chapter1Progress(readDevSection() ?? undefined)
     const { spawn } = this.progress.section
+    // Pagi → sore mengikuti progres misi (sore penuh saat karung terakhir masuk palka).
+    this.dayLight = new DayLight(this, this.progress)
     this.player = this.physics.add.sprite(spawn.x, spawn.y - 10, malinAsset.key, 0)
       .setOrigin(0.5, 1)
       .setScale(PLAYER_SCALE)
@@ -122,6 +125,7 @@ export default class LevelOneScene extends Phaser.Scene {
 
   update(_time, delta) {
     if (!this.player) return
+    this.dayLight.update(delta)
     if (this.player.y > FALL_RESET_Y) {
       // body.reset juga mengatur posisi "sebelumnya"; tanpa itu platform satu arah mengira Malin
       // datang dari bawah dan Malin jatuh menembus lantai.
