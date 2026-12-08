@@ -391,9 +391,11 @@ gambar berukuran sama. Gunakan scaling yang responsif.
   kaki y=264) agar cocok dengan body collision dan skala di LevelOneScene.
 - `public/assets/characters/malin/malin-opening-spritesheet.png`: Malin
   opening dengan buntalan kain krem, 8×3 frame 280×280 (idle 0–7, jalan pelan
-  8–15, farewell 16–23). **Sementara**: buntalan digambar programatik di atas
-  frame gameplay; ganti dengan hasil prompt di
-  `art-source/characters/OPENING-SPRITESHEET-PROMPT.md`.
+  8–15, farewell 16–23; melambai di 20–21). Ilustrasi final (8 Des 2026) dari prompt
+  `art-source/characters/OPENING-SPRITESHEET-PROMPT.md`, dibangun oleh
+  `art-source/tools/build_malin_opening_sheet.py` dengan skala dan jangkar yang sama
+  dengan sheet gameplay. Belum dimuat scene mana pun: dipakai saat adegan pamit
+  (Bagian 5) dan naik kapal (Bagian 7) dibuat.
 - Kedua sheet dibangun oleh `art-source/tools/build_malin_sheets.py`.
   `malin-spritesheet.png` (6×3 lama) tidak dimuat lagi. Arah kiri memakai `flipX`.
 - Scene menempatkan lantai collision di y=600, terpisah dari PNG ground,

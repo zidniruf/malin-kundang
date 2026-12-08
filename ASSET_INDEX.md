@@ -33,7 +33,7 @@ bermotif, selendang krem, baju krem sederhana, kain bawahan marun.
 | `backgrounds/level-1/l1-sky.png` | 1672×941 | RGB | 1470 | Disimpan | Layer Level 1 lama (`level1LegacyAssets`) |
 | `backgrounds/level-1/l1-village.png` | 1672×941 | RGBA | 1188 | Disimpan | Layer Level 1 lama (`level1LegacyAssets`) |
 | `characters/malin/malin-gameplay-spritesheet.png` | 2240×1400 | RGBA | 1298 | Aktif | Phaser Level 1 (`malinAssets.js`) dan adegan kampung cinematic: Malin tanpa bawaan |
-| `characters/malin/malin-opening-spritesheet.png` | 2240×840 | RGBA | 820 | Disimpan | Malin membawa buntalan (`malinOpeningAssets.js`); untuk adegan keberangkatan nanti. Adegan keseharian memakai sheet gameplay |
+| `characters/malin/malin-opening-spritesheet.png` | 2240×840 | RGBA | 1020 | Disimpan | Malin membawa buntalan (`malinOpeningAssets.js`), ilustrasi final 8 Des 2026; untuk adegan pamit dan naik kapal (Chapter 1 §5.5, §5.7). Adegan keseharian memakai sheet gameplay |
 | `characters/malin/malin-climb-spritesheet.png` | 2240×280 | RGBA | 305 | Aktif | Malin memanjat tali Chapter 1 (`malinAssets.js`, `RopeClimber.js`) |
 | `characters/malin/malin-pickup-spritesheet.png` | 2240×280 | RGBA | 379 | Aktif | Malin mengambil/menaruh keranjang ikan, Misi 1 |
 | `characters/malin/fish-basket-back.png` | 640×128 | RGBA | 78 | Aktif | Keranjang di punggung, 5 kemiringan (`FishDelivery.js`) |

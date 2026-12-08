@@ -1,8 +1,8 @@
-// Malin OPENING (membawa buntalan kain krem). Hanya untuk cinematic (OpeningVillageScene).
-// Sheet 8×3, sel 280×280, pusat kepala x=140 dan pijakan kaki y=264 (sama dengan gameplay).
-// Versi saat ini SEMENTARA: frame gameplay + buntalan yang digambar programatik oleh
-// art-source/tools/build_malin_sheets.py. Ganti file PNG dengan hasil prompt
-// art-source/characters/OPENING-SPRITESHEET-PROMPT.md; layout dan nama animasi tetap.
+// Malin membawa buntalan kain krem: adegan keberangkatan merantau (pamit kepada Ibu, naik kapal).
+// Sheet 8×3, sel 280×280, pusat kepala x=140 dan pijakan kaki y=264, tinggi berdiri 258 px —
+// sama dengan sheet gameplay, jadi skala PLAYER_SCALE dan posisi kaki tetap cocok.
+// Dibangun art-source/tools/build_malin_opening_sheet.py dari ilustrasi hasil prompt
+// art-source/characters/OPENING-SPRITESHEET-PROMPT.md.
 export const malinOpeningAsset = {
   key: 'malin-opening',
   url: `${import.meta.env.BASE_URL}assets/characters/malin/malin-opening-spritesheet.png`,
