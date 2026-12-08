@@ -223,10 +223,10 @@ Pedagang Ikan: "Wah, Malin! Banyak sekali ikannya. Taruh di sini saja, Nak."
 Pedagang Ikan: "Terima kasih, Malin. Ikannya masih segar, kamu anak yang rajin."  
 Malin: "Sama-sama, Bu."  
 Pedagang Ikan: "Oh ya, tadi Pak Nelayan di dermaga kelihatan kesulitan. Pelampung jaringnya banyak yang lepas terbawa ombak."  
-Pedagang Ikan: "Kalau sempat, bantulah dia, Nak. Dia ada di ujung dermaga, di sebelah kanan pasar."  
+Pedagang Ikan: "Kalau sempat, bantulah dia, Nak. Dia ada di dermaga, di sebelah kanan pasar."  
 Malin: "Baik, Bu. Malin ke sana sekarang."
 
-Tujuan berikutnya: "Bantu nelayan di ujung dermaga, di sebelah kanan pasar."
+Tujuan berikutnya: "Bantu nelayan di dermaga, di sebelah kanan pasar."
 
 ### Mekanik membawa ikan
 

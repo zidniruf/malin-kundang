@@ -16,11 +16,11 @@ const MOTHER = { id: 'ibu', name: 'Ibu', x: 610, gap: 75 } // gap = jarak minima
 const BASKET = { x: 520, y: 606, scale: 0.55, textureKey: 'c1-kit-basket-fish' } // sama dengan layout.js
 const SELLER = { id: 'penjual', name: 'Penjual Ikan', x: 4860, reach: 130 } // x = tempat penjual berdiri saat berbicara
 const DELIVERY_X = 4790 // tempat Malin menaruh keranjang, di depan lapak
-const FISHER = { id: 'nelayan', name: 'Pak Nelayan', x: 6680, reach: 120 }
-const NET_X = 6530 // rak jaring (layout.js): Malin berjongkok di depannya saat memperbaiki
+const FISHER = { id: 'nelayan', name: 'Pak Nelayan', x: 5655, reach: 120 }
+const NET_X = 5760 // rak jaring (layout.js): Malin berjongkok di depannya saat memperbaiki
 const FLOATS = [ // pelampung hanyut; dasar gambar di pijakan dermaga
-  { x: 5620, y: 604 },
-  { x: 6300, y: 604 },
+  { x: 6060, y: 604 },
+  { x: 6570, y: 604 },
   { x: 7020, y: 604 },
 ]
 const CAPTAIN = { id: 'kapten', name: 'Kapten', x: 7720, reach: 120 }
@@ -41,7 +41,7 @@ const OBJECTIVES = {
   talk: () => 'Temui Ibu di depan rumah.',
   take: () => 'Ambil keranjang ikan di dekat Ibu.',
   carry: () => 'Antarkan keranjang ikan ke penjual di pasar.',
-  fisher: () => 'Bantu nelayan di ujung dermaga, di sebelah kanan pasar.',
+  fisher: () => 'Bantu nelayan di dermaga, di sebelah kanan pasar.',
   floats: (s) => `Kumpulkan pelampung yang hanyut di dermaga (${s.floatsCollected}/${FLOATS.length}).`,
   net: () => 'Kembali ke nelayan dan perbaiki jaringnya.',
   captain: () => 'Temui kapten kapal dagang di pelabuhan.',
@@ -62,7 +62,7 @@ const DIALOGS = {
     { name: 'Malin', text: 'Sama-sama, Bu.' },
     // Jembatan ke Bagian 2 (PRD_Chapter1 §5.2): penjual memberi tahu nelayan butuh bantuan.
     { name: 'Penjual Ikan', text: 'Oh ya, tadi Pak Nelayan di dermaga kelihatan kesulitan. Pelampung jaringnya banyak yang lepas terbawa ombak.' },
-    { name: 'Penjual Ikan', text: 'Kalau sempat, bantulah dia, Nak. Dia ada di ujung dermaga, di sebelah kanan pasar.' },
+    { name: 'Penjual Ikan', text: 'Kalau sempat, bantulah dia, Nak. Dia ada di dermaga, di sebelah kanan pasar.' },
     { name: 'Malin', text: 'Baik, Bu. Malin ke sana sekarang.' },
   ],
   fisherTask: [
@@ -438,8 +438,9 @@ export default class Chapter1Story {
 
   repairNet() {
     this.busy = true
-    this.walkTo(NET_X - 70, () => {
-      this.player.setFlipX(false)
+    // Nelayan di kiri jaring, jadi Malin berjongkok di sisi kanan jaring, menghadap kiri.
+    this.walkTo(NET_X + 75, () => {
+      this.player.setFlipX(true)
       this.crouch(() => {
         this.progress.set({ netRepaired: true })
         this.meet(FISHER, this.standNear(FISHER), DIALOGS.fisherThanks, () => {

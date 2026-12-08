@@ -135,16 +135,16 @@ put('boat-row', 5750, 548, { layer: 'back', s: 0.6 })
 put('hut-fisher', 6050, DECK_BASE, { layer: 'back' })
 put('boat-fishing', 6460, 552, { layer: 'back', s: 0.6 })
 put('hut-fisher', 6820, DECK_BASE, { layer: 'back', flip: true, s: 0.92 })
-// Kiri (x 5600–5840, sebelum tangga rumah panggung 5840–6260): area buruh dan peti.
-// Kanan: rak jaring, lalu nelayan pemberi tugas (x 6650–6710), lalu bubu, pelampung, dayung —
-// nelayan berdiri di samping jaringnya, tidak menutupinya.
-put('crates', 5690, 604)
+// Urutan dari pasar: nelayan pemberi tugas di pintu masuk dermaga (x 5630–5680) dengan rak
+// jaringnya di kanan, sebelum tangga rumah panggung (5840); perlengkapan nelayan di tengah;
+// buruh dan peti di ujung dermaga, dilewati Malin dalam perjalanan ke kapten di pelabuhan.
+put('net-stand', 5760, 606)
 put('drying-rack', 6200, 604)
 put('barrels', 6330, 604)
-put('rope-coil', 6420, 604)
-put('net-stand', 6530, 606)
-put('fish-traps', 6800, 604)
-put('floats', 6880, 604)
+put('fish-traps', 6440, 604)
+put('floats', 6525, 604)
+put('rope-coil', 6600, 604)
+put('crates', 6690, 604)
 put('oars', 6975, 606)
 put('fg-pier-post-near', 6140, 905, { layer: 'front' })
 
