@@ -2,6 +2,7 @@ import { useState } from 'react'
 import MainMenu from './components/MainMenu'
 import { releaseLandscape } from './components/useDeviceProfile'
 import PhaserGame from './PhaserGame'
+import { readDevSection } from './game/chapter1/chapter1State'
 
 // Alur: Main Menu → cinematic (berlanjut di dalam MainMenu) → gameplay Chapter 1, tanpa menu di antaranya.
 // Serah terima tanpa potongan:
@@ -9,8 +10,9 @@ import PhaserGame from './PhaserGame'
 //   2. PhaserGame dipasang DI BAWAH cinematic yang masih menampilkan frame terakhirnya.
 //   3. Setelah frame pertama gameplay dilukis (onReady), MainMenu/cinematic dilepas.
 // stage: 'menu' | 'handoff' (keduanya terpasang) | 'game'
+// Mode dev `?bagian=...`: langsung ke gameplay tanpa menu dan intro.
 function Adventure() {
-  const [stage, setStage] = useState('menu')
+  const [stage, setStage] = useState(() => (readDevSection() ? 'game' : 'menu'))
   const [entrance, setEntrance] = useState('fade')
 
   return (

@@ -45,18 +45,26 @@ export function preloadFishDelivery(scene) {
   })
 }
 
+// Langkah misi diturunkan dari progres Chapter 1 (mendukung mulai dari bagian lain).
+function stepFrom(state) {
+  if (state.fishDeliveryCompleted) return 'done'
+  if (state.fishBasketCollected) return 'carry'
+  if (state.motherTalked) return 'take'
+  return 'talk'
+}
+
 export default class FishDelivery {
-  constructor(scene, player) {
+  constructor(scene, player, progress) {
     this.scene = scene
     this.player = player
-    this.step = 'talk' // talk → take → carry → done
+    this.progress = progress
+    this.step = stepFrom(progress.state) // talk → take → carry → done
     this.busy = false // animasi angkat/taruh sedang berjalan
     this.lines = []
     this.npc = null // NPC yang sedang diajak bicara
     this.partner = null // data NPC itu (MOTHER / SELLER)
     this.afterDialog = null
     this.lastState = ''
-    this.fishDeliveryCompleted = false
 
     if (!scene.anims.exists('malin-pickup')) {
       scene.anims.create({
@@ -76,7 +84,13 @@ export default class FishDelivery {
       scene.events.off(Phaser.Scenes.Events.POST_UPDATE, this.followPlayer, this)
       player.off(Phaser.Animations.Events.ANIMATION_COMPLETE, this.onPutDown, this)
     })
+    if (this.step === 'carry') this.prop?.setVisible(false)
+    if (this.step === 'done') this.placeBasketAtStall()
     this.publish(null)
+  }
+
+  placeBasketAtStall() {
+    this.prop?.setPosition(DELIVERY_X - this.prop.displayWidth / 2, BASKET.y - this.prop.displayHeight).setVisible(true)
   }
 
   followPlayer() {
@@ -143,6 +157,7 @@ export default class FishDelivery {
       this.prop?.setVisible(false)
       this.player.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
         this.step = 'carry'
+        this.progress.set({ fishBasketCollected: true })
         this.busy = false
         this.player.play('malin-idle')
       })
@@ -189,6 +204,7 @@ export default class FishDelivery {
     this.meet(MOTHER, standX, DIALOGS.talk, () => {
       this.release()
       this.step = 'take'
+      this.progress.set({ motherTalked: true })
       this.player.play('malin-idle', true)
     })
   }
@@ -209,10 +225,10 @@ export default class FishDelivery {
   }
 
   onPutDown() {
-    this.prop?.setPosition(DELIVERY_X - this.prop.displayWidth / 2, BASKET.y - this.prop.displayHeight).setVisible(true)
+    this.placeBasketAtStall()
     this.step = 'done'
     this.busy = false
-    this.fishDeliveryCompleted = true
+    this.progress.set({ fishDeliveryCompleted: true })
     this.talk(DIALOGS.thanks, SELLER.x, () => this.release())
   }
 

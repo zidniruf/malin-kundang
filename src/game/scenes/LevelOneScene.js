@@ -5,6 +5,7 @@ import PlayerControls from '../PlayerControls'
 import { preloadAsset } from '../preloadAsset'
 import { spawnLevelOneNpcs } from '../npc/levelOneNpcs'
 import FishDelivery, { preloadFishDelivery } from '../chapter1/FishDelivery'
+import Chapter1Progress, { readDevSection } from '../chapter1/chapter1State'
 import SeedShooters, { preloadSeedShooters } from '../chapter1/SeedShooter'
 import RopeClimber from '../chapter1/RopeClimber'
 import { TRAIL_CHECKPOINTS, TRAIL_HAZARDS } from '../chapter1/layout'
@@ -69,21 +70,25 @@ export default class LevelOneScene extends Phaser.Scene {
     this.physics.world.setBounds(WORLD.walkLeft, 0, WORLD.walkRight - WORLD.walkLeft, WORLD.height + 200)
     // Collision terpisah dari gambar: lantai dan platform diukur dari background (worldLayout.json).
     const floor = addWorldColliders(this)
-    this.player = this.physics.add.sprite(PLAYER_START_X, GROUND_Y - 10, malinAsset.key, 0)
+    // Progres Chapter 1. Di mode dev, `?bagian=...` memulai dari bagian lain (chapter1State.js).
+    this.progress = new Chapter1Progress(readDevSection() ?? undefined)
+    const { spawn } = this.progress.section
+    this.player = this.physics.add.sprite(spawn.x, spawn.y - 10, malinAsset.key, 0)
       .setOrigin(0.5, 1)
       .setScale(PLAYER_SCALE)
       .setDepth(WORLD_DEPTH.player)
       .setCollideWorldBounds(true)
     this.player.body.setSize(100, 252, false).setOffset(90, 12)
     this.physics.add.collider(this.player, floor, undefined, () => !this.ropeClimber?.rope)
-    // Menghadap kiri (Ibu dan keranjang ikan), sama dengan akhir intro.
-    this.player.setFlipX(true).play('malin-idle')
+    // Awal chapter: menghadap kiri (Ibu dan keranjang ikan), sama dengan akhir intro.
+    this.player.setFlipX(spawn.face < 0).play('malin-idle')
     this.controls = new PlayerControls(this)
     this.ropeClimber = new RopeClimber(this, this.player, JUMP_SPEED)
-    this.fishDelivery = new FishDelivery(this, this.player)
+    this.fishDelivery = new FishDelivery(this, this.player, this.progress)
     this.seedShooters = new SeedShooters(this, this.player, WORLD_DEPTH.prop)
     this.hazardCooldown = 0
-    this.checkpoint = TRAIL_CHECKPOINTS[0]
+    // Checkpoint terdekat di belakang titik mulai.
+    this.checkpoint = TRAIL_CHECKPOINTS.filter((point) => point.x <= spawn.x).at(-1) ?? TRAIL_CHECKPOINTS[0]
     // Warga kampung (ambient, tanpa physics): dimuat terpisah dan tidak memblokir gameplay.
     this.npcs = spawnLevelOneNpcs(this).npcs
     // Kamera memenuhi layar tanpa stretch (framing yang sama dengan akhir intro).
@@ -93,6 +98,7 @@ export default class LevelOneScene extends Phaser.Scene {
       this.player = null
     })
     EventBus.emit('game-ready')
+    this.progress.emit()
   }
 
   respawn() {
