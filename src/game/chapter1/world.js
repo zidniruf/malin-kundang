@@ -259,7 +259,7 @@ function softenBackdropEdge(scene, name) {
 // Ketiga bagian membaca tekstur pada kolom dunia yang sama, jadi polanya menyambung.
 function addFadedStrip(scene, config, depth) {
   const { x0, x1 } = config
-  const fade = Math.min(STRIP_FADE, (x1 - x0) / 3)
+  const fade = Math.min(config.fade ?? STRIP_FADE, (x1 - x0) / 3)
   const main = addStrip(scene, config, depth, x0 + fade, x1 - fade)
   if (!main) return
   const alpha = config.alpha ?? 1
@@ -310,6 +310,36 @@ function addWaterFront(scene, ocean) {
   return sprites
 }
 
+// Kabut tipis di cakrawala laut: biru tua bagian atas tekstur laut menyatu dengan langit dan
+// gunung jauh, bukan garis keras. Mulai memudar dari pantai.
+const HAZE = { height: 46, color: [214, 238, 248], alpha: 0.85 }
+const HAZE_KEY = 'c1-horizon-haze'
+
+function addHorizonHaze(scene, ocean) {
+  if (!scene.textures.exists(HAZE_KEY)) {
+    const texture = scene.textures.createCanvas(HAZE_KEY, 4, 64)
+    const gradient = texture.context.createLinearGradient(0, 0, 0, 64)
+    const [r, g, b] = HAZE.color
+    gradient.addColorStop(0, `rgba(${r}, ${g}, ${b}, 1)`)
+    gradient.addColorStop(0.35, `rgba(${r}, ${g}, ${b}, 0.55)`)
+    gradient.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`)
+    texture.context.fillStyle = gradient
+    texture.context.fillRect(0, 0, 4, 64)
+    texture.refresh()
+  }
+  const x0 = ocean.config.x0 ?? -2500
+  const x1 = ocean.config.x1 ?? WORLD_WIDTH + 2500
+  const fade = STRIP_FADE
+  const depth = ocean.sprite.depth + 0.1
+  const y = ocean.sprite.y - 2
+  const main = scene.add.image(x0 + fade, y, HAZE_KEY).setOrigin(0, 0)
+    .setDisplaySize(x1 - x0 - fade, HAZE.height).setDepth(depth).setAlpha(HAZE.alpha)
+  const edge = scene.add.image(x0, y, HAZE_KEY).setOrigin(0, 0)
+    .setDisplaySize(fade, HAZE.height).setDepth(depth)
+  edge.setAlpha(0, HAZE.alpha, 0, HAZE.alpha)
+  return [main, edge]
+}
+
 // Latar (langit, awan, gunung, laut, hutan) + seluruh elemen layout pada rentang x [from, to].
 export function addWorldVisuals(scene, range = {}) {
   addSky(scene)
@@ -322,6 +352,7 @@ export function addWorldVisuals(scene, range = {}) {
     if (sprite && config.strip === 'ocean') ocean = { sprite, config }
   })
   const waterFront = ocean ? addWaterFront(scene, ocean) : []
+  if (ocean) addHorizonHaze(scene, ocean)
   // Celah di jalur darat memperlihatkan lembah hutan, bukan laut atau langit kosong.
   if (!scene.textures.exists(VALLEY_KEY)) {
     const texture = scene.textures.createCanvas(VALLEY_KEY, 4, 256)

@@ -217,7 +217,13 @@ Malin: "Baik, Bu. Malin akan membawanya sekarang."
 
 Di pasar — Malin: "Permisi, ini ikan hasil tangkapan titipan Ibu."  
 Pedagang Ikan: "Wah, Malin! Banyak sekali ikannya. Taruh di sini saja, Nak."  
-Pedagang Ikan: "Terima kasih, Malin. Ikannya masih segar, kamu anak yang rajin."
+Pedagang Ikan: "Terima kasih, Malin. Ikannya masih segar, kamu anak yang rajin."  
+Malin: "Sama-sama, Bu."  
+Pedagang Ikan: "Oh ya, tadi Pak Nelayan di dermaga kelihatan kesulitan. Pelampung jaringnya banyak yang lepas terbawa ombak."  
+Pedagang Ikan: "Kalau sempat, bantulah dia, Nak. Dermaganya di sebelah kanan pasar."  
+Malin: "Baik, Bu. Malin ke sana sekarang."
+
+Tujuan berikutnya: "Bantu nelayan di dermaga, di sebelah kanan pasar."
 
 ### Mekanik membawa ikan
 
@@ -253,7 +259,7 @@ Pedagang Ikan: "Terima kasih, Malin. Ikannya masih segar, kamu anak yang rajin."
 
 ### Alur gameplay
 
-1. Setelah dari pasar, Malin berjalan ke dermaga.
+1. Pedagang ikan memberi tahu bahwa nelayan di dermaga butuh bantuan (akhir Bagian 1); Malin berjalan ke dermaga.
 2. Malin berbicara dengan nelayan dan menerima tugas.
 3. Pemain menjelajahi dermaga dan sekitar perahu, melompati celah papan.
 4. Pemain mengumpulkan tiga pelampung (progres tampil di HUD: 0/3).

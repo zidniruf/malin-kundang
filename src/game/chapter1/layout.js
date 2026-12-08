@@ -44,8 +44,10 @@ export const BACKDROP = {
     { strip: 'mountain-far', bottom: HORIZON_Y + 6, sf: 0.1, alpha: 0.9 },
     { strip: 'mountain-mid', bottom: HORIZON_Y + 8, sf: 0.18 },
     { strip: 'mountain-near', bottom: HORIZON_Y + 12, sf: 0.28 },
-    { strip: 'ocean', top: HORIZON_Y - 4, sf: 1, drift: 6, x0: COAST_START, x1: WORLD_WIDTH + 2500 },
+    // Laut di DEPAN hutan jauh: kaki hutan tertutup air sehingga di atas laut hutan tampak
+    // sebagai pantai seberang di cakrawala, bukan pohon yang tumbuh di dalam air.
     { strip: 'forest-back', bottom: HORIZON_Y + 22, sf: 0.42 },
+    { strip: 'ocean', top: HORIZON_Y - 4, sf: 1, drift: 6, x0: COAST_START, x1: WORLD_WIDTH + 2500 },
   ],
   // Awan: x = posisi saat kamera berada di x itu (dihitung ulang untuk parallax).
   clouds: [
@@ -74,10 +76,10 @@ const run = (piece, x0, x1, opts = {}) => runs.push({ piece, x0, x1, opts })
 export const LAND_BASE = 586
 export const DECK_BASE = 615
 export const LAND_FOREST = [
-  { strip: 'forest-front', x0: -2500, x1: COAST_START + 180, bottom: 1000, fadeBottom: true, tint: 0x63836a, offsetX: 420 },
-  { strip: 'forest-front', x0: -2500, x1: COAST_START + 180, bottom: 825, fadeBottom: true, tint: 0x78947a, offsetX: 1260 },
-  { strip: 'forest-front', x0: -2500, x1: COAST_START + 180, bottom: 650, fadeBottom: true, tint: 0x9eb49a, offsetX: 720 },
-  { strip: 'forest-front', x0: -2500, x1: COAST_START + 180, bottom: 578, fadeBottom: true, tint: 0xb8c8b0 },
+  { strip: 'forest-front', x0: -2500, x1: COAST_START + 60, fade: 70, bottom: 1000, fadeBottom: true, tint: 0x63836a, offsetX: 420 },
+  { strip: 'forest-front', x0: -2500, x1: COAST_START + 60, fade: 70, bottom: 825, fadeBottom: true, tint: 0x78947a, offsetX: 1260 },
+  { strip: 'forest-front', x0: -2500, x1: COAST_START + 60, fade: 70, bottom: 650, fadeBottom: true, tint: 0x9eb49a, offsetX: 720 },
+  { strip: 'forest-front', x0: -2500, x1: COAST_START + 60, fade: 70, bottom: 578, fadeBottom: true, tint: 0xb8c8b0 },
 ]
 
 // Area 1 — Rumah Malin. Posisi rumah/Ibu/Malin tetap cocok dengan cinematic.

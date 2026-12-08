@@ -19,7 +19,7 @@ const OBJECTIVES = {
   talk: 'Temui Ibu di depan rumah.',
   take: 'Ambil keranjang ikan di dekat Ibu.',
   carry: 'Antarkan keranjang ikan ke penjual di pasar.',
-  done: 'Ikan sudah sampai di pasar. Kerja bagus, Malin!',
+  done: 'Bantu nelayan di dermaga, di sebelah kanan pasar.',
 }
 const DIALOGS = {
   talk: [
@@ -33,6 +33,10 @@ const DIALOGS = {
   thanks: [
     { name: 'Penjual Ikan', text: 'Terima kasih, Malin. Ikannya masih segar, kamu anak yang rajin.' },
     { name: 'Malin', text: 'Sama-sama, Bu.' },
+    // Jembatan ke Bagian 2 (PRD_Chapter1 §5.2): penjual memberi tahu nelayan butuh bantuan.
+    { name: 'Penjual Ikan', text: 'Oh ya, tadi Pak Nelayan di dermaga kelihatan kesulitan. Pelampung jaringnya banyak yang lepas terbawa ombak.' },
+    { name: 'Penjual Ikan', text: 'Kalau sempat, bantulah dia, Nak. Dermaganya di sebelah kanan pasar.' },
+    { name: 'Malin', text: 'Baik, Bu. Malin ke sana sekarang.' },
   ],
 }
 
