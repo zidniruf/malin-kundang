@@ -28,6 +28,15 @@ motherAsset.anims.talk = {
   key: 'mother-talk', frames: [8, 9, 10, 11, 10, 9], frameRate: 4, repeat: -1,
 }
 
+// Ibu menyerahkan selendang (Cinematic B): 4 frame 200x216 dengan jangkar yang sama seperti sheet
+// Ibu, jadi sprite NPC cukup berganti tekstur. Dibangun art-source/tools/build_chapter1_night.py.
+export const motherGiveAsset = {
+  key: 'mother-give',
+  url: character('mother/mother-give-spritesheet.png'),
+  ...CHARACTER_FRAME,
+  anim: { key: 'mother-give', frames: [0, 1, 2], frameRate: 3, repeat: 0 },
+}
+
 export const npcAssets = {
   anak: sheet('npc-anak-desa', 'npc/npc-anak-desa.png', { walkFps: 7, actionFps: 4 }),
   nelayan: sheet('npc-nelayan', 'npc/npc-nelayan.png', { walkFps: 6, actionFps: 3, actionRepeat: 1 }),

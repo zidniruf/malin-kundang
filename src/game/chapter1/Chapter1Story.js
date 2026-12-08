@@ -4,6 +4,8 @@ import { fishBasketAsset, malinPickupAsset, sackBackAsset } from '../malinAssets
 import { preloadAsset } from '../preloadAsset'
 import { floatItemAsset, STORY_ITEMS } from './items'
 import { award, notify } from './virtue'
+import StormNight, { preloadStormNight } from './StormNight'
+import { motherGiveAsset } from '../npcAssets'
 import { HATCH } from './ShipDeck'
 import basketAnchors from './basketAnchors.json'
 
@@ -14,7 +16,7 @@ import basketAnchors from './basketAnchors.json'
 //   captain → sacks → home   kapten memberi tugas, muat 3 karung, lalu pulang (cinematic)
 //   home → night → morning   pulang ke Ibu, meminta izin + pilihan janji, malam badai, pagi
 // Progres disimpan di Chapter1Progress; langkah awal diturunkan dari sana (`?bagian=` di dev).
-// Belum termasuk: stability meter / Jaga Ikan, adegan interior malam badai (menunggu aset).
+// Belum termasuk: stability meter / Jaga Ikan.
 const MOTHER = { id: 'ibu', name: 'Ibu', x: 610, gap: 75 } // gap = jarak minimal saat berbicara
 const BASKET = { x: 520, y: 606, scale: 0.55, textureKey: 'c1-kit-basket-fish' } // sama dengan layout.js
 const SELLER = { id: 'penjual', name: 'Penjual Ikan', x: 4860, reach: 130 } // x = tempat penjual berdiri saat berbicara
@@ -104,8 +106,8 @@ const DIALOGS = {
     { name: 'Ibu', text: 'Ibu sebenarnya berat melepasmu pergi jauh, Nak. Tetapi jika itu memang keinginanmu, pergilah dengan hati-hati.' },
   ],
   giveShawl: [
-    { name: 'Ibu', text: 'Bawalah selendang ini. Kalau kamu rindu, lihatlah selendang ini dan ingatlah Ibu.' },
-    { name: 'Malin', text: 'Terima kasih, Bu. Malin akan menjaganya baik-baik.' },
+    { name: 'Ibu', text: 'Bawalah selendang ini. Kalau kamu rindu, lihatlah selendang ini dan ingatlah Ibu.', cue: 'give' },
+    { name: 'Malin', text: 'Terima kasih, Bu. Malin akan menjaganya baik-baik.', cue: 'taken' },
   ],
   captainThanks: [
     { name: 'Kapten', text: 'Kau rajin sekali, Malin. Tidak mengeluh sedikit pun.' },
@@ -121,6 +123,11 @@ export function preloadChapter1Story(scene) {
     preloadAsset(scene, asset.key, asset.url, { frameWidth: asset.frameWidth, frameHeight: asset.frameHeight })
   }
   preloadAsset(scene, floatItemAsset.key, floatItemAsset.url)
+  preloadAsset(scene, motherGiveAsset.key, motherGiveAsset.url, {
+    frameWidth: motherGiveAsset.frameWidth,
+    frameHeight: motherGiveAsset.frameHeight,
+  })
+  preloadStormNight(scene)
 }
 
 // Pilihan pemain saat meminta izin (PRD §5.4 Cinematic B): keduanya melanjutkan cerita.
@@ -176,6 +183,10 @@ export default class Chapter1Story {
         frames: scene.anims.generateFrameNumbers(malinPickupAsset.key, { start: 0, end: 7 }),
         frameRate: 6,
       })
+    }
+    if (scene.textures.exists(motherGiveAsset.key) && !scene.anims.exists(motherGiveAsset.anim.key)) {
+      const { anim } = motherGiveAsset
+      scene.anims.create({ ...anim, frames: anim.frames.map((frame) => ({ key: motherGiveAsset.key, frame })) })
     }
     this.prop = scene.children.list.find((item) => item.texture?.key === BASKET.textureKey) ?? null
     this.back = scene.add.image(0, 0, fishBasketAsset.key)
@@ -366,7 +377,14 @@ export default class Chapter1Story {
 
   // Animasi bicara hanya untuk tokoh yang sedang berbicara.
   speak() {
-    const name = this.lines[0]?.name
+    const line = this.lines[0]
+    if (line?.cue) {
+      // Baris dengan aksi khusus (mis. Ibu menyerahkan selendang): NPC tidak memakai animasi bicara.
+      this.player.play(line.name === 'Malin' ? 'malin-talk' : 'malin-idle', true)
+      line.cue()
+      return
+    }
+    const name = line?.name
     this.player.play(name === 'Malin' ? 'malin-talk' : 'malin-idle', true)
     this.npc?.setSpeaking(name === this.partner?.name)
   }
@@ -584,7 +602,7 @@ export default class Chapter1Story {
     this.talk([
       { name: 'Malin', text: pick.text },
       { name: 'Ibu', text: pick.reply },
-      ...DIALOGS.giveShawl,
+      ...DIALOGS.giveShawl.map((line) => ({ ...line, cue: () => this.shawlCue(line.cue) })),
     ], MOTHER.x, () => {
       this.release()
       const inventory = this.progress.state.inventory ?? []
@@ -595,7 +613,6 @@ export default class Chapter1Story {
       })
       if (pick.promise) award(this.progress, 'janjiIbu')
       else notify(pick.feedback)
-      notify(`${STORY_ITEMS.selendang.label} masuk ke tas`, STORY_ITEMS.selendang.url)
       this.step = 'night'
       this.busy = true // Malin tetap diam sampai layar gelap
       this.player.play('malin-idle', true)
@@ -603,18 +620,36 @@ export default class Chapter1Story {
     })
   }
 
-  // Cinematic C (sementara): layar gelap dengan narasi badai, lalu pagi di depan rumah.
-  // Adegan interior (Malin tidur, hujan di jendela, kilat) dipasang di sini setelah asetnya ada
-  // (art-source/chapter-1/RUMAH-MALAM-PROMPT.md).
+  // Ibu menyerahkan selendang (sheet mother-give): mengulurkan saat berbicara, tangan kosong
+  // setelah Malin menerimanya; selendang masuk tas pada saat itu.
+  shawlCue(cue) {
+    const sprite = this.npc?.sprite
+    if (cue === 'give') {
+      if (sprite && this.scene.anims.exists(motherGiveAsset.anim.key)) sprite.play(motherGiveAsset.anim.key)
+      return
+    }
+    if (sprite && this.scene.textures.exists(motherGiveAsset.key)) sprite.stop().setTexture(motherGiveAsset.key, 3)
+    notify(`${STORY_ITEMS.selendang.label} masuk ke tas`, STORY_ITEMS.selendang.url)
+  }
+
+  // Cinematic C: di dalam rumah, Malin tidur saat badai (StormNight), lalu pagi di depan rumah.
   stormNight() {
     this.cut('Malam itu, badai melanda kampung.', () => {
-      this.progress.set({ stormNightPassed: true })
-      this.scene.dayLight?.snap()
-      this.step = 'morning'
-      this.placeAtHome(MOTHER.x + HOME_TALK)
+      this.night = new StormNight(this.scene)
+      this.scene.dayLight?.suspend(true)
     }, () => {
-      this.busy = false
-    }, CAPTION_HOLD + 800)
+      this.night.play(() => this.cut('Pagi pun tiba.', () => {
+        this.night.destroy()
+        this.night = null
+        this.progress.set({ stormNightPassed: true })
+        this.scene.dayLight?.suspend(false)
+        this.scene.dayLight?.snap()
+        this.step = 'morning'
+        this.placeAtHome(MOTHER.x + HOME_TALK)
+      }, () => {
+        this.busy = false
+      }))
+    })
   }
 
   // Interaksi yang tersedia di posisi Malin sekarang: { prompt, interaction, action } atau null.

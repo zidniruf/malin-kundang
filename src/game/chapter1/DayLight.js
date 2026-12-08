@@ -101,6 +101,12 @@ export default class DayLight {
     this.apply()
   }
 
+  // Adegan interior (malam badai): filter warna dan langit sore tidak dipakai.
+  suspend(suspended) {
+    this.suspended = suspended
+    this.apply()
+  }
+
   update(delta) {
     const target = dayProgress(this.progress.state)
     if (target !== this.value) {
@@ -120,7 +126,7 @@ export default class DayLight {
     this.sky.setAlpha(Phaser.Math.Easing.Sine.InOut(t))
     this.sun.setAlpha(SUN.alpha * late * late)
     this.grade.colorMatrix.alpha = GRADE.strength * Phaser.Math.Easing.Sine.In(late)
-    this.grade.active = late > 0
+    this.grade.active = late > 0 && !this.suspended
     this.sky.setVisible(t > 0)
     this.sun.setVisible(late > 0)
   }
