@@ -2,10 +2,12 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExter
 import { OPENING_IMAGES, OPENING_MUSIC, OPENING_TIMING } from './openingAssets'
 import OpeningCinematic from './OpeningCinematic'
 import { measureStart, preloadCinematic } from './cinematicMotion'
-import { useAudioSettings, useMenuMusic } from './useMenuMusic'
+import { useAudioSettings } from './useMenuMusic'
+import { setAudioScene, pauseBackgroundAudio } from '../audio/backgroundAudio'
 import { tryLockLandscape } from './useDeviceProfile'
 import './MainMenu.css'
 import { preloadImage } from '../loading/preload'
+import { readSave } from '../game/chapter1/saveGame'
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 const INTRO_PHASES = ['loading', 'sky', 'reveal']
@@ -86,10 +88,10 @@ function SettingsPanel({ settings, onChange }) {
     <>
       <div className="mm-setting">
         <div>
-          <p className="mm-setting-label" id="mm-music-label">Musik latar</p>
+          <p className="mm-setting-label" id="mm-music-label">Suara latar</p>
           <p className="mm-setting-hint">
             {musicAvailable
-              ? 'Musik hanya diputar setelah kamu menyalakannya.'
+              ? 'Musik dan suasana mengikuti adegan, dimulai setelah klik atau ketukan pertama.'
               : 'Musik instrumental tradisional Minangkabau akan ditambahkan nanti.'}
           </p>
         </div>
@@ -107,7 +109,7 @@ function SettingsPanel({ settings, onChange }) {
         </button>
       </div>
       <label className="mm-setting mm-setting--column">
-        <span className="mm-setting-label">Volume musik: {Math.round(settings.volume * 100)}%</span>
+        <span className="mm-setting-label">Volume suara latar: {Math.round(settings.volume * 100)}%</span>
         <input
           type="range"
           min="0"
@@ -177,7 +179,8 @@ const PANELS = {
   exit: 'Keluar',
 }
 
-export default function MainMenu({ onStart }) {
+export default function MainMenu({ onStart, onLoad }) {
+  const [saved] = useState(readSave)
   const reducedMotion = usePrefersReducedMotion()
   const [phase, setPhase] = useState(() => (introPlayed ? 'menu' : 'loading'))
   const [failedImages, setFailedImages] = useState([])
@@ -205,7 +208,10 @@ export default function MainMenu({ onStart }) {
     setPhase('story')
   }, [phase])
 
-  useMenuMusic(OPENING_MUSIC, audioSettings)
+  useEffect(() => {
+    pauseBackgroundAudio(false)
+    setAudioScene(inStory ? 'prologue' : 'menu')
+  }, [inStory])
 
   // Muat semua gambar dulu agar layer tidak muncul satu per satu saat intro.
   useEffect(() => {
@@ -350,7 +356,7 @@ export default function MainMenu({ onStart }) {
       </div>
 
       <div className="mm-ui">
-        <div className="mm-column">
+        <div className={`mm-column${saved ? ' mm-column--saved' : ''}`}>
           <div className="mm-title-slot" ref={titleSlotRef}>
             <h1 className="mm-title" ref={titleRef}>
               <span className="mm-title-inner">
@@ -368,8 +374,9 @@ export default function MainMenu({ onStart }) {
               Sebuah perjalanan tentang keluarga, perjuangan, dan pentingnya menghormati orang tua.
             </p>
             <nav aria-label="Menu utama">
-              <ul className="mm-nav">
+              <ul className={`mm-nav${saved ? ' mm-nav--saved' : ''}`}>
                 <MenuButton icon="play" index={0} primary onClick={startStory} autoFocus={phase === 'menu'}>Mulai Petualangan</MenuButton>
+                {saved && <MenuButton icon="play" index={1} onClick={() => onLoad(readSave() ?? saved)}>Lanjutkan Simpanan</MenuButton>}
                 <MenuButton icon="settings" index={1} onClick={() => setActivePanel('settings')}>Pengaturan</MenuButton>
                 <MenuButton icon="about" index={2} onClick={() => setActivePanel('about')}>Tentang Game</MenuButton>
                 <MenuButton icon="exit" index={3} onClick={() => setActivePanel('exit')}>Keluar</MenuButton>

@@ -18,9 +18,8 @@ export const OPENING_IMAGES = {
 //   sudah ada di opening-beach-layer.png dan opening-ship.png sehingga akan tampil ganda.
 // - malin-rich.png dan malin-stone.png: sesuai arahan, bukan untuk opening utama.
 
-// Musik menu. Isi dengan URL file setelah musik instrumental tersedia, misalnya:
-// `${import.meta.env.BASE_URL}assets/audio/opening-theme.mp3`
-export const OPENING_MUSIC = null
+// Diputar oleh pemutar latar bersama, termasuk ambience dan transisi cinematic.
+export const OPENING_MUSIC = `${import.meta.env.BASE_URL}assets/audio/music-theme.mp3`
 
 export const OPENING_TIMING = {
   skyMs: 2600, // Scene 1: langit + judul

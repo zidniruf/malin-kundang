@@ -1,4 +1,7 @@
 import { EventBus } from '../EventBus'
+import { VIRTUE_RULES } from './virtue'
+
+export const MAX_HEALTH = 6
 
 // Progres Chapter 1 (PRD_Chapter1 §10.1). Satu-satunya sumber progres cerita: misi membaca dan
 // menulis lewat Chapter1Progress, lalu React menerima salinannya lewat event `chapter1-state`.
@@ -28,13 +31,18 @@ export function createChapter1State() {
     stormNightPassed: false, // cinematic malam badai selesai, pagi hari kedua
 
     // Bagian 5–6 — keberangkatan
-    inventory: [],
+    inventory: [], // id STORY_ITEMS di tas (maks. 6 slot); koin satu slot dengan jumlah `coins`
+    coins: 0,
+    collectedItems: [], // id titik item di jalan yang sudah diambil (tidak muncul lagi)
     returnedItems: [],
     departureRouteCompleted: false,
     fishProvisionReceived: false,
+    fishermanFarewellDone: false,
 
     // Bagian 7
     chapter1Completed: false,
+
+    health: MAX_HEALTH,
 
     // Skor (Langkah 2)
     virtue: { bakti: 0, peduli: 0, jujur: 0, rendahHati: 0 },
@@ -74,9 +82,55 @@ export const SECTIONS = {
     },
     spawn: { x: 7210, y: 600, face: -1 },
   },
+  pagi: {
+    label: 'Bagian 5 — Berangkat melewati jalan rusak',
+    state: {
+      motherTalked: true, fishBasketCollected: true, fishDeliveryCompleted: true,
+      fishermanTalked: true, floatsCollected: 3, netRepaired: true,
+      fishermanQuestCompleted: true, merchantOpportunityDiscovered: true,
+      captainTalked: true, sacksLoaded: 3, captainQuestCompleted: true,
+      motherPermissionGranted: true, promiseMade: true, stormNightPassed: true,
+      inventory: ['selendang'],
+    },
+    spawn: { x: 705, y: 600, face: 1 },
+  },
 }
 
 export const DEFAULT_SECTION = 'antar-ikan'
+
+// Fallback untuk simpanan lama/dev yang belum menyimpan kondisi awal hari kedua.
+function dayTwoStartState(state) {
+  const virtue = { ...state.virtue }
+  const dayTwoAwards = ['kembaliCaping', 'kembaliBakul', 'terimaKasihPedagang']
+  for (const id of dayTwoAwards) {
+    if (!state.virtueAwarded.includes(id)) continue
+    for (const [key, points] of Object.entries(VIRTUE_RULES[id].gains)) {
+      virtue[key] = Math.max(0, virtue[key] - points)
+    }
+  }
+  return {
+    ...structuredClone(state),
+    health: MAX_HEALTH,
+    inventory: ['selendang'], coins: 0, collectedItems: [], returnedItems: [],
+    departureRouteCompleted: false, fishProvisionReceived: false,
+    fishermanFarewellDone: false, chapter1Completed: false,
+    virtue, virtueAwarded: state.virtueAwarded.filter((id) => !dayTwoAwards.includes(id)),
+  }
+}
+
+SECTIONS.pamit = {
+  label: 'Bagian 6 — Pamit pedagang dan nelayan',
+  state: { ...SECTIONS.pagi.state, inventory: ['selendang', 'caping'] },
+  spawn: { x: 4760, y: 600, face: 1 },
+}
+SECTIONS['naik-kapal'] = {
+  label: 'Bagian 7 — Berangkat bersama kapten',
+  state: {
+    ...SECTIONS.pagi.state, departureRouteCompleted: true, fishProvisionReceived: true,
+    inventory: ['selendang', 'bekalIkan'],
+  },
+  spawn: { x: 7050, y: 600, face: 1 },
+}
 
 // Hanya mode dev (npm run dev): `?bagian=nelayan` langsung memulai bagian tersebut tanpa
 // menu dan intro, supaya bagian akhir bisa diuji tanpa memainkan ulang dari awal.
@@ -96,6 +150,14 @@ export default class Chapter1Progress {
     this.section = SECTIONS[sectionId] ?? SECTIONS[DEFAULT_SECTION]
     this.sectionId = SECTIONS[sectionId] ? sectionId : DEFAULT_SECTION
     this.state = { ...createChapter1State(), ...structuredClone(this.section.state) }
+    this.dayStartState = this.state.stormNightPassed ? dayTwoStartState(this.state) : createChapter1State()
+  }
+
+  restore(state, dayStartState) {
+    this.state = structuredClone(state)
+    this.dayStartState = dayStartState
+      ? structuredClone(dayStartState)
+      : state.stormNightPassed ? dayTwoStartState(state) : createChapter1State()
   }
 
   get(key) {
@@ -106,7 +168,12 @@ export default class Chapter1Progress {
   set(patch) {
     const changed = Object.entries(patch).some(([key, value]) => this.state[key] !== value)
     if (!changed) return
+    const newDay = !this.state.stormNightPassed && patch.stormNightPassed === true
     this.state = { ...this.state, ...patch }
+    if (newDay) {
+      this.state.health = MAX_HEALTH
+      this.dayStartState = structuredClone(this.state)
+    }
     this.emit()
   }
 

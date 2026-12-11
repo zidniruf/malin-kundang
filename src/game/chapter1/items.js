@@ -5,7 +5,7 @@ const base = `${import.meta.env.BASE_URL}assets/chapter-1/items/`
 
 const item = (id, label, scale = 0.5) => ({ id, key: `c1-item-${id}`, url: `${base}${id}.webp`, label, scale })
 
-// Item cerita (PRD_Chapter1 §5.5, tas Malin). Belum dipasang di dunia: dipakai bersama tas.
+// Item cerita: collectible, penyerahan NPC, notifikasi, dan tas pada ringkasan chapter.
 export const STORY_ITEMS = {
   selendang: item('selendang', 'Selendang Ibu'),
   koin: item('koin', 'Koin'),

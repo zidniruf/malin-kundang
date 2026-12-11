@@ -1,6 +1,7 @@
 import Phaser from 'phaser'
 import { preloadAsset } from '../preloadAsset'
 import night from './night.json'
+import { setAudioScene, playThunder } from '../../audio/backgroundAudio'
 
 // Cinematic C (PRD §5.4): Malin tidur di dalam rumah saat badai. Latar dan sprite dari
 // art-source/tools/build_chapter1_night.py; hujan, kilat, guncangan, dan pelita yang berkedip
@@ -73,6 +74,7 @@ export default class StormNight {
     this.ready = scene.textures.exists(BG_KEY) && scene.textures.exists(SLEEP_KEY)
     this.timers = []
     if (!this.ready) return
+    setAudioScene('storm')
     makeTextures(scene)
     if (!scene.anims.exists('malin-sleep')) {
       scene.anims.create({
@@ -126,6 +128,7 @@ export default class StormNight {
   }
 
   strike(strength) {
+    playThunder(strength / 0.6)
     const { scene } = this
     scene.tweens.chain({
       targets: [this.flash, this.windowFlash],
@@ -157,7 +160,8 @@ export default class StormNight {
     this.later(TIMELINE.end, done)
   }
 
-  destroy() {
+  destroy(resetAudio = true) {
+    if (resetAudio) setAudioScene('home')
     for (const timer of this.timers) timer.remove(false)
     this.scene.events.off(Phaser.Scenes.Events.UPDATE, this.update, this)
     this.flicker?.remove()

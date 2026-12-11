@@ -180,6 +180,23 @@ Catatan: `ASSET_INDEX.csv` di S4 mencantumkan 6 file referensi yang tidak ada di
 folder hasil ekstrak, tetapi ada di dalam ZIP (`references/opening-concepts/*`,
 `references/storyboards/malin-kundang-storyboard.png`, satu mockup UI).
 
+## Aset jalan setelah badai — 10 Desember 2026
+
+Tiga PNG transparan diberikan pemilik proyek melalui `/home/makrupp123/Downloads/asset`:
+`Genangan Lumpur Cokelat Bergaya Lukis.png`, `Serpihan Pelepah Kelapa Badai Tropis.png`,
+dan `Rintangan Pohon Tropis Tumbang.png`. Alat pembuat serta prompt aktual belum
+dikonfirmasi; prompt usulan ada dalam percakapan pengembangan.
+
+Salinan asli: `art-source/chapter-1/storm-source/`. Script
+`python3 art-source/tools/build_chapter1_storm.py` memangkas padding transparan
+berdasarkan alpha >32, memperkecil maksimal 1024×512, dan mengekspor WebP kualitas 90
+ke `public/assets/chapter-1/storm/`. Alpha asli di dalam hasil crop dipertahankan.
+
+Pemakaian: `StormRoad.js`, aktif setelah `stormNightPassed`: dua pohon dengan
+collision batang, tiga genangan yang membatasi kecepatan jalan menjadi 55%, dan
+lima dekorasi serpihan. Tidak mengubah map hari pertama. Ini belum mencakup
+pembuatan celah jembatan/papan khusus Day 2.
+
 ## Prompt usulan untuk membuat ulang dua panel
 
 Belum dijalankan; tidak ada alat pembuat gambar di sesi integrasi. Simpan hasilnya
@@ -208,3 +225,34 @@ to say goodbye. Mother MUST match: red patterned headscarf, cream shawl, cream b
 maroon sarong, middle-aged, teary but loving expression. Emotional but gentle, suitable for
 students aged 11–17. No text, no logo, no UI.
 ```
+# Audio latar cinematic — 11 Desember 2026
+
+Enam file MP3 di `public/assets/audio/` diproses dari pustaka lokal pengguna
+`/home/makrupp123/Development/remotion-video/public/malin/`:
+`score.wav`, `surf.wav`, `wind.wav`, `rain.wav`, `creak.wav`, `thunder.wav`.
+Sumber dan generatornya tercatat di `ASSET-CREDITS.md` serta
+`scripts/malin-assets.py` proyek tersebut: melodi petik, noise, sinus, dan
+envelope prosedural orisinal, bukan rekaman musik/efek pihak ketiga.
+
+Pemrosesan: `art-source/tools/build_background_audio.py` memakai FFmpeg untuk
+memotong loop, menormalkan loudness, memberi fade pendek, dan mengekspor MP3
+mono 24 kHz/64 kbps. Total 704.910 byte. Berkas sumber tetap di proyek Remotion;
+tidak diubah. Musik dipakai ulang di menu, prolog, pamit Ibu, keberangkatan,
+dan ringkasan; ambience mengikuti adegan. Tidak ada suara karakter baru.
+
+## Potret HUD Chapter 1 — 11 Desember 2026
+
+`public/assets/ui/chapter1/malin-portrait.png` dan `mother-portrait.png` dibuat
+menggunakan tool bawaan `image_gen` dengan latar transparan, berdasarkan gaya
+referensi HUD yang diberikan pengguna. Prompt lengkap dan pemakaian dicatat di
+`docs/hud-redesign.md`. Disalin ke workspace dari hasil generator tanpa menimpa
+aset karakter gameplay. Bingkai dan ornamen antarmuka dibuat dengan CSS.
+
+## Potret dialog NPC — 11 Desember 2026
+
+`public/assets/ui/chapter1/merchant-portrait.png`, `fisherman-portrait.png`, dan
+`captain-portrait.png` dibuat dengan tool bawaan `image_gen`, latar transparan.
+Potret Ibu menjadi referensi gaya; sprite penjual ikan, nelayan, dan kapten yang
+sudah ada menjadi referensi identitas/pakaian. Prompt final lengkap dan pemakaian
+dicatat di `docs/dialogue-portraits-climb.md`. PNG hasil generator disalin ke
+workspace; aset NPC di peta tidak diubah.

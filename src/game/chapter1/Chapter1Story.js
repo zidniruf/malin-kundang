@@ -5,16 +5,20 @@ import { preloadAsset } from '../preloadAsset'
 import { floatItemAsset, STORY_ITEMS } from './items'
 import { award, notify } from './virtue'
 import StormNight, { preloadStormNight } from './StormNight'
+import RoadItems, { preloadRoadItems } from './RoadItems'
 import { motherGiveAsset } from '../npcAssets'
 import { HATCH } from './ShipDeck'
 import basketAnchors from './basketAnchors.json'
+import { setAudioScene } from '../../audio/backgroundAudio'
 
 // Alur misi Chapter 1 hari pertama (PRD_Chapter1 §5.1–§5.3 + Bagian "Membantu di Pelabuhan").
 // Satu pengendali supaya HUD hanya menerima satu tujuan/prompt/dialog (event `mission-state`).
 //   talk → take → carry      Ibu, keranjang ikan, penjual ikan
 //   fisher → floats → net    nelayan memberi tugas, 3 pelampung, perbaiki jaring + tawaran merantau
 //   captain → sacks → home   kapten memberi tugas, muat 3 karung, lalu pulang (cinematic)
-//   home → night → morning   pulang ke Ibu, meminta izin + pilihan janji, malam badai, pagi
+//   home → night             pulang ke Ibu, meminta izin + pilihan janji, malam badai
+//   depart → board           hari kedua: pamit Ibu, jalan rusak + item + barang warga, pamit
+//                            pedagang ikan (bekal), lalu ke pelabuhan
 // Progres disimpan di Chapter1Progress; langkah awal diturunkan dari sana (`?bagian=` di dev).
 // Belum termasuk: stability meter / Jaga Ikan.
 const MOTHER = { id: 'ibu', name: 'Ibu', x: 610, gap: 75 } // gap = jarak minimal saat berbicara
@@ -22,6 +26,7 @@ const BASKET = { x: 520, y: 606, scale: 0.55, textureKey: 'c1-kit-basket-fish' }
 const SELLER = { id: 'penjual', name: 'Penjual Ikan', x: 4860, reach: 130 } // x = tempat penjual berdiri saat berbicara
 const DELIVERY_X = 4790 // tempat Malin menaruh keranjang, di depan lapak
 const FISHER = { id: 'nelayan', name: 'Pak Nelayan', x: 5655, reach: 120 }
+const KID = { id: 'anak', name: 'Anak Desa', reach: 110 } // berjalan di jalan kampung (x 1710–1790)
 const NET_X = 5760 // rak jaring (layout.js): Malin berjongkok di depannya saat memperbaiki
 const FLOATS = [ // pelampung hanyut; dasar gambar di pijakan dermaga
   { x: 6060, y: 604 },
@@ -58,61 +63,75 @@ const OBJECTIVES = {
   sacks: (s) => `Naik titian dan masukkan karung ke palka kapal (${s.sacksLoaded}/${SACK_GOAL}).`,
   home: () => 'Pulang ke rumah dan minta izin kepada Ibu.',
   night: () => 'Beristirahatlah. Kapal berangkat besok pagi.',
-  morning: () => 'Pagi tiba. Bersiaplah berangkat ke pelabuhan (bagian berikutnya segera hadir).',
+  depart: () => 'Berangkat ke pasar lewat jalan kampung. Hati-hati, jalan rusak sesudah badai.',
+  board: () => 'Pergi ke pelabuhan dan temui Kapten untuk berangkat.',
 }
 const DIALOGS = {
   talk: [
-    { name: 'Ibu', text: 'Malin, tolong antarkan ikan ini ke pasar, Nak. Hasil tangkapan hari ini harus segera dijual.' },
-    { name: 'Malin', text: 'Baik, Bu. Malin akan membawanya sekarang.' },
+    { name: 'Ibu', text: 'Malin, antarkan ikan ini ke pasar, ya, Nak.' },
+    { name: 'Malin', text: 'Baik, Bu. Malin berangkat.' },
   ],
   carry: [
-    { name: 'Malin', text: 'Permisi, ini ikan hasil tangkapan titipan Ibu.' },
-    { name: 'Penjual Ikan', text: 'Wah, Malin! Banyak sekali ikannya. Taruh di sini saja, Nak.' },
+    { name: 'Malin', text: 'Bu, ini ikan titipan Ibu.' },
+    { name: 'Penjual Ikan', text: 'Taruh di sini, ya, Malin.' },
   ],
   thanks: [
-    { name: 'Penjual Ikan', text: 'Terima kasih, Malin. Ikannya masih segar, kamu anak yang rajin.' },
-    { name: 'Malin', text: 'Sama-sama, Bu.' },
     // Jembatan ke Bagian 2 (PRD_Chapter1 §5.2): penjual memberi tahu nelayan butuh bantuan.
-    { name: 'Penjual Ikan', text: 'Oh ya, tadi Pak Nelayan di dermaga kelihatan kesulitan. Pelampung jaringnya banyak yang lepas terbawa ombak.' },
-    { name: 'Penjual Ikan', text: 'Kalau sempat, bantulah dia, Nak. Dia ada di dermaga, di sebelah kanan pasar.' },
-    { name: 'Malin', text: 'Baik, Bu. Malin ke sana sekarang.' },
+    { name: 'Penjual Ikan', text: 'Terima kasih, Malin. Pak Nelayan butuh bantuan di dermaga sebelah kanan.' },
+    { name: 'Malin', text: 'Baik, Bu. Malin ke sana.' },
   ],
   fisherTask: [
-    { name: 'Malin', text: 'Permisi, Pak. Kata Bu Penjual, Bapak sedang butuh bantuan?' },
-    { name: 'Pak Nelayan', text: 'Malin! Iya, ombak tadi pagi menghanyutkan pelampung jaringku. Ada tiga yang tersangkut di sekitar dermaga.' },
-    { name: 'Pak Nelayan', text: 'Tolong kumpulkan, ya. Tanpa pelampung, jaring ini akan tenggelam.' },
-    { name: 'Malin', text: 'Baik, Pak. Malin cari sekarang.' },
+    { name: 'Pak Nelayan', text: 'Malin, tiga pelampung jaringku hanyut. Tolong kumpulkan di dermaga.' },
+    { name: 'Malin', text: 'Baik, Pak. Malin bantu.' },
   ],
   fisherThanks: [
-    { name: 'Pak Nelayan', text: 'Terima kasih banyak, Malin. Kau memang anak yang suka membantu orang lain.' },
-    { name: 'Malin', text: 'Sama-sama, Pak. Senang rasanya bisa membantu.' },
-    { name: 'Pak Nelayan', text: 'Malin, banyak pemuda dari kampung ini yang pergi ke pulau seberang untuk berdagang. Ada yang dulu hidup sederhana, tetapi setelah bekerja keras mereka berhasil memiliki usaha sendiri.' },
-    { name: 'Malin', text: 'Benarkah, Pak? Berarti di sana banyak kesempatan untuk mendapat penghasilan yang lebih baik?' },
-    { name: 'Pak Nelayan', text: 'Benar, Nak. Kebetulan kapal dagang di pelabuhan sedang mencari awak yang rajin. Coba temui kaptennya.' },
-    { name: 'Malin', text: 'Baik, Pak. Malin ke pelabuhan sekarang.' },
+    { name: 'Pak Nelayan', text: 'Terima kasih, Malin. Kapal dagang sedang mencari awak untuk berlayar ke seberang.' },
+    { name: 'Malin', text: 'Malin ingin bekerja untuk membantu Ibu.' },
+    { name: 'Pak Nelayan', text: 'Temui kaptennya di pelabuhan, Nak.' },
   ],
   captainTask: [
-    { name: 'Malin', text: 'Permisi, Pak Kapten. Kata Pak Nelayan, kapal ini sedang mencari awak?' },
-    { name: 'Kapten', text: 'Benar, anak muda. Tapi bekerja di kapal itu berat. Buktikan dulu kesungguhanmu.' },
-    { name: 'Kapten', text: 'Angkut tiga karung dagangan dari tumpukan itu. Naik lewat titian, lalu masukkan ke palka di dek.' },
-    { name: 'Malin', text: 'Baik, Pak Kapten!' },
+    { name: 'Malin', text: 'Pak Kapten, Malin ingin menjadi awak kapal.' },
+    { name: 'Kapten', text: 'Bawa tiga karung lewat titian ke palka. Tunjukkan kesungguhanmu.' },
+    { name: 'Malin', text: 'Siap, Pak!' },
   ],
   askPermission: [
-    { name: 'Malin', text: 'Bu, ada sesuatu yang ingin Malin bicarakan.' },
-    { name: 'Ibu', text: 'Ada apa, Nak?' },
-    { name: 'Malin', text: 'Tadi Malin membantu seorang nelayan dan kapten kapal dagang. Katanya di pulau seberang ada banyak kesempatan untuk bekerja dan berdagang. Kapalnya berangkat besok pagi.' },
-    { name: 'Ibu', text: 'Lalu, apa yang sedang kamu pikirkan?' },
-    { name: 'Malin', text: 'Malin ingin mencoba merantau. Malin ingin mendapatkan penghasilan lebih baik supaya kehidupan kita bisa berubah.' },
-    { name: 'Ibu', text: 'Ibu sebenarnya berat melepasmu pergi jauh, Nak. Tetapi jika itu memang keinginanmu, pergilah dengan hati-hati.' },
+    { name: 'Malin', text: 'Bu, Malin ingin merantau untuk membantu Ibu.' },
+    { name: 'Ibu', text: 'Kapan kau berangkat, Nak?' },
+    { name: 'Malin', text: 'Besok pagi. Bolehkah Malin ikut kapal dagang, Bu?' },
+    { name: 'Ibu', text: 'Ibu berat melepasmu. Pergilah, tapi jangan lupakan Ibu, ya, Nak.' },
   ],
   giveShawl: [
-    { name: 'Ibu', text: 'Bawalah selendang ini. Kalau kamu rindu, lihatlah selendang ini dan ingatlah Ibu.', cue: 'give' },
-    { name: 'Malin', text: 'Terima kasih, Bu. Malin akan menjaganya baik-baik.', cue: 'taken' },
+    { name: 'Ibu', text: 'Bawalah selendang ini sebagai pengingat Ibu, Nak.', cue: 'give' },
+    { name: 'Malin', text: 'Terima kasih, Bu. Malin akan menjaganya.', cue: 'taken' },
+  ],
+  farewellMother: [
+    { name: 'Ibu', text: 'Hati-hati, Nak. Jalan rusak setelah badai semalam.' },
+    { name: 'Malin', text: 'Baik, Bu. Malin pamit.' },
+  ],
+  farewellSeller: [
+    { name: 'Malin', text: 'Bu, Malin pamit merantau.' },
+    { name: 'Penjual Ikan', text: 'Bawalah bekal ikan ini, Nak. Hati-hati di laut.', icon: STORY_ITEMS.bekalIkan.url },
+    { name: 'Malin', text: 'Terima kasih, Bu.' },
+  ],
+  returnBakul: [
+    { name: 'Malin', text: 'Dik, ini bakulmu? Kakak menemukannya di jalan.' },
+    { name: 'Anak Desa', text: 'Iya! Terbawa badai semalam. Terima kasih, Kak!' },
+  ],
+  returnCaping: [
+    { name: 'Malin', text: 'Pak, ini caping Bapak? Malin menemukannya di bukit.', icon: STORY_ITEMS.caping.url },
+    { name: 'Pak Nelayan', text: 'Benar! Terima kasih, Malin. Kau anak yang jujur.' },
+  ],
+  farewellFisher: [
+    { name: 'Malin', text: 'Pak, Malin pamit. Terima kasih atas nasihat Bapak.' },
+    { name: 'Pak Nelayan', text: 'Selamat jalan, Malin. Bekerjalah rajin dan ingatlah Ibumu.' },
+  ],
+  departureCaptain: [
+    { name: 'Malin', text: 'Ibu sudah mengizinkan, Pak. Malin siap berangkat.' },
+    { name: 'Kapten', text: 'Naiklah, Malin. Kita berlayar sekarang!' },
   ],
   captainThanks: [
-    { name: 'Kapten', text: 'Kau rajin sekali, Malin. Tidak mengeluh sedikit pun.' },
-    { name: 'Kapten', text: 'Kapal kami berangkat besok pagi. Kalau ibumu mengizinkan, datanglah ke sini.' },
-    { name: 'Malin', text: 'Terima kasih, Pak Kapten! Malin akan minta izin kepada Ibu dulu.' },
+    { name: 'Kapten', text: 'Kerjamu bagus! Kapal berangkat besok. Mintalah izin Ibumu dahulu.' },
+    { name: 'Malin', text: 'Baik, Pak. Malin pulang dulu.' },
   ],
 }
 
@@ -123,23 +142,25 @@ export function preloadChapter1Story(scene) {
     preloadAsset(scene, asset.key, asset.url, { frameWidth: asset.frameWidth, frameHeight: asset.frameHeight })
   }
   preloadAsset(scene, floatItemAsset.key, floatItemAsset.url)
+  for (const asset of Object.values(STORY_ITEMS)) preloadAsset(scene, asset.key, asset.url)
   preloadAsset(scene, motherGiveAsset.key, motherGiveAsset.url, {
     frameWidth: motherGiveAsset.frameWidth,
     frameHeight: motherGiveAsset.frameHeight,
   })
   preloadStormNight(scene)
+  preloadRoadItems(scene)
 }
 
 // Pilihan pemain saat meminta izin (PRD §5.4 Cinematic B): keduanya melanjutkan cerita.
 const PROMISE_CHOICES = [
   {
-    text: 'Malin berjanji akan bekerja keras dan tidak melupakan Ibu.',
-    reply: 'Jangan pernah lupakan Ibu dan kampung halamanmu.',
+    text: 'Malin berjanji bekerja keras dan selalu ingat Ibu.',
+    reply: 'Ingatlah Ibu dan kampungmu, Nak.',
     promise: true,
   },
   {
-    text: 'Tenang saja, Bu. Nanti Malin pasti kaya.',
-    reply: 'Harta bukan segalanya, Nak. Jangan lupakan dari mana kamu berasal.',
+    text: 'Tenang, Bu. Malin pasti kaya!',
+    reply: 'Harta bukan segalanya, Nak.',
     promise: false,
     feedback: 'Malin lupa berjanji kepada Ibu.',
   },
@@ -147,7 +168,8 @@ const PROMISE_CHOICES = [
 
 // Langkah misi diturunkan dari progres Chapter 1 (mendukung mulai dari bagian lain).
 function stepFrom(state) {
-  if (state.stormNightPassed) return 'morning'
+  if (state.fishProvisionReceived) return 'board'
+  if (state.stormNightPassed) return 'depart'
   if (state.motherPermissionGranted) return 'night'
   if (state.captainQuestCompleted) return 'home'
   if (state.captainTalked) return 'sacks'
@@ -193,16 +215,19 @@ export default class Chapter1Story {
       .setDepth(player.depth - 0.01)
       .setVisible(false)
     this.floats = this.createFloats()
+    this.roadItems = new RoadItems(scene, player, progress, player.depth - 0.02)
     // Setelah physics dan animasi frame ini selesai, supaya bawaan tidak tertinggal.
     scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.followPlayer, this)
     EventBus.on('chapter1-choice', this.onChoice, this)
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.night?.destroy(false)
       EventBus.off('chapter1-choice', this.onChoice, this)
       scene.events.off(Phaser.Scenes.Events.POST_UPDATE, this.followPlayer, this)
       player.off(Phaser.Animations.Events.ANIMATION_COMPLETE, this.onPutDown, this)
     })
     if (this.step === 'carry') this.prop?.setVisible(false)
     if (this.stepAtLeast('fisher')) this.placeBasketAtStall()
+    if (this.stepAtLeast('depart')) this.roadItems.show()
     this.publish(null)
     // Mulai dari bagian lain (dev): cinematic yang belum selesai langsung diputar.
     if (this.step === 'home') scene.time.delayedCall(600, () => this.goHome())
@@ -577,6 +602,7 @@ export default class Chapter1Story {
 
   // Cinematic A + B: dari pelabuhan ke rumah pada sore hari, lalu meminta izin kepada Ibu.
   goHome() {
+    setAudioScene('home')
     this.cut('Sore itu, Malin pulang ke rumah…', () => this.placeAtHome(MOTHER.x + HOME_ENTER), () => {
       this.meet(MOTHER, MOTHER.x + HOME_TALK, DIALOGS.askPermission, () => this.ask(PROMISE_CHOICES, (pick) => this.answerMother(pick)))
     })
@@ -644,12 +670,102 @@ export default class Chapter1Story {
         this.progress.set({ stormNightPassed: true })
         this.scene.dayLight?.suspend(false)
         this.scene.dayLight?.snap()
-        this.step = 'morning'
+        this.step = 'depart'
+        this.roadItems.show()
         this.placeAtHome(MOTHER.x + HOME_TALK)
-      }, () => {
-        this.busy = false
-      }))
+      }, () => this.meet(MOTHER, MOTHER.x + HOME_TALK, DIALOGS.farewellMother, () => {
+        this.release()
+        this.player.setFlipX(false).play('malin-idle', true)
+        setAudioScene('chapter1')
+      })))
     })
+  }
+
+  // ---------- hari kedua: barang warga dan pamit pedagang ----------
+
+  // Barang warga di tas dikembalikan kepada pemiliknya (+Peduli, +Jujur).
+  returnOption(near) {
+    const inventory = this.progress.state.inventory ?? []
+    if (inventory.includes('bakul')) {
+      const kid = this.scene.npcs.find((npc) => npc.opts?.id === KID.id)
+      if (kid && near(kid.sprite.x, KID.reach)) {
+        const who = { ...KID, x: kid.sprite.x }
+        return { prompt: 'Kembalikan bakul', interaction: 'deliver', action: () => this.returnItem('bakul', who, DIALOGS.returnBakul, 'kembaliBakul') }
+      }
+    }
+    if (inventory.includes('caping') && near(FISHER.x, FISHER.reach)) {
+      return { prompt: 'Kembalikan caping', interaction: 'deliver', action: () => this.returnItem('caping', FISHER, DIALOGS.returnCaping, 'kembaliCaping') }
+    }
+    return null
+  }
+
+  returnItem(item, who, lines, rule) {
+    const farewell = item === 'caping' && !this.progress.get('fishermanFarewellDone') ? DIALOGS.farewellFisher : []
+    this.meet(who, this.standNear(who), [...lines, ...farewell], () => this.transferItem(item, this.player.x, who.x, () => {
+      this.release()
+      const { inventory = [], returnedItems = [] } = this.progress.state
+      this.progress.set({
+        inventory: inventory.filter((id) => id !== item),
+        returnedItems: [...returnedItems, item],
+        ...(item === 'caping' ? { fishermanFarewellDone: true } : {}),
+      })
+      notify(`${STORY_ITEMS[item].label} dikembalikan`, STORY_ITEMS[item].url)
+      award(this.progress, rule)
+    }))
+  }
+
+  transferItem(id, fromX, toX, done) {
+    this.busy = true
+    this.player.setVelocityX(0).play('malin-idle', true)
+    const image = this.scene.add.image(fromX, this.player.y - 75, STORY_ITEMS[id].key)
+      .setScale(0.6).setDepth(12)
+    this.scene.tweens.add({
+      targets: image, x: toX, y: this.player.y - 95, duration: 850, ease: 'Sine.InOut',
+      onComplete: () => {
+        image.destroy()
+        this.busy = false
+        done()
+      },
+    })
+  }
+
+  farewellFisherOption(near) {
+    if (this.progress.get('fishermanFarewellDone') || !near(FISHER.x, FISHER.reach)) return null
+    return { prompt: 'Pamit kepada Pak Nelayan', interaction: 'talk', action: () => {
+      this.meet(FISHER, this.standNear(FISHER), DIALOGS.farewellFisher, () => {
+        this.release()
+        this.progress.set({ fishermanFarewellDone: true })
+      })
+    } }
+  }
+
+  departWithCaptain() {
+    this.meet(CAPTAIN, this.standNear(CAPTAIN), DIALOGS.departureCaptain, () => {
+      this.release()
+      this.busy = true
+      this.scene.cameras.main.fadeOut(700)
+      this.scene.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
+        EventBus.emit('release-controls')
+        EventBus.emit('mission-state', { cinematic: true })
+        this.scene.scene.start('DepartureScene', { progress: this.progress })
+      })
+    })
+  }
+
+  // PRD §5.6: pedagang ikan memberi bekal; Malin berterima kasih (+Rendah Hati).
+  meetSellerFarewell() {
+    this.meet(SELLER, this.standNear(SELLER), DIALOGS.farewellSeller, () => this.transferItem('bekalIkan', SELLER.x, this.player.x, () => {
+      this.release()
+      const inventory = this.progress.state.inventory ?? []
+      this.progress.set({
+        inventory: inventory.includes('bekalIkan') ? inventory : [...inventory, 'bekalIkan'],
+        fishProvisionReceived: true,
+        departureRouteCompleted: true,
+      })
+      notify(`${STORY_ITEMS.bekalIkan.label} masuk ke tas`, STORY_ITEMS.bekalIkan.url)
+      award(this.progress, 'terimaKasihPedagang')
+      this.step = 'board'
+    }))
   }
 
   // Interaksi yang tersedia di posisi Malin sekarang: { prompt, interaction, action } atau null.
@@ -672,6 +788,14 @@ export default class Chapter1Story {
       case 'sacks':
         if (!this.carrying) return onDock && near(SACK_PILE_X, PICKUP_REACH) && { prompt: 'Ambil karung', interaction: 'pickup', action: () => this.takeSack() }
         return this.ship.standingOnDeck() && near(HATCH.x, PICKUP_REACH + 30) && { prompt: 'Masukkan karung ke palka', interaction: 'load', action: () => this.loadSack() }
+      case 'depart':
+        return this.returnOption(near)
+          ?? this.farewellFisherOption(near)
+          ?? (near(SELLER.x, SELLER.reach) && { prompt: 'Pamit kepada Penjual Ikan', interaction: 'talk', action: () => this.meetSellerFarewell() })
+      case 'board':
+        return this.returnOption(near)
+          ?? this.farewellFisherOption(near)
+          ?? (near(CAPTAIN.x, CAPTAIN.reach) && { prompt: 'Bicara dengan Kapten untuk berangkat', interaction: 'talk', action: () => this.departWithCaptain() })
       default:
         return null
     }
@@ -702,6 +826,7 @@ export default class Chapter1Story {
     }
 
     if (this.step === 'floats') this.collectFloats()
+    if (this.step === 'depart' || this.step === 'board') this.roadItems.update()
     const grounded = player.body.blocked.down || player.body.touching.down || this.ship.onRamp
     const option = grounded && !climbing ? this.available() : null
     if (option && input.interactPressed) {

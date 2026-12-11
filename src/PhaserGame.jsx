@@ -3,8 +3,15 @@ import Phaser from 'phaser'
 import { EventBus } from './game/EventBus'
 import { CHAPTER_ONE } from './components/cinematicConfig'
 import LevelOneScene, { LEVEL_SIZE } from './game/scenes/LevelOneScene'
+import DepartureScene from './game/scenes/DepartureScene'
+import ChapterTransition from './components/ChapterTransition'
 import OrientationGuard from './components/OrientationGuard'
 import TouchControls from './components/TouchControls'
+import GamePauseMenu from './components/GamePauseMenu'
+import PlayerStatus from './components/PlayerStatus'
+import DialoguePanel from './components/DialoguePanel'
+import { createChapter1State } from './game/chapter1/chapter1State'
+import { pauseBackgroundAudio } from './audio/backgroundAudio'
 import { useDeviceProfile } from './components/useDeviceProfile'
 import './components/ChapterOne.css'
 
@@ -25,8 +32,9 @@ const NOTICE_MS = 3200 // toast poin kebajikan / item masuk tas
 const CHOICE_KEYS = ['Digit1', 'Digit2', 'Digit3']
 
 // entrance: 'seamless' (dari akhir intro, frame sama) | 'fade' (setelah Lewati / dari gelap)
-export default function PhaserGame({ onExit, onReady, entrance = 'fade' }) {
+export default function PhaserGame({ onExit, onReady, entrance = 'fade', initialSave = null }) {
   const container = useRef(null)
+  const initialSaveRef = useRef(initialSave)
   const gameRef = useRef(null)
   const [status, setStatus] = useState('loading')
   const [error, setError] = useState('')
@@ -35,12 +43,20 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade' }) {
   const [climb, setClimb] = useState({ available: false, climbing: false, action: 'climbUp' })
   const [mission, setMission] = useState(null) // { objective, prompt, dialog, interaction, caption, choice } dari Chapter1Story
   const [notices, setNotices] = useState([]) // [{ id, text, icon }]
+  const [progress, setProgress] = useState(() => initialSave?.state ?? createChapter1State())
+  const [completed, setCompleted] = useState(null)
+  const [menuScene, setMenuScene] = useState(null)
+  const menuOpen = Boolean(menuScene)
   const onReadyRef = useRef(onReady)
   useEffect(() => {
     onReadyRef.current = onReady
   }, [onReady])
   const { touch, portrait } = useDeviceProfile()
   const blocked = touch && portrait
+  useEffect(() => {
+    pauseBackgroundAudio(blocked || menuOpen)
+    return () => pauseBackgroundAudio(false)
+  }, [blocked, menuOpen])
 
   useEffect(() => {
     const host = container.current
@@ -83,6 +99,8 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade' }) {
     EventBus.on('game-error', onError)
     EventBus.on('climb-state', setClimb)
     EventBus.on('mission-state', setMission)
+    EventBus.on('chapter1-complete', setCompleted)
+    EventBus.on('chapter1-state', setProgress)
     let noticeId = 0
     const noticeTimers = new Set()
     const onNotice = ({ text, icon }) => {
@@ -109,7 +127,7 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade' }) {
           input: { keyboard: { target: host } },
           scale: { mode: Phaser.Scale.EXPAND, autoCenter: Phaser.Scale.CENTER_BOTH },
           physics: { default: 'arcade', arcade: { gravity: { y: 1050 }, debug: false } },
-          scene: [LevelOneScene],
+          scene: [new LevelOneScene(initialSaveRef.current), DepartureScene],
           audio: { noAudio: true },
         })
         gameRef.current = game
@@ -130,6 +148,8 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade' }) {
       EventBus.off('game-error', onError)
       EventBus.off('climb-state', setClimb)
       EventBus.off('mission-state', setMission)
+      EventBus.off('chapter1-complete', setCompleted)
+      EventBus.off('chapter1-state', setProgress)
       EventBus.off('chapter1-notice', onNotice)
       for (const timer of noticeTimers) window.clearTimeout(timer)
       gameRef.current = null
@@ -144,14 +164,40 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade' }) {
     const game = gameRef.current
     if (status !== 'ready' || !game) return
     EventBus.emit('release-controls')
-    if (blocked) {
-      game.scene.pause(SCENE_KEY)
+    const activeScene = game.scene.isActive('DepartureScene') || game.scene.isPaused('DepartureScene') ? 'DepartureScene' : SCENE_KEY
+    if (blocked || menuOpen) {
+      game.scene.pause(activeScene)
     } else {
-      game.scene.resume(SCENE_KEY)
+      game.scene.resume(activeScene)
       game.scale.refresh()
       container.current?.focus({ preventScroll: true })
     }
-  }, [blocked, status])
+  }, [blocked, menuOpen, status])
+
+  useEffect(() => {
+    if (status !== 'ready' || blocked || completed || mission?.cinematic) return undefined
+    const onKey = (event) => {
+      if (event.code === 'Escape' && !event.repeat && !menuOpen) {
+        event.preventDefault()
+        setMenuScene(gameRef.current.scene.getScene(SCENE_KEY))
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [status, blocked, completed, mission?.cinematic, menuOpen])
+
+  const loadSave = (save) => {
+    EventBus.emit('release-controls')
+    setMenuScene(null)
+    setMission(null)
+    setNotices([])
+    setClimb({ available: false, climbing: false, action: 'climbUp' })
+    setToast(false)
+    setStatus('loading')
+    const scene = gameRef.current.scene.getScene(SCENE_KEY)
+    scene.scene.resume()
+    scene.scene.restart({ save })
+  }
 
   // Petunjuk hilang pada penggunaan pertama tombol gerak/lompat dan tidak muncul lagi.
   const dismissHint = useCallback(() => {
@@ -173,14 +219,14 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade' }) {
   // Pilihan dialog juga bisa dipilih dengan tombol angka 1, 2, … di keyboard.
   const choiceCount = mission?.choice?.length ?? 0
   useEffect(() => {
-    if (!choiceCount) return undefined
+    if (!choiceCount || menuOpen || blocked) return undefined
     const onKey = (event) => {
       const index = CHOICE_KEYS.indexOf(event.code)
       if (index >= 0 && index < choiceCount) EventBus.emit('chapter1-choice', index)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [choiceCount])
+  }, [choiceCount, menuOpen, blocked])
 
   const hintText = touch
     ? 'Gunakan tombol arah untuk bergerak • Lompat untuk melompat'
@@ -206,7 +252,7 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade' }) {
         onBlur={() => EventBus.emit('release-controls')}
       />
       {mission?.caption && (
-        <p className="ch-caption" role="status">{mission.caption}</p>
+        <p className={`ch-caption${mission.cinematic ? ' ch-caption--departure' : ''}`} role="status">{mission.caption}</p>
       )}
       {status !== 'ready' && (
         <div className="ch-status" role={error ? 'alert' : 'status'}>
@@ -214,11 +260,10 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade' }) {
         </div>
       )}
 
-      <div className={`ch-hud${status === 'ready' ? ' is-live' : ''}`} inert={blocked}>
+      <div className={`ch-hud${status === 'ready' ? ' is-live' : ''}`} hidden={mission?.cinematic || Boolean(completed)} inert={blocked || menuOpen}>
         <header className="ch-top">
           <h2 id="game-title" className="ch-level">
             <span className="ch-level-kicker">Level 1</span>
-            <span className="ch-level-sep" aria-hidden="true"> · </span>
             <span className="ch-level-name">Kampung Nelayan</span>
           </h2>
           <div className="ch-hint-slot">
@@ -237,45 +282,43 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade' }) {
               </p>
             )}
           </div>
-          <button type="button" className="ch-back" onClick={onExit}>
+          <button type="button" className="ch-back ch-burger" onClick={() => setMenuScene(gameRef.current.scene.getScene(SCENE_KEY))}
+            aria-label="Buka menu jeda" aria-haspopup="dialog" aria-expanded={menuOpen} disabled={status !== 'ready'}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 11.2 12 4.5l8 6.7M6.5 9.5V19h11V9.5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M8 6v12M16 6v12" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
             </svg>
-            <span>Kembali ke Menu</span>
           </button>
         </header>
 
-        {status === 'ready' && !mission?.dialog && (
-          <div className={`ch-toast${toast ? '' : ' is-leaving'}`} role="status">
+        <PlayerStatus progress={progress} />
+
+        {/* Lepas popup setelah waktunya habis agar akhir dialog tidak memasangnya ulang. */}
+        {status === 'ready' && toast && !mission?.dialog && (
+          <div className="ch-toast" role="status">
             <span className="ch-toast-kicker">{CHAPTER_ONE.kicker}</span>
             <span className="ch-toast-title">{CHAPTER_ONE.title}</span>
             <span className="ch-toast-objective">{CHAPTER_ONE.objective}</span>
           </div>
         )}
 
-        {status === 'ready' && (mission?.dialog || (mission?.prompt && !toast)) && (
+        {status === 'ready' && mission?.dialog && (
+          <DialoguePanel
+            speaker={mission.dialog.name}
+            text={mission.dialog.text}
+            itemIcon={mission.dialog.icon}
+            hint={touch ? 'Ketuk' : 'E ↵'}
+            preserveFocus
+            onContinue={() => EventBus.emit('control', { action: 'interact', pressed: true })}
+          />
+        )}
+        {status === 'ready' && !mission?.dialog && mission?.prompt && !toast && (
           <button
             type="button"
-            className={mission.dialog ? 'ch-dialog' : 'ch-prompt'}
-            // preventDefault: fokus tetap di area permainan sehingga keyboard terus berfungsi.
-            onPointerDown={(event) => {
-              event.preventDefault()
-              EventBus.emit('control', { action: 'interact', pressed: true })
-            }}
-            onClick={(event) => {
-              // detail 0 = diaktifkan keyboard/pembaca layar (tanpa pointerdown).
-              if (event.detail === 0) EventBus.emit('control', { action: 'interact', pressed: true })
-            }}
+            className="ch-prompt"
+            onPointerDown={(event) => event.preventDefault()}
+            onClick={() => EventBus.emit('control', { action: 'interact', pressed: true })}
           >
-            {mission.dialog ? (
-              <>
-                <span className="ch-dialog-name">{mission.dialog.name}</span>
-                <span className="ch-dialog-text" aria-live="polite">{mission.dialog.text}</span>
-                <span className="ch-dialog-next">{touch ? 'Ketuk untuk lanjut' : 'E / klik untuk lanjut'}</span>
-              </>
-            ) : (
-              <>{!touch && <kbd>E</kbd>}<span>{mission.prompt}</span></>
-            )}
+            {!touch && <kbd>E</kbd>}<span>{mission.prompt}</span>
           </button>
         )}
 
@@ -302,13 +345,13 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade' }) {
             {notices.map((notice) => (
               <p key={notice.id} className="ch-notice">
                 {notice.icon && <img src={notice.icon} alt="" />}
-                <span>{notice.text}</span>
+<span><strong className="ch-notice-title">Kabar perjalanan</strong>{notice.text}</span>
               </p>
             ))}
           </div>
         )}
 
-        {touch && status === 'ready' && (
+        {touch && status === 'ready' && !mission?.dialog && !mission?.choice && (
           <TouchControls
             onUse={dismissHint}
             canClimb={climb.available}
@@ -331,6 +374,9 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade' }) {
       </p>
 
       {touch && <OrientationGuard active={blocked} />}
+      {menuOpen && <GamePauseMenu scene={menuScene}
+        onResume={() => setMenuScene(null)} onLoad={loadSave} onExit={onExit} />}
+      {completed && <ChapterTransition progress={completed} onExit={onExit} />}
     </section>
   )
 }

@@ -8,6 +8,7 @@ import {
 } from './cinematicMotion'
 import TransitionShots from './TransitionShots'
 import VillageStage from './VillageStage'
+import DialoguePanel from './DialoguePanel'
 import './OpeningCinematic.css'
 
 // Cinematic yang berlanjut dari Main Menu (urutan lengkap ada di cinematicConfig.js).
@@ -96,22 +97,6 @@ function Narration({ cue, onNext }) {
         {words.map((word, i) => (
           <span key={i} className="oc-word" style={{ '--w': i }}>{word} </span>
         ))}
-      </p>
-      <button type="button" className="oc-next" onClick={onNext}>
-        Lanjut <span aria-hidden="true">›</span>
-      </button>
-    </div>
-  )
-}
-
-function Dialogue({ cue, onNext }) {
-  const line = DIALOGUE[cue]
-  return (
-    <div className={`oc-dialog oc-dialog--${cue}`} key={cue}>
-      <span className="oc-dialog-speaker">{line.speaker}</span>
-      <p className="oc-dialog-text">
-        <span className="sr-only">{line.speaker}: </span>
-        {line.text}
       </p>
       <button type="button" className="oc-next" onClick={onNext}>
         Lanjut <span aria-hidden="true">›</span>
@@ -285,10 +270,14 @@ export default function OpeningCinematic({ sceneRef, startState, onPlay }) {
   useEffect(() => {
     const onKey = (event) => {
       if (event.key === 'Escape') skip()
+      if (event.code === 'KeyE' && DIALOGUE[cue] && !event.repeat) {
+        event.preventDefault()
+        nextLine()
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [skip])
+  }, [skip, cue, nextLine])
 
   return (
     <div ref={overlayRef} className="oc" data-cue={cue} data-village={villageVisible || undefined}>
@@ -310,8 +299,18 @@ export default function OpeningCinematic({ sceneRef, startState, onPlay }) {
 
       <div className="oc-narration-slot" aria-live="polite">
         {NARRATION[cue] && <Narration cue={cue} onNext={nextLine} />}
-        {DIALOGUE[cue] && <Dialogue cue={cue} onNext={nextLine} />}
       </div>
+
+      {DIALOGUE[cue] && (
+        <DialoguePanel
+          key={cue}
+          className="oc-dialog"
+          speaker={DIALOGUE[cue].speaker}
+          text={DIALOGUE[cue].text}
+          hint="E ↵"
+          onContinue={nextLine}
+        />
+      )}
 
       {/* Mulai `lepas`: teks, tombol, dan letterbox menghilang sementara kamera menuju framing gameplay. */}
       {!at('lepas') && !skipping && (

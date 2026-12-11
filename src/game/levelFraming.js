@@ -8,7 +8,7 @@ import { WORLD } from './chapter1/world'
 // Game memakai Scale.EXPAND dengan ukuran dasar 1280×720: kanvas selalu memenuhi layar dan ukuran
 // game melebar/meninggi mengikuti rasio layar (tanpa stretch, tanpa area blur). Kamera lalu memilih
 // potongan dunia yang terlihat:
-//   - Lebar terlihat maksimal 1280 px dunia. Garis tanah tetap di 84% tinggi layar,
+//   - Lebar terlihat maksimal 1280 px dunia. Garis tanah memakai jangkar tetap dengan ruang untuk dialog di bawah,
 //     menyisakan ruang yang sama untuk kontrol sentuh pada tablet maupun HP.
 //   - Tinggi terlihat juga dibatasi jarak tanah ke batas atas/bawah gambar. Pada layar lebih
 //     tinggi, kamera mempersempit lebar pandang, bukan menambahkan area tanah/air di bawah.
@@ -20,12 +20,15 @@ export const LEVEL_VIEW = {
   viewBottom: WORLD.view.bottom,
   viewWidth: 1280,
   floorY: WORLD.floorY,
-  feetOnScreen: 0.84,
+  feetOnScreen: 0.82,
   followLerp: 0.12,
 }
 
-export function levelView(gameWidth, gameHeight, focusX) {
-  const { worldWidth, viewTop, viewBottom, viewWidth, floorY, feetOnScreen } = LEVEL_VIEW
+export function levelView(gameWidth, gameHeight, focusX, displayHeight = gameHeight) {
+  const { worldWidth, viewTop, viewBottom, viewWidth, floorY } = LEVEL_VIEW
+  // Sisakan ruang panel dari awal; membuka/menutup dialog tidak mengubah jangkar tanah.
+  // Gunakan tinggi CSS, karena Phaser EXPAND tetap memakai minimal 720 piksel internal.
+  const feetOnScreen = Math.min(LEVEL_VIEW.feetOnScreen, 1 - 112 / Math.max(displayHeight, 248))
   const aspect = gameWidth / gameHeight
   // Menjaga floorY pada feetOnScreen hanya mungkin jika seluruh potongan kamera masih
   // berada dalam bounds. Batas lama memakai tinggi dunia penuh; pada tablet, clamp
@@ -49,6 +52,7 @@ export function levelView(gameWidth, gameHeight, focusX) {
     centerY: top + visibleHeight / 2,
     visibleWidth,
     visibleHeight,
+    feetOnScreen,
     follow: true,
   }
 }
@@ -62,7 +66,7 @@ export function attachLevelCamera(scene, target) {
   let baseView
   let centerY
   const apply = () => {
-    const view = levelView(scene.scale.width, scene.scale.height, target.x)
+    const view = levelView(scene.scale.width, scene.scale.height, target.x, scene.scale.parentSize.height)
     baseView = view
     centerY = view.centerY
     camera.setZoom(view.zoom)
@@ -77,10 +81,10 @@ export function attachLevelCamera(scene, target) {
     const halfHeight = baseView.visibleHeight / 2
     const baseTop = baseView.centerY - halfHeight
     // Mulai naik sebelum kepala mendekati HUD; jangan ikut turun saat jatuh
-    // ke jurang. Di tanah utama, posisi 84% dan ruang kontrol kembali semula.
-    const top = Phaser.Math.Clamp(Math.min(baseTop,
+    // ke jurang. Di tanah utama, jangkar tanah dan ruang panel kembali semula.
+    const normalTop = Phaser.Math.Clamp(Math.min(baseTop,
       target.body.top - baseView.visibleHeight * 0.2), 0, baseTop)
-    const desired = top + halfHeight
+    const desired = normalTop + halfHeight
     centerY = Phaser.Math.Linear(centerY, desired, 1 - Math.exp(-Math.min(delta, 50) / 120))
     camera.centerOnY(centerY)
   }

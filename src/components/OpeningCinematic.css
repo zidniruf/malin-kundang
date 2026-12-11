@@ -10,6 +10,7 @@
   --oc-pop: cubic-bezier(0.2, 1.4, 0.4, 1);
   --bar: clamp(16px, 7.5vh, 84px);
 
+  container-type: size;
   position: absolute;
   inset: 0;
   z-index: 4;
@@ -270,78 +271,6 @@
 .oc-next:hover { background: rgb(255 255 255 / 0.28); transform: translateX(3px); }
 .oc-next:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 
-/* ---------- Dialog Ibu & Malin (kotak parchment dengan nama pembicara) ---------- */
-
-.oc-dialog {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: min(640px, 100%);
-  margin-inline: auto;
-  padding: clamp(18px, 2.6vh, 26px) clamp(18px, 2.6vw, 30px) clamp(10px, 1.6vh, 16px);
-  border: 3px solid #e0ac4a;
-  border-radius: 18px;
-  background: linear-gradient(180deg, #fff8e6 0%, #f3dfb2 100%);
-  box-shadow: 0 5px 0 #b98545, 0 16px 34px rgb(6 36 52 / 0.35);
-  color: #4a2c12;
-  animation: oc-dialog-in 0.5s var(--oc-pop) both;
-}
-
-.oc-dialog-speaker {
-  position: absolute;
-  top: 0;
-  left: clamp(16px, 2.4vw, 28px);
-  translate: 0 -55%;
-  padding: 0.18em 0.9em 0.22em;
-  border: 2px solid #ffe3a0;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #8f5a2c, #6a3f1c);
-  color: #fff3d6;
-  font-size: clamp(0.85rem, 0.7rem + 0.4vw, 1.05rem);
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-.oc-dialog--malin .oc-dialog-speaker {
-  left: auto;
-  right: clamp(16px, 2.4vw, 28px);
-  background: linear-gradient(180deg, #d0601b, #a8460f);
-}
-
-.oc-dialog-text {
-  margin: 0;
-  font-size: clamp(1.05rem, 0.8rem + 1vw, 1.6rem);
-  font-weight: 600;
-  line-height: 1.35;
-  text-wrap: balance;
-}
-
-.oc-dialog .oc-next {
-  border-color: #c98d4c;
-  background: rgb(201 141 76 / 0.15);
-  color: #6a3f1c;
-}
-
-.oc-dialog .oc-next:hover { background: rgb(201 141 76 / 0.3); }
-.oc-dialog .oc-next:focus-visible { outline-color: #6a3f1c; }
-
-/* Layar pendek (HP landscape): kotak dialog lebih padat agar karakter tetap terlihat. */
-@media (max-height: 520px) {
-  .oc-dialog {
-    gap: 2px;
-    padding: 14px 16px 6px;
-    border-width: 2px;
-  }
-
-  .oc-dialog-text { font-size: clamp(0.95rem, 0.7rem + 1vw, 1.15rem); }
-  .oc-dialog .oc-next { padding-block: 0.15em; font-size: 0.85rem; }
-}
-
-@keyframes oc-dialog-in {
-  from { opacity: 0; transform: translateY(14px) scale(0.96); }
-}
-
 /* Narasi memudar sendiri setelah waktu baca (--hold), tidak menumpuk sampai cue berikutnya. */
 .oc-narration {
   animation: oc-narration-out 0.7s ease var(--hold, 6s) forwards;
@@ -392,9 +321,8 @@
   .oc-narration-text { font-size: clamp(0.95rem, 0.7rem + 1vw, 1.2rem); }
 }
 
-/* Adegan kampung di perangkat sentuh/layar pendek: dialog di atas karakter.
-   Garis pijakan tetap rendah saat zoom; ruang tanah di bawah tidak dipakai untuk dialog.
-   Shot teluk/dermaga sebelumnya tetap menggunakan posisi narasi semula. */
+/* Narasi kampung di layar pendek berada di atas karakter. Percakapan tetap memakai
+   DialoguePanel di bawah; shot teluk/dermaga memakai posisi narasi semula. */
 @media (pointer: coarse), (orientation: landscape) and (max-height: 520px) {
   .oc[data-village='true'] .oc-narration-slot {
     top: calc(var(--bar) + max(24px, env(safe-area-inset-top)));
@@ -421,3 +349,7 @@
 
   .oc-particles { display: none; }
 }
+
+/* Percakapan memakai DialoguePanel yang sama dengan gameplay, di bawah semua viewport. */
+.oc .story-dialog { z-index: 3; }
+.oc:has(.story-dialog) .oc-letterbox--bottom { opacity: 0; }

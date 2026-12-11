@@ -65,11 +65,11 @@ export default class OpeningVillageScene extends Phaser.Scene {
     addWorldVisuals(this, cfg.worldRange)
     this.cameras.main.setBounds(0, LEVEL_VIEW.viewTop, LEVEL_VIEW.worldWidth, LEVEL_VIEW.viewBottom - LEVEL_VIEW.viewTop)
 
-    // Kamera sinematik: x = pusat horizontal (dunia), feet = posisi lantai di layar (0..1),
-    // m = zoom × zoom gameplay, g = 0..1 campuran menuju framing gameplay yang dihitung langsung
+    // Kamera sinematik: x = pusat horizontal (dunia), m = zoom × zoom gameplay,
+    // g = 0..1 campuran menuju framing gameplay yang dihitung langsung
     // dari ukuran layar saat ini (jadi tetap benar walau layar diputar/di-resize).
     const first = cfg.camera[0]
-    this.shot = reduced ? { x: first.x, feet: first.feet, m: 1, g: 1 } : { x: first.x, feet: first.feet, m: first.m, g: 0 }
+    this.shot = reduced ? { x: first.x, m: 1, g: 1 } : { x: first.x, m: first.m, g: 0 }
 
     const malinX = reduced ? cfg.malin.endX : cfg.malin.startX
     this.malin = this.add.sprite(malinX, LEVEL_VIEW.floorY, cfg.malin.key, 0)
@@ -132,7 +132,7 @@ export default class OpeningVillageScene extends Phaser.Scene {
     for (let i = 1; i < keys.length; i += 1) {
       const key = keys[i]
       const previous = keys[i - 1]
-      const target = key.gameplay ? { g: 1 } : { x: key.x, feet: key.feet, m: key.m }
+      const target = key.gameplay ? { g: 1 } : { x: key.x, m: key.m }
       this.at(previous.t, () => this.tweens.add({
         targets: this.shot,
         ...target,
@@ -216,18 +216,13 @@ export default class OpeningVillageScene extends Phaser.Scene {
   update() {
     if (!this.shot) return
     const { width, height } = this.scale
-    const view = levelView(width, height, this.malin.x)
-    const { x, feet, m, g } = this.shot
+    const view = levelView(width, height, this.malin.x, this.scale.parentSize.height)
+    const { x, m, g } = this.shot
     const shotZoom = view.zoom * m
     const zoom = Phaser.Math.Linear(shotZoom, view.zoom, g)
-    const mobile = this.scale.parentSize.height <= 520 || window.matchMedia('(pointer: coarse)').matches
-    // Mobile: zoom berpusat pada garis pijakan, bukan pusat layar. Hitung posisi Y
-    // dari zoom AKTUAL agar tanah tidak bergeser selama zoom-out menuju gameplay.
-    // Dialog mobile ada di atas, sehingga karakter tidak perlu dinaikkan lagi.
-    const shotY = LEVEL_VIEW.floorY - (feet - 0.5) * (height / shotZoom)
-    const centerY = mobile
-      ? LEVEL_VIEW.floorY - (LEVEL_VIEW.feetOnScreen - 0.5) * (height / zoom)
-      : Phaser.Math.Linear(shotY, view.centerY, g)
+    // Zoom berpusat pada jangkar tanah yang sama dengan gameplay di semua perangkat.
+    // Percakapan dan pergantian cue tidak menggeser garis pijakan.
+    const centerY = LEVEL_VIEW.floorY - (view.feetOnScreen - 0.5) * (height / zoom)
     const camera = this.cameras.main
     camera.setZoom(zoom)
     camera.centerOn(Phaser.Math.Linear(x, view.centerX, g), centerY)

@@ -1,0 +1,146 @@
+const base = `${import.meta.env.BASE_URL}assets/audio/`
+export const AUDIO_FILES = {
+  music: `${base}music-theme.mp3`, surf: `${base}surf.mp3`,
+  wind: `${base}wind.mp3`, rain: `${base}rain.mp3`,
+  creak: `${base}creak.mp3`, thunder: `${base}thunder.mp3`,
+}
+
+const PROFILES = {
+  menu: { music: 0.65, surf: 0.22 },
+  prologue: { music: 0.7, surf: 0.35, wind: 0.12 },
+  chapter1: { music: 0.65, surf: 0.3, wind: 0.12 },
+  home: { music: 0.5, wind: 0.1 },
+  storm: { rain: 0.8, wind: 0.45 },
+  departure: { music: 0.8, surf: 0.6, wind: 0.25, creak: 0.28 },
+  ending: { music: 0.5, surf: 0.3 },
+  silent: {},
+}
+
+// Sedikit lebih keras (+1,9 dB), tetap mengikuti slider dan pilihan mute pemain.
+const OUTPUT_GAIN = 1.25
+const outputVolume = (volume, gain) => Math.max(0, Math.min(1, volume * gain * OUTPUT_GAIN))
+
+let currentScene = 'menu'
+let controller = null
+let paused = false
+
+export function setAudioScene(scene) {
+  currentScene = Object.hasOwn(PROFILES, scene) ? scene : 'silent'
+  controller?.sync()
+}
+
+export function pauseBackgroundAudio(value) {
+  paused = value
+  controller?.sync()
+}
+
+export function playThunder(strength = 1) {
+  controller?.effect('thunder', strength * 0.55)
+}
+
+// Satu pemutar untuk React dan cinematic Phaser; tidak memerlukan server Remotion.
+export class BackgroundAudio {
+  constructor(settings) {
+    this.settings = settings
+    this.tracks = new Map()
+    this.effects = new Set()
+    this.unlocked = false
+    this.disposed = false
+    controller = this
+    this.unlock = () => { this.unlocked = true; this.sync() }
+    this.visibility = () => this.sync()
+    window.addEventListener('pointerdown', this.unlock, true)
+    window.addEventListener('keydown', this.unlock, true)
+    document.addEventListener('visibilitychange', this.visibility)
+    this.sync()
+    let last = performance.now()
+    const tick = (now) => {
+      const amount = Math.min(1, (now - last) / 450)
+      last = now
+      for (const track of this.tracks.values()) {
+        track.gain += (track.target - track.gain) * amount
+        if (Math.abs(track.target - track.gain) < 0.003) track.gain = track.target
+        track.audio.volume = outputVolume(this.settings.volume, track.gain)
+        if (!track.target && !track.gain && !track.audio.paused) {
+          track.audio.pause()
+          track.audio.currentTime = 0
+        }
+      }
+      this.frame = requestAnimationFrame(tick)
+    }
+    this.frame = requestAnimationFrame(tick)
+  }
+
+  canPlay() {
+    return this.unlocked && this.settings.musicOn && !paused && !document.hidden && !this.disposed
+  }
+
+  play(audio) {
+    if (!audio.paused || audio.dataset.starting) return
+    audio.dataset.starting = 'true'
+    audio.play().catch(() => { /* Autoplay diblokir: coba lagi pada interaksi selanjutnya. */ })
+      .finally(() => {
+        delete audio.dataset.starting
+        if (!this.canPlay()) audio.pause()
+      })
+  }
+
+  sync() {
+    const profile = PROFILES[currentScene]
+    for (const [id, gain] of Object.entries(profile)) {
+      if (!this.tracks.has(id)) {
+        const audio = new Audio(AUDIO_FILES[id])
+        audio.loop = true
+        audio.preload = 'metadata'
+        audio.volume = 0
+        this.tracks.set(id, { audio, gain: 0, target: gain })
+      }
+    }
+    for (const [id, track] of this.tracks) {
+      track.target = this.canPlay() ? (profile[id] ?? 0) : 0
+      if (!this.canPlay()) {
+        track.audio.pause()
+        track.gain = 0
+        track.audio.volume = 0
+      } else if (track.target) this.play(track.audio)
+    }
+    for (const audio of this.effects) {
+      audio.volume = outputVolume(this.settings.volume, Number(audio.dataset.gain))
+      if (this.canPlay()) this.play(audio)
+      else audio.pause()
+    }
+  }
+
+  effect(id, gain) {
+    if (!this.canPlay()) return
+    const audio = new Audio(AUDIO_FILES[id])
+    audio.dataset.gain = String(gain)
+    audio.volume = outputVolume(this.settings.volume, gain)
+    audio.addEventListener('ended', () => this.effects.delete(audio), { once: true })
+    audio.addEventListener('error', () => this.effects.delete(audio), { once: true })
+    this.effects.add(audio)
+    this.play(audio)
+  }
+
+  snapshot() {
+    return { scene: currentScene, unlocked: this.unlocked, paused,
+      tracks: [...this.tracks].map(([id, track]) => ({
+        id, paused: track.audio.paused, time: track.audio.currentTime,
+        volume: track.audio.volume, error: track.audio.error?.code ?? null,
+      })), effects: this.effects.size }
+  }
+
+  destroy() {
+    this.disposed = true
+    cancelAnimationFrame(this.frame)
+    window.removeEventListener('pointerdown', this.unlock, true)
+    window.removeEventListener('keydown', this.unlock, true)
+    document.removeEventListener('visibilitychange', this.visibility)
+    for (const audio of [...this.tracks.values()].map((track) => track.audio).concat([...this.effects])) {
+      audio.pause()
+      audio.removeAttribute('src')
+      audio.load()
+    }
+    if (controller === this) controller = null
+  }
+}

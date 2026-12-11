@@ -84,18 +84,18 @@ export const VILLAGE_SCENE = {
   // Warga Chapter 1 (selain Ibu): posisi dan tinggi sama dengan gameplay, hanya diam di intro
   // agar frame pertama gameplay melanjutkan posisi yang sama.
   villagers: LEVEL_ONE_NPCS.filter((npc) => npc.id !== 'ibu'),
-  // Kamera: x = pusat horizontal (dunia), feet = posisi lantai di layar (0..1), m = zoom × zoom
+  // Kamera: x = pusat horizontal (dunia), m = zoom × zoom
   // gameplay. Kunci `gameplay` = berbaur penuh ke framing gameplay (levelFraming.js).
-  // Pada perangkat sentuh/layar pendek, feet memakai jangkar tanah gameplay selama zoom.
+  // Semua viewport memakai jangkar tanah gameplay yang tetap selama zoom.
   // Lebar dunia yang terlihat = lebar pandang gameplay / m, dan kamera
   // pusatnya di x≈660–700, jadi bingkai terlebar intro = x ≈200–1160 (m 1,4). Ibu mulai di x 150 dan
   // Malin di x 1100 (keduanya di luar bingkai). Warga (levelOneNpcs.js) berada di luar rentang itu:
   // sudah ada di dunia, lalu terlihat saat kamera mundur ke framing gameplay.
   camera: [
-    { t: 0, x: 700, feet: 0.7, m: 1.4 }, // pembuka: rumah Malin, Malin berjalan dari dermaga
-    { t: 2.8, x: 680, feet: 0.69, m: 1.42 },
-    { t: 7.6, x: 660, feet: 0.68, m: 1.45 }, // Ibu tiba: bingkai ibu dan anak
-    { t: 20.6, x: 660, feet: 0.68, m: 1.5 }, // dorong pelan selama dialog & narasi
+    { t: 0, x: 700, m: 1.4 }, // pembuka: rumah Malin, Malin berjalan dari dermaga
+    { t: 2.8, x: 680, m: 1.42 },
+    { t: 7.6, x: 660, m: 1.45 }, // Ibu tiba: bingkai ibu dan anak
+    { t: 20.6, x: 660, m: 1.5 }, // dorong pelan selama dialog & narasi
     { t: 24.2, gameplay: true }, // zoom berkurang perlahan sampai pas dengan Chapter 1
   ],
   malinScript: [
@@ -128,8 +128,8 @@ export const NARRATION = {
 
 // Dialog (teks UI React); animasi bicara Ibu/Malin diatur OpeningVillageScene pada cue yang sama.
 export const DIALOGUE = {
-  ibu: { speaker: 'Ibu', text: 'Malin, bantu ibu mengantarkan hasil tangkapan ini ke pasar, Nak.' },
-  malin: { speaker: 'Malin', text: 'Baik, Bu. Malin akan membantu.' },
+  ibu: { speaker: 'Ibu', text: 'Malin, bantu Ibu mengantar ikan ke pasar, ya, Nak.' },
+  malin: { speaker: 'Malin', text: 'Baik, Bu.' },
 }
 
 // Label chapter singkat di awal gameplay (PhaserGame) dan tujuan di HUD.

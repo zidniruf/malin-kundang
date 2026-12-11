@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import MainMenu from './components/MainMenu'
-import { releaseLandscape } from './components/useDeviceProfile'
+import { releaseLandscape, tryLockLandscape } from './components/useDeviceProfile'
 import PhaserGame from './PhaserGame'
 import { readDevSection } from './game/chapter1/chapter1State'
+import useBackgroundAudio from './audio/useBackgroundAudio'
 
 // Alur: Main Menu → cinematic (berlanjut di dalam MainMenu) → gameplay Chapter 1, tanpa menu di antaranya.
 // Serah terima tanpa potongan:
@@ -12,8 +13,10 @@ import { readDevSection } from './game/chapter1/chapter1State'
 // stage: 'menu' | 'handoff' (keduanya terpasang) | 'game'
 // Mode dev `?bagian=...`: langsung ke gameplay tanpa menu dan intro.
 function Adventure() {
+  useBackgroundAudio()
   const [stage, setStage] = useState(() => (readDevSection() ? 'game' : 'menu'))
   const [entrance, setEntrance] = useState('fade')
+  const [initialSave, setInitialSave] = useState(null)
 
   return (
     <>
@@ -21,6 +24,7 @@ function Adventure() {
         <main>
           <PhaserGame
             entrance={entrance}
+            initialSave={initialSave}
             onReady={() => setStage((current) => (current === 'handoff' ? 'game' : current))}
             onExit={() => {
               releaseLandscape()
@@ -31,7 +35,14 @@ function Adventure() {
       )}
       {stage !== 'game' && (
         <MainMenu
+          onLoad={(save) => {
+            tryLockLandscape()
+            setInitialSave(save)
+            setEntrance('fade')
+            setStage('handoff')
+          }}
           onStart={(how = 'fade') => {
+            setInitialSave(null)
             setEntrance(how)
             setStage((current) => (current === 'menu' ? 'handoff' : current))
           }}

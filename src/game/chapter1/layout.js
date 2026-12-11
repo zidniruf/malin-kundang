@@ -200,7 +200,7 @@ for (const rope of CLIMBABLE_ROPES) {
   })
 }
 
-// Duri statis: cukup disentuh untuk kembali ke pijakan aman; belum ada sistem nyawa/skor.
+// Duri statis: cukup disentuh untuk kembali ke pijakan aman; nyawa berkurang melalui LevelOneScene.respawn().
 export const TRAIL_HAZARDS = [
   { x: 1120, y: FLOOR_Y, width: 78, height: 27 },
   { x: 2145, y: FLOOR_Y, width: 78, height: 27 },

@@ -1,72 +1,38 @@
-import { useEffect, useRef, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 
 const STORAGE_KEY = 'malin-kundang:audio-settings'
-const DEFAULT_SETTINGS = { musicOn: false, volume: 0.6 }
+const DEFAULT_SETTINGS = { version: 2, musicOn: true, volume: 0.6 }
 
-function readSettings() {
-  try {
-    const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY))
-    return { ...DEFAULT_SETTINGS, ...saved }
-  } catch {
-    return DEFAULT_SETTINGS
+function normalize(saved) {
+  return {
+    version: 2,
+    // Versi lama selalu menyimpan default mati saat file musik belum tersedia.
+    musicOn: saved?.version === 2 ? saved.musicOn !== false : true,
+    volume: Number.isFinite(saved?.volume) ? Math.max(0, Math.min(1, saved.volume)) : 0.6,
   }
 }
 
-// Pengaturan audio menu; disimpan di localStorage agar tetap sama setelah kembali dari game.
-export function useAudioSettings() {
-  const [settings, setSettings] = useState(readSettings)
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(settings))
-    } catch {
-      // Penyimpanan bisa diblokir (mode privat); pengaturan tetap berlaku untuk sesi ini.
-    }
-  }, [settings])
-
-  return [settings, setSettings]
+function readSettings() {
+  try { return normalize(JSON.parse(window.localStorage.getItem(STORAGE_KEY))) }
+  catch { return DEFAULT_SETTINGS }
 }
 
-// Memutar musik latar menu secara loop. Tidak pernah autoplay: musik default mati,
-// dan bila browser menolak play(), pemutaran menunggu interaksi pertama pengguna.
-export function useMenuMusic(src, { musicOn, volume }) {
-  const audioRef = useRef(null)
+let settings = readSettings()
+const listeners = new Set()
+const subscribe = (listener) => {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+const snapshot = () => settings
 
-  useEffect(() => {
-    if (!src) return undefined
-    const audio = new Audio(src)
-    audio.loop = true
-    audio.preload = 'none'
-    audioRef.current = audio
-    return () => {
-      audio.pause()
-      audio.removeAttribute('src')
-      audio.load()
-      audioRef.current = null
-    }
-  }, [src])
+function updateSettings(update) {
+  settings = normalize(typeof update === 'function' ? update(settings) : update)
+  try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)) }
+  catch { /* Pengaturan tetap berlaku di sesi ini bila storage diblokir. */ }
+  for (const listener of listeners) listener()
+}
 
-  useEffect(() => {
-    if (audioRef.current) audioRef.current.volume = volume
-  }, [src, volume])
-
-  useEffect(() => {
-    const audio = audioRef.current
-    if (!audio) return undefined
-    if (!musicOn) {
-      audio.pause()
-      return undefined
-    }
-
-    const retry = () => audio.play().catch(() => {})
-    const removeRetry = () => {
-      window.removeEventListener('pointerdown', retry)
-      window.removeEventListener('keydown', retry)
-    }
-    audio.play().catch(() => {
-      window.addEventListener('pointerdown', retry, { once: true })
-      window.addEventListener('keydown', retry, { once: true })
-    })
-    return removeRetry
-  }, [src, musicOn])
+// Satu sumber pengaturan dipakai menu utama, menu jeda, dan pemutar audio.
+export function useAudioSettings() {
+  return [useSyncExternalStore(subscribe, snapshot, snapshot), updateSettings]
 }

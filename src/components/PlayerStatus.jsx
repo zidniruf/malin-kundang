@@ -1,0 +1,32 @@
+import { MAX_HEALTH } from '../game/chapter1/chapter1State'
+import { virtueRating, VIRTUE_MAX } from '../game/chapter1/virtue'
+import { HUD_PORTRAITS } from './hudAssets'
+
+export default function PlayerStatus({ progress }) {
+  const health = progress.health ?? MAX_HEALTH
+  const { total, stars } = virtueRating(progress.virtue)
+
+  return (
+    <section className="ch-player-status" aria-label="Status Malin">
+      <div className="ch-player-heading">
+        <span className="ch-player-portrait" aria-hidden="true"><img src={HUD_PORTRAITS.malin} alt="" /></span>
+        <span className="ch-player-name">Malin</span>
+      </div>
+      <div className={`ch-player-meter${health <= 1 ? ' is-low' : ''}`}>
+        <div className="ch-player-meter-label"><span><span aria-hidden="true">♥</span> Nyawa</span></div>
+        <div className="ch-player-track" role="progressbar" aria-label="Nyawa" aria-valuemin={0} aria-valuemax={MAX_HEALTH} aria-valuenow={health}>
+          <span style={{ width: `${health / MAX_HEALTH * 100}%` }} />
+        </div>
+      </div>
+      <div className="ch-player-meter ch-player-meter--virtue">
+        <div className="ch-player-meter-label"><span><span aria-hidden="true">✦</span> Kebaikan</span><strong>{total} / {VIRTUE_MAX}</strong></div>
+        <div className="ch-player-track" role="progressbar" aria-label="Kebaikan" aria-valuemin={0} aria-valuemax={VIRTUE_MAX} aria-valuenow={Math.min(total, VIRTUE_MAX)}>
+          <span style={{ width: `${Math.min(total / VIRTUE_MAX, 1) * 100}%` }} />
+        </div>
+      </div>
+      <div className="ch-player-stars" role="img" aria-label={`${stars} dari 3 bintang`}>
+        {[1, 2, 3].map((star) => <span key={star} className={star <= stars ? 'is-earned' : ''} aria-hidden="true">★</span>)}
+      </div>
+    </section>
+  )
+}

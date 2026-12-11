@@ -5,14 +5,17 @@ import PlayerControls from '../PlayerControls'
 import { preloadAsset } from '../preloadAsset'
 import { spawnLevelOneNpcs } from '../npc/levelOneNpcs'
 import Chapter1Story, { preloadChapter1Story } from '../chapter1/Chapter1Story'
-import Chapter1Progress, { readDevSection } from '../chapter1/chapter1State'
+import Chapter1Progress, { readDevSection, SECTIONS } from '../chapter1/chapter1State'
 import SeedShooters, { preloadSeedShooters } from '../chapter1/SeedShooter'
 import RopeClimber from '../chapter1/RopeClimber'
 import ShipDeck, { preloadShipDeck } from '../chapter1/ShipDeck'
 import DayLight from '../chapter1/DayLight'
+import StormRoad, { preloadStormRoad } from '../chapter1/StormRoad'
 import { TRAIL_CHECKPOINTS, TRAIL_HAZARDS } from '../chapter1/layout'
 import { attachLevelCamera } from '../levelFraming'
 import { WORLD, WORLD_DEPTH, addWorldColliders, addWorldVisuals, preloadWorld } from '../chapter1/world'
+import { notify } from '../chapter1/virtue'
+import { setAudioScene } from '../../audio/backgroundAudio'
 
 // Ukuran dasar game (Scale.EXPAND); dunia Chapter 1 sendiri jauh lebih lebar (WORLD.width).
 export const LEVEL_SIZE = { width: 1280, height: 720 }
@@ -26,6 +29,7 @@ const FALL_RESET_Y = GROUND_Y + 160
 // skala ini; pijakan kaki tetap di baris 264 sheet, jadi movement/jump tidak berubah.
 export const PLAYER_SCALE = 0.53
 const MOVE_SPEED = 230
+const JUMP_FORWARD_MULTIPLIER = 1.15
 const JUMP_SPEED = 440
 // Pose di udara dipilih dari kecepatan vertikal (bukan animasi sekali putar yang berjongkok di
 // udara): naik = badan meregang, puncak = lutut ditekuk, turun = kaki menjulur ke tanah.
@@ -36,8 +40,19 @@ const LAND_MIN_AIR = 220 // ms di udara sebelum pose mendarat dipakai
 const LAND_HOLD = { still: 120, moving: 60 } // ms pose mendarat (lebih singkat bila langsung berjalan)
 
 export default class LevelOneScene extends Phaser.Scene {
-  constructor() {
+  constructor(initialSave = null) {
     super('LevelOneScene')
+    this.initialSave = initialSave
+  }
+
+  init(data = {}) {
+    this.resumeSave = data.save ?? this.initialSave
+    this.initialSave = null
+    this.dayRestartState = data.dayRestartState ?? null
+    this.restartingDay = false
+    this.airSince = null
+    this.landedAt = null
+    this.jumped = false
   }
 
   preload() {
@@ -60,10 +75,12 @@ export default class LevelOneScene extends Phaser.Scene {
     preloadChapter1Story(this)
     preloadShipDeck(this)
     preloadSeedShooters(this)
+    preloadStormRoad(this)
   }
 
   create() {
     if (this.failedAssets.length > 0) return
+    setAudioScene('chapter1')
 
     addWorldVisuals(this)
 
@@ -82,10 +99,14 @@ export default class LevelOneScene extends Phaser.Scene {
     const floor = addWorldColliders(this)
     // Progres Chapter 1. Di mode dev, `?bagian=...` memulai dari bagian lain (chapter1State.js).
     this.progress = new Chapter1Progress(readDevSection() ?? undefined)
-    const { spawn } = this.progress.section
+    if (this.resumeSave) this.progress.restore(this.resumeSave.state, this.resumeSave.dayStartState)
+    if (this.dayRestartState) this.progress.restore(this.dayRestartState, this.dayRestartState)
+    const spawn = this.dayRestartState
+      ? SECTIONS[this.dayRestartState.stormNightPassed ? 'pagi' : 'antar-ikan'].spawn
+      : this.resumeSave?.player ?? this.progress.section.spawn
     // Pagi → sore mengikuti progres misi (sore penuh saat karung terakhir masuk palka).
     this.dayLight = new DayLight(this, this.progress)
-    this.player = this.physics.add.sprite(spawn.x, spawn.y - 10, malinAsset.key, 0)
+    this.player = this.physics.add.sprite(spawn.x, this.resumeSave ? spawn.y : spawn.y - 10, malinAsset.key, 0)
       .setOrigin(0.5, 1)
       .setScale(PLAYER_SCALE)
       .setDepth(WORLD_DEPTH.player)
@@ -98,10 +119,14 @@ export default class LevelOneScene extends Phaser.Scene {
     this.ropeClimber = new RopeClimber(this, this.player, JUMP_SPEED)
     this.shipDeck = new ShipDeck(this, this.player, this.progress.state.sacksLoaded ?? 0)
     this.story = new Chapter1Story(this, this.player, this.progress, this.shipDeck)
+    if (this.resumeSave?.carrying === 'sack' && this.story.step === 'sacks') this.story.carrying = 'sack'
+    this.stormRoad = new StormRoad(this, this.player, this.progress)
     this.seedShooters = new SeedShooters(this, this.player, WORLD_DEPTH.prop)
     this.hazardCooldown = 0
     // Checkpoint terdekat di belakang titik mulai.
     this.checkpoint = TRAIL_CHECKPOINTS.filter((point) => point.x <= spawn.x).at(-1) ?? TRAIL_CHECKPOINTS[0]
+    const savedCheckpoint = this.resumeSave?.checkpoint
+    if (savedCheckpoint) this.checkpoint = TRAIL_CHECKPOINTS.find((point) => point.x === savedCheckpoint.x && point.y === savedCheckpoint.y) ?? this.checkpoint
     // Warga kampung (ambient, tanpa physics): dimuat terpisah dan tidak memblokir gameplay.
     this.npcs = spawnLevelOneNpcs(this).npcs
     // Kamera memenuhi layar tanpa stretch (framing yang sama dengan akhir intro).
@@ -115,21 +140,42 @@ export default class LevelOneScene extends Phaser.Scene {
   }
 
   respawn() {
+    if (this.restartingDay) return
+    if (this.time.now >= this.hazardCooldown && this.progress.get('health') > 0) {
+      const health = this.progress.get('health') - 1
+      this.progress.set({ health })
+      if (health === 0) {
+        this.restartingDay = true
+        EventBus.emit('release-controls')
+        this.ropeClimber.release()
+        this.seedShooters.clear()
+        this.player.setVelocity(0, 0)
+        this.player.body.enable = false
+        const day = this.progress.get('stormNightPassed') ? 2 : 1
+        notify(`Nyawa habis. Mengulang dari awal Hari ${day}.`)
+        this.time.delayedCall(900, () => this.scene.restart({ dayRestartState: structuredClone(this.progress.dayStartState) }))
+        return
+      } else {
+        notify('Terkena rintangan! Nyawa berkurang 1.')
+      }
+    }
     const point = this.checkpoint
     this.ropeClimber.release()
     this.seedShooters.clear()
     this.story.onRespawn()
     this.player.body.reset(point.x, point.y - 10)
-    this.hazardCooldown = this.time.now + 800
+    this.hazardCooldown = this.time.now + 1200
   }
 
   update(_time, delta) {
-    if (!this.player) return
+    if (!this.player || this.restartingDay) return
+    this.stormRoad.update()
     this.dayLight.update(delta)
     if (this.player.y > FALL_RESET_Y) {
       // body.reset juga mengatur posisi "sebelumnya"; tanpa itu platform satu arah mengira Malin
       // datang dari bawah dan Malin jatuh menembus lantai.
       this.respawn()
+      if (this.restartingDay) return
     }
     const body = this.player.body
     // Titian kapal (bidang miring) sebelum misi dan gerak membaca status pijakan.
@@ -138,8 +184,10 @@ export default class LevelOneScene extends Phaser.Scene {
       body.right > hazard.x - hazard.width / 2 && body.left < hazard.x + hazard.width / 2
       && body.bottom > hazard.y - hazard.height && body.top < hazard.y + 8)) {
       this.respawn()
+      if (this.restartingDay) return
     }
     if (this.seedShooters.update(delta, Boolean(this.ropeClimber.rope)) && this.time.now >= this.hazardCooldown) this.respawn()
+    if (this.restartingDay) return
     const nearby = this.ropeClimber.nearby()
     const input = this.controls.read({ canClimb: Boolean(nearby) })
     if (this.story.update(input, Boolean(this.ropeClimber.rope))) return
@@ -152,7 +200,8 @@ export default class LevelOneScene extends Phaser.Scene {
           && Math.abs(body.bottom - checkpoint.y) < 6) this.checkpoint = checkpoint
       }
     }
-    this.player.setVelocityX(direction * MOVE_SPEED)
+    const jumping = (this.jumped && !grounded) || (jumpPressed && grounded)
+    this.player.setVelocityX(direction * MOVE_SPEED * (jumping ? JUMP_FORWARD_MULTIPLIER : 1) * this.stormRoad.speedMultiplier())
     if (direction !== 0) this.player.setFlipX(direction < 0)
 
     const now = this.time.now

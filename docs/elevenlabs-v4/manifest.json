@@ -1,0 +1,153 @@
+{
+  "model": "eleven_v4",
+  "language": "id",
+  "status": "Naskah siap rekam; audio belum dibuat atau dipasang ke game.",
+  "scope": "Dialog intro dan narasi cinematic; seluruh percakapan Chapter 1 dikecualikan.",
+  "timing_status": "Durasi audio belum diukur. Cue existing adalah acuan integrasi, bukan batas durasi rekaman.",
+  "clips": [
+    {
+      "id": "intro-01-narator-teluk",
+      "speaker": "Narator",
+      "cue": "bay",
+      "source": "src/components/cinematicConfig.js",
+      "text": "Di sebuah kampung nelayan di pesisir Sumatra Barat, hiduplah seorang pemuda bernama Malin Kundang.",
+      "tag": "[storytelling]",
+      "direction": "Hangat dan mengundang rasa ingin tahu; mengenalkan tempat dan Malin kepada pemain. Tempo sedang, jeda ringan setelah “Sumatra Barat”.",
+      "text_file": "intro-01-narator-teluk.txt",
+      "audio_basename": "intro-01-narator-teluk",
+      "tts_text": "[storytelling] Di sebuah kampung nelayan di pesisir Sumatra Barat, hiduplah seorang pemuda bernama Malin Kundang."
+    },
+    {
+      "id": "intro-02-narator-kampung",
+      "speaker": "Narator",
+      "cue": "approach",
+      "source": "src/components/cinematicConfig.js",
+      "text": "Malin tinggal sederhana bersama ibunya dan membantu kehidupan sehari-hari di kampung.",
+      "tag": "[warmly]",
+      "direction": "Akrab dan tenang; menggambarkan keseharian Malin kepada pemain. Tempo sedang, penekanan ringan pada “bersama ibunya”.",
+      "text_file": "intro-02-narator-kampung.txt",
+      "audio_basename": "intro-02-narator-kampung",
+      "tts_text": "[warmly] Malin tinggal sederhana bersama ibunya dan membantu kehidupan sehari-hari di kampung."
+    },
+    {
+      "id": "intro-03-ibu",
+      "speaker": "Ibu",
+      "cue": "ibu",
+      "source": "src/components/cinematicConfig.js",
+      "text": "Malin, bantu Ibu mengantar ikan ke pasar, ya, Nak.",
+      "tag": "[gentle]",
+      "direction": "Ibu berbicara kepada Malin dari dekat. Meminta bantuan dengan lembut dan wajar; jeda kecil setelah “Malin”, akhir kalimat hangat. Bukan memerintah atau berteriak.",
+      "text_file": "intro-03-ibu.txt",
+      "audio_basename": "intro-03-ibu",
+      "tts_text": "[gentle] Malin, bantu Ibu mengantar ikan ke pasar, ya, Nak."
+    },
+    {
+      "id": "intro-04-malin",
+      "speaker": "Malin",
+      "cue": "malin",
+      "source": "src/components/cinematicConfig.js",
+      "text": "Baik, Bu.",
+      "tag": "[warmly]",
+      "direction": "Pemuda berbicara kepada ibunya. Siap membantu, sopan dan ringan; tempo percakapan biasa, jangan dibuat seperti anak kecil atau jawaban militer.",
+      "text_file": "intro-04-malin.txt",
+      "audio_basename": "intro-04-malin",
+      "tts_text": "[warmly] Baik, Bu."
+    },
+    {
+      "id": "intro-05-narator-penutup",
+      "speaker": "Narator",
+      "cue": "penutup",
+      "source": "src/components/cinematicConfig.js",
+      "text": "Hari itu, seperti biasa, Malin membantu ibunya dan warga kampung. Perjalanannya baru saja dimulai.",
+      "tag": "[storytelling]",
+      "direction": "Hangat lalu sedikit penuh harapan pada kalimat terakhir. Tempo sedang; beri jeda alami di titik, tanpa nada trailer yang megah.",
+      "text_file": "intro-05-narator-penutup.txt",
+      "audio_basename": "intro-05-narator-penutup",
+      "tts_text": "[storytelling] Hari itu, seperti biasa, Malin membantu ibunya dan warga kampung. Perjalanannya baru saja dimulai."
+    },
+    {
+      "id": "transisi-01-narator-pulang",
+      "speaker": "Narator",
+      "cue": "goHome/cut",
+      "source": "src/game/chapter1/Chapter1Story.js",
+      "text": "Sore itu, Malin pulang ke rumah…",
+      "tag": "[softly]",
+      "direction": "Tenang, suasana sore menuju pertemuan keluarga. Tempo agak pelan; akhir lembut, bukan bisikan.",
+      "text_file": "transisi-01-narator-pulang.txt",
+      "audio_basename": "transisi-01-narator-pulang",
+      "tts_text": "[softly] Sore itu, Malin pulang ke rumah…"
+    },
+    {
+      "id": "transisi-02-narator-badai",
+      "speaker": "Narator",
+      "cue": "stormNight/cut",
+      "source": "src/game/chapter1/Chapter1Story.js",
+      "text": "Malam itu, badai melanda kampung.",
+      "tag": "[serious]",
+      "direction": "Sedikit lebih berat untuk menandai perubahan cuaca. Tempo sedang, tekanan ringan pada “badai”; suara tetap jelas tanpa berteriak.",
+      "text_file": "transisi-02-narator-badai.txt",
+      "audio_basename": "transisi-02-narator-badai",
+      "tts_text": "[serious] Malam itu, badai melanda kampung."
+    },
+    {
+      "id": "transisi-03-narator-pagi",
+      "speaker": "Narator",
+      "cue": "stormNight/morning",
+      "source": "src/game/chapter1/Chapter1Story.js",
+      "text": "Pagi pun tiba.",
+      "tag": "[gently]",
+      "direction": "Tenang dan sedikit lega setelah badai. Pendek, alami, jangan menarik tiap suku kata.",
+      "text_file": "transisi-03-narator-pagi.txt",
+      "audio_basename": "transisi-03-narator-pagi",
+      "tts_text": "[gently] Pagi pun tiba."
+    },
+    {
+      "id": "keberangkatan-01-narator-restu",
+      "speaker": "Narator",
+      "cue": "DepartureScene/create",
+      "source": "src/game/scenes/DepartureScene.js",
+      "text": "Berbekal restu Ibu, Malin melangkah menuju kapal…",
+      "tag": "[warmly]",
+      "direction": "Penuh harapan dengan perasaan berat meninggalkan rumah. Tempo sedang, jeda ringan setelah “Ibu”; tidak perlu menangis.",
+      "text_file": "keberangkatan-01-narator-restu.txt",
+      "audio_basename": "keberangkatan-01-narator-restu",
+      "tts_text": "[warmly] Berbekal restu Ibu, Malin melangkah menuju kapal…"
+    },
+    {
+      "id": "keberangkatan-02-narator-menoleh",
+      "speaker": "Narator",
+      "cue": "DepartureScene/farewell",
+      "source": "src/game/scenes/DepartureScene.js",
+      "text": "Malin menoleh sekali lagi ke arah kampung halamannya.",
+      "tag": "[softly]",
+      "direction": "Lembut dan reflektif, menyampaikan keterikatan pada rumah. Tempo sedang-pelan; tetap diucapkan jelas.",
+      "text_file": "keberangkatan-02-narator-menoleh.txt",
+      "audio_basename": "keberangkatan-02-narator-menoleh",
+      "tts_text": "[softly] Malin menoleh sekali lagi ke arah kampung halamannya."
+    },
+    {
+      "id": "keberangkatan-03-narator-perjalanan",
+      "speaker": "Narator",
+      "cue": "DepartureScene/sailing",
+      "source": "src/game/scenes/DepartureScene.js",
+      "text": "Perjalanan panjang pun dimulai.",
+      "tag": "[hopeful]",
+      "direction": "Harapan mulai menguat saat kapal bergerak. Tempo sedang, akhir mantap tanpa seruan.",
+      "text_file": "keberangkatan-03-narator-perjalanan.txt",
+      "audio_basename": "keberangkatan-03-narator-perjalanan",
+      "tts_text": "[hopeful] Perjalanan panjang pun dimulai."
+    },
+    {
+      "id": "chapter2-01-narator-pembuka",
+      "speaker": "Narator",
+      "cue": "ChapterTransition/opening",
+      "source": "src/components/ChapterTransition.jsx",
+      "text": "Berbekal restu Ibu dan harapan untuk mengubah hidup, Malin meninggalkan kampung halaman. Di seberang lautan, pengalaman baru menantinya.",
+      "tag": "[storytelling]",
+      "direction": "Membuka babak baru dengan rasa ingin tahu dan harapan. Tempo sedang; jeda alami antarkalimat, penekanan ringan pada “di seberang lautan”.",
+      "text_file": "chapter2-01-narator-pembuka.txt",
+      "audio_basename": "chapter2-01-narator-pembuka",
+      "tts_text": "[storytelling] Berbekal restu Ibu dan harapan untuk mengubah hidup, Malin meninggalkan kampung halaman. Di seberang lautan, pengalaman baru menantinya."
+    }
+  ]
+}
