@@ -9,7 +9,7 @@ import RoadItems, { preloadRoadItems } from './RoadItems'
 import { motherGiveAsset } from '../npcAssets'
 import { HATCH } from './ShipDeck'
 import basketAnchors from './basketAnchors.json'
-import { playNarration, setAudioScene } from '../../audio/backgroundAudio'
+import { playNarration, playNetRepair, setAudioScene } from '../../audio/backgroundAudio'
 
 // Alur misi Chapter 1 hari pertama (PRD_Chapter1 §5.1–§5.3 + Bagian "Membantu di Pelabuhan").
 // Satu pengendali supaya HUD hanya menerima satu tujuan/prompt/dialog (event `mission-state`).
@@ -46,7 +46,7 @@ const FLOAT_REACH = { x: 46, top: 40 } // jarak sentuh pelampung dari badan Mali
 const FRAME = 280
 const BASKET_TINT = 0xe6cda6 // samakan dengan warna keranjang di sheet angkat
 const CROUCH_HOLD = 450 // ms berjongkok saat mengambil/menaruh karung
-const REPAIR_HOLD = 1100 // ms berjongkok saat memperbaiki jaring
+const REPAIR_HOLD = 4500 // ms berjongkok; memberi waktu untuk ketukan dan gesekan alat
 const FADE_MS = 700 // layar memudar antar adegan cinematic
 const CAPTION_HOLD = 2200 // ms teks narasi di layar gelap
 const HOME_ENTER = 430 // Malin pulang: muncul di kanan Ibu sejauh ini, lalu berjalan mendekat
@@ -221,6 +221,7 @@ export default class Chapter1Story {
     EventBus.on('chapter1-choice', this.onChoice, this)
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.narration?.stop()
+      this.repairSound?.stop()
       this.night?.destroy(false)
       EventBus.off('chapter1-choice', this.onChoice, this)
       scene.events.off(Phaser.Scenes.Events.POST_UPDATE, this.followPlayer, this)
@@ -540,7 +541,10 @@ export default class Chapter1Story {
     // Nelayan di kiri jaring, jadi Malin berjongkok di sisi kanan jaring, menghadap kiri.
     this.walkTo(NET_X + 75, () => {
       this.player.setFlipX(true)
+      this.repairSound = playNetRepair()
       this.crouch(() => {
+        this.repairSound?.stop()
+        this.repairSound = null
         this.progress.set({ netRepaired: true })
         this.meet(FISHER, this.standNear(FISHER), DIALOGS.fisherThanks, () => {
           this.release()

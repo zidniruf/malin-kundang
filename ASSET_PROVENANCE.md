@@ -16,6 +16,26 @@ diverifikasi**: tidak ada yang boleh dianggap CC0 atau bebas pakai.
 
 ## Ringkasan sumber
 
+Kartu berbagi 12 Desember 2026: `public/assets/social/malin-kundang-preview.jpg`
+dirender Codex menggunakan Chrome headless dari `art-source/social/share-card.html`.
+Menggunakan aset opening langit, awan, pantai, foreground bawah air, Malin muda,
+dan logo yang sudah ada di proyek, dengan teks serta gradien CSS tambahan.
+Tidak membuat ilustrasi AI baru. Asal dan status lisensi aset sumber tetap
+mengikuti catatan aset opening; tidak diasumsikan CC0.
+
+Tambahan 12 Desember 2026:
+
+- `public/assets/ui/chapter1/child-portrait.png` dibuat oleh Codex menggunakan
+  tool imagegen bawaan (AI), dengan `malin-portrait.png` sebagai referensi gaya.
+  Output disalin utuh, termasuk alpha transparan, ke folder proyek. Prompt
+  lengkap ada di `docs/chapter1-child-and-repair.md`. Ketentuan lisensi aset
+  referensi belum dikonfirmasi; tidak diasumsikan CC0.
+- `public/assets/audio/net-repair.wav` disintesis secara deterministik oleh
+  skrip Python `art-source/tools/build_net_repair_audio.py` yang dibuat Codex.
+  Tidak memakai rekaman, sampel pihak ketiga, atau layanan audio generatif.
+  Memadukan resonansi kayu teredam dengan noise beramplop untuk ketukan palu
+  dan gesekan alat menyerupai gergaji. Tidak menetapkan lisensi terpisah.
+
 | Kode | Sumber | Tanggal di arsip | Catatan |
 | --- | --- | --- | --- |
 | S1 | Dibuat ulang dengan AI melalui Codex untuk pemilik proyek | 26 Nov 2026 | Prompt dan alat tercatat di `asset-generation.json` |

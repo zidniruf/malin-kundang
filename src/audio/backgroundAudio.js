@@ -5,6 +5,7 @@ export const AUDIO_FILES = {
   music: `${base}music-theme.mp3`, surf: `${base}surf.mp3`,
   wind: `${base}wind.mp3`, rain: `${base}rain.mp3`,
   creak: `${base}creak.mp3`, thunder: `${base}thunder.mp3`,
+  netRepair: `${base}net-repair.wav`,
 }
 
 const PROFILES = {
@@ -38,6 +39,10 @@ export function pauseBackgroundAudio(value) {
 
 export function playThunder(strength = 1) {
   controller?.effect('thunder', strength * 0.55)
+}
+
+export function playNetRepair() {
+  return controller?.effect('netRepair', 0.48)
 }
 
 // Handle dimiliki adegan pemanggil: hentikan saat Skip, keluar, atau scene dibongkar.
@@ -175,10 +180,19 @@ export class BackgroundAudio {
     const audio = new Audio(AUDIO_FILES[id])
     audio.dataset.gain = String(gain)
     audio.volume = outputVolume(this.settings.volume, gain)
-    audio.addEventListener('ended', () => this.effects.delete(audio), { once: true })
-    audio.addEventListener('error', () => this.effects.delete(audio), { once: true })
+    const stop = () => {
+      audio.pause()
+      this.effects.delete(audio)
+      audio.removeEventListener('ended', stop)
+      audio.removeEventListener('error', stop)
+      audio.removeAttribute('src')
+      audio.load()
+    }
+    audio.addEventListener('ended', stop, { once: true })
+    audio.addEventListener('error', stop, { once: true })
     this.effects.add(audio)
     this.play(audio)
+    return { stop }
   }
 
   snapshot() {

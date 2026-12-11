@@ -47,10 +47,9 @@ const ICONS = {
       <rect x="10.4" y="10.2" width="3.2" height="8.6" rx="1.6" />
     </g>
   ),
-  exit: (
+  saved: (
     <g fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M10 4H6.5A1.5 1.5 0 0 0 5 5.5v13A1.5 1.5 0 0 0 6.5 20H10" />
-      <path d="M14 8l4 4-4 4M18 12H9.5" />
+      <path d="M5 3h12l3 3v15H4V3zM8 3v6h8V3M8 21v-8h8v8" />
     </g>
   ),
 }
@@ -132,6 +131,7 @@ function AboutPanel() {
         Game edukasi petualangan yang mengadaptasi cerita rakyat Malin Kundang dari Sumatera Barat.
         Ikuti perjalanan Malin dari kampung nelayan, merantau melintasi laut, hingga kembali ke kampung halaman.
       </p>
+      <p><a href="/panduan.html">Baca cerita Malin Kundang dan panduan bermain</a></p>
       <h3>Nilai yang dipelajari</h3>
       <p>Menghormati orang tua, tanggung jawab, rendah hati, dan rasa syukur.</p>
       <h3>Kontrol</h3>
@@ -145,30 +145,31 @@ function AboutPanel() {
   )
 }
 
-function ExitPanel({ onCancel }) {
-  const [blocked, setBlocked] = useState(false)
-  const timer = useRef(0)
-
-  useEffect(() => () => window.clearTimeout(timer.current), [])
-
-  function tryClose() {
-    window.close()
-    // Browser hanya mengizinkan close() pada tab yang dibuka oleh skrip.
-    timer.current = window.setTimeout(() => setBlocked(true), 300)
-  }
-
+function SavedGamePanel({ saved, onLoad }) {
+  if (!saved) return (
+    <>
+      <p className="mm-notice" role="status">Belum ada permainan tersimpan.</p>
+      <p>Mulai petualangan, lalu buka menu jeda dan pilih <strong>Simpan Permainan</strong>.</p>
+      <p className="mm-fineprint">Satu slot simpanan tersedia di browser ini. Simpanan tidak berpindah ke perangkat lain.</p>
+    </>
+  )
+  const state = saved.state
+  const mission = state.fishProvisionReceived ? 'Menuju kapal'
+    : state.stormNightPassed ? 'Berangkat dari kampung'
+      : state.captainTalked ? 'Membantu di pelabuhan'
+        : state.fishermanTalked ? 'Membantu nelayan'
+          : state.fishDeliveryCompleted ? 'Menuju dermaga'
+            : 'Mengantarkan ikan ke pasar'
   return (
     <>
-      <p>Terima kasih sudah bermain! Yakin ingin keluar dari game?</p>
-      {blocked && (
-        <p className="mm-notice" role="status">
-          Browser tidak mengizinkan game menutup tab ini secara otomatis. Silakan tutup tab browser secara manual.
-        </p>
-      )}
-      <div className="mm-dialog-actions">
-        <button type="button" className="mm-btn mm-btn--small" onClick={onCancel}>Batal</button>
-        <button type="button" className="mm-btn mm-btn--small mm-btn--primary" onClick={tryClose}>Ya, keluar</button>
-      </div>
+      <p>Lanjutkan perjalanan Malin dari posisi dan misi yang terakhir kamu simpan.</p>
+      <dl className="mm-save-summary">
+        <div><dt>Perjalanan</dt><dd>Chapter 1 · Hari {state.stormNightPassed ? 2 : 1}</dd></div>
+        <div><dt>Misi</dt><dd>{mission}</dd></div>
+        <div><dt>Disimpan</dt><dd><time dateTime={new Date(saved.savedAt).toISOString()}>{new Date(saved.savedAt).toLocaleString('id-ID')}</time></dd></div>
+      </dl>
+      <p className="mm-fineprint">Simpanan tersedia hanya di browser ini. Menyimpan lagi akan memperbarui slot yang sama.</p>
+      <button type="button" className="mm-btn mm-btn--small mm-btn--primary" onClick={onLoad}>Lanjutkan Permainan</button>
     </>
   )
 }
@@ -176,11 +177,11 @@ function ExitPanel({ onCancel }) {
 const PANELS = {
   settings: 'Pengaturan',
   about: 'Tentang Game',
-  exit: 'Keluar',
+  saved: 'Permainan Tersimpan',
 }
 
 export default function MainMenu({ onStart, onLoad }) {
-  const [saved] = useState(readSave)
+  const [saved, setSaved] = useState(readSave)
   const reducedMotion = usePrefersReducedMotion()
   const [phase, setPhase] = useState(() => (introPlayed ? 'menu' : 'loading'))
   const [failedImages, setFailedImages] = useState([])
@@ -356,7 +357,7 @@ export default function MainMenu({ onStart, onLoad }) {
       </div>
 
       <div className="mm-ui">
-        <div className={`mm-column${saved ? ' mm-column--saved' : ''}`}>
+        <div className="mm-column">
           <div className="mm-title-slot" ref={titleSlotRef}>
             <h1 className="mm-title" ref={titleRef}>
               <span className="mm-title-inner">
@@ -371,15 +372,14 @@ export default function MainMenu({ onStart, onLoad }) {
 
           <div className="mm-menu" inert={inIntro || inStory || undefined} aria-hidden={inIntro || inStory || undefined}>
             <p className="mm-tagline">
-              Sebuah perjalanan tentang keluarga, perjuangan, dan pentingnya menghormati orang tua.
+              <a className="mm-guide-link" href="/panduan.html">Game edukasi Malin Kundang</a> tentang keluarga, tanggung jawab, dan menghormati orang tua.
             </p>
             <nav aria-label="Menu utama">
-              <ul className={`mm-nav${saved ? ' mm-nav--saved' : ''}`}>
+              <ul className="mm-nav">
                 <MenuButton icon="play" index={0} primary onClick={startStory} autoFocus={phase === 'menu'}>Mulai Petualangan</MenuButton>
-                {saved && <MenuButton icon="play" index={1} onClick={() => onLoad(readSave() ?? saved)}>Lanjutkan Simpanan</MenuButton>}
-                <MenuButton icon="settings" index={1} onClick={() => setActivePanel('settings')}>Pengaturan</MenuButton>
-                <MenuButton icon="about" index={2} onClick={() => setActivePanel('about')}>Tentang Game</MenuButton>
-                <MenuButton icon="exit" index={3} onClick={() => setActivePanel('exit')}>Keluar</MenuButton>
+                <MenuButton icon="saved" index={1} onClick={() => { setSaved(readSave()); setActivePanel('saved') }}>Permainan Tersimpan</MenuButton>
+                <MenuButton icon="settings" index={2} onClick={() => setActivePanel('settings')}>Pengaturan</MenuButton>
+                <MenuButton icon="about" index={3} onClick={() => setActivePanel('about')}>Tentang Game</MenuButton>
               </ul>
             </nav>
           </div>
@@ -412,14 +412,16 @@ export default function MainMenu({ onStart, onLoad }) {
             <h2 id="mm-dialog-title">{PANELS[activePanel]}</h2>
             {activePanel === 'settings' && <SettingsPanel settings={audioSettings} onChange={setAudioSettings} />}
             {activePanel === 'about' && <AboutPanel />}
-            {activePanel === 'exit' && <ExitPanel onCancel={() => setActivePanel(null)} />}
-            {activePanel !== 'exit' && (
-              <div className="mm-dialog-actions">
-                <button type="button" className="mm-btn mm-btn--small mm-btn--primary" onClick={() => setActivePanel(null)}>
-                  Kembali
-                </button>
-              </div>
-            )}
+            {activePanel === 'saved' && <SavedGamePanel saved={saved} onLoad={() => {
+              const latest = readSave()
+              setSaved(latest)
+              if (latest) onLoad(latest)
+            }} />}
+            <div className="mm-dialog-actions">
+              <button type="button" className="mm-btn mm-btn--small mm-btn--primary" onClick={() => setActivePanel(null)}>
+                Kembali
+              </button>
+            </div>
           </div>
         )}
       </dialog>

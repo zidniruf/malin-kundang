@@ -8,8 +8,8 @@ import { WORLD } from './chapter1/world'
 // Game memakai Scale.EXPAND dengan ukuran dasar 1280×720: kanvas selalu memenuhi layar dan ukuran
 // game melebar/meninggi mengikuti rasio layar (tanpa stretch, tanpa area blur). Kamera lalu memilih
 // potongan dunia yang terlihat:
-//   - Lebar terlihat maksimal 1280 px dunia. Garis tanah memakai jangkar tetap dengan ruang untuk dialog di bawah,
-//     menyisakan ruang yang sama untuk kontrol sentuh pada tablet maupun HP.
+//   - Lebar terlihat maksimal 1280 px dunia. Garis tanah memakai jangkar proporsional
+//     yang sama pada desktop, tablet, dan HP; dialog boleh menutupi sedikit kaki karakter.
 //   - Tinggi terlihat juga dibatasi jarak tanah ke batas atas/bawah gambar. Pada layar lebih
 //     tinggi, kamera mempersempit lebar pandang, bukan menambahkan area tanah/air di bawah.
 //   - Dunia selebar 8200 px: kamera mengikuti Malin secara horizontal; gameplay
@@ -20,15 +20,15 @@ export const LEVEL_VIEW = {
   viewBottom: WORLD.view.bottom,
   viewWidth: 1280,
   floorY: WORLD.floorY,
-  feetOnScreen: 0.82,
+  feetOnScreen: 0.86,
   followLerp: 0.12,
 }
 
-export function levelView(gameWidth, gameHeight, focusX, displayHeight = gameHeight) {
+export function levelView(gameWidth, gameHeight, focusX) {
   const { worldWidth, viewTop, viewBottom, viewWidth, floorY } = LEVEL_VIEW
-  // Sisakan ruang panel dari awal; membuka/menutup dialog tidak mengubah jangkar tanah.
-  // Gunakan tinggi CSS, karena Phaser EXPAND tetap memakai minimal 720 piksel internal.
-  const feetOnScreen = Math.min(LEVEL_VIEW.feetOnScreen, 1 - 112 / Math.max(displayHeight, 248))
+  // Jangan mengangkat tanah untuk menyediakan ruang popup pada layar pendek.
+  // Jangkar yang sama dipakai sebelum, selama, dan sesudah percakapan.
+  const feetOnScreen = LEVEL_VIEW.feetOnScreen
   const aspect = gameWidth / gameHeight
   // Menjaga floorY pada feetOnScreen hanya mungkin jika seluruh potongan kamera masih
   // berada dalam bounds. Batas lama memakai tinggi dunia penuh; pada tablet, clamp
@@ -66,7 +66,7 @@ export function attachLevelCamera(scene, target) {
   let baseView
   let centerY
   const apply = () => {
-    const view = levelView(scene.scale.width, scene.scale.height, target.x, scene.scale.parentSize.height)
+    const view = levelView(scene.scale.width, scene.scale.height, target.x)
     baseView = view
     centerY = view.centerY
     camera.setZoom(view.zoom)

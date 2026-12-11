@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://malin-kundang.rupp.my.id/sitemap.xml

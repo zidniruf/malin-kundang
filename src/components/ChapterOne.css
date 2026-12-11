@@ -1116,3 +1116,24 @@
 @media (prefers-reduced-motion: reduce) {
   .ch-level.is-leaving { animation-duration: 0.01ms; }
 }
+
+/* Desktop: teks tepat di tengah layar, dengan ruang simetris untuk profil dan jeda.
+   Pointer coarse tetap memakai ukuran HUD mobile yang sudah ada. */
+@media (pointer: fine), (pointer: none) {
+  .ch-hud {
+    --desktop-guidance-side: calc(max(var(--safe-l), var(--safe-r)) + clamp(170px, 26cqw, 305px) + 28px);
+  }
+  .ch-top { left: max(var(--safe-l), var(--safe-r)); right: max(var(--safe-l), var(--safe-r)); }
+  .ch-guidance {
+    left: 50%;
+    right: auto;
+    width: min(900px, calc(100cqw - 2 * var(--desktop-guidance-side)));
+    translate: -50% 0;
+    gap: 12px;
+  }
+  .ch-guidance .ch-hint-slot { width: 100%; font-size: clamp(18px, 1.35cqw, 22px); }
+  .ch-hint, .ch-objective { font-size: 1em; line-height: 1.4; padding: .55em 1em; }
+  .ch-guidance .ch-prompt { font-size: clamp(18px, 1.35cqw, 22px); }
+  .ch-notices { top: max(220px, 28cqh); max-width: min(32cqw, 420px); }
+  .ch-notice { font-size: clamp(17px, 1.2cqw, 21px); line-height: 1.4; }
+}

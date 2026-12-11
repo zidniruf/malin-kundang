@@ -233,7 +233,7 @@ export default class OpeningVillageScene extends Phaser.Scene {
   update() {
     if (!this.shot) return
     const { width, height } = this.scale
-    const view = levelView(width, height, this.malin.x, this.scale.parentSize.height)
+    const view = levelView(width, height, this.malin.x)
     const { x, m, g } = this.shot
     const shotZoom = view.zoom * m
     const zoom = Phaser.Math.Linear(shotZoom, view.zoom, g)

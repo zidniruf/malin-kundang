@@ -16,6 +16,20 @@ durasi, dan checksum tercatat di `docs/elevenlabs-v4/audio-import.json`.
 
 ## Lingkungan utama
 
+Pratinjau berbagi (12 Desember 2026): `public/assets/social/malin-kundang-preview.jpg`,
+1200×630 RGB, 215.751 byte. Komposisi HTML/CSS dari aset opening yang sudah ada,
+dirender dengan Chrome headless; sumber `art-source/social/share-card.html`.
+Dipakai Open Graph, Twitter Card, dan halaman panduan.
+
+Tambahan 12 Desember 2026:
+
+- `public/assets/ui/chapter1/child-portrait.png`: 1254×1254 RGBA, potret Anak Desa
+  untuk percakapan pengembalian bakul. Dibuat dengan imagegen bawaan, mengikuti
+  gaya potret Chapter 1. Prompt tercatat di `docs/chapter1-child-and-repair.md`.
+- `public/assets/audio/net-repair.wav`: mono PCM 16-bit, 22.050 Hz, 4,5 detik,
+  sekitar 194 KiB. Ketukan kayu dan gesekan alat sintetis, diputar saat Malin
+  memperbaiki jaring. Sumber: `art-source/tools/build_net_repair_audio.py`.
+
 Satu lokasi untuk cinematic, Chapter 1, dan Level 1: **kampung nelayan pesisir
 Minangkabau di atas air**, berupa rumah panggung, dermaga kayu sebagai jalur berjalan,
 laut biru jernih, bukit hijau jauh, perahu nelayan, kapal layar, dan suasana pagi.

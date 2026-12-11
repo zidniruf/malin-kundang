@@ -343,4 +343,3 @@
 
 /* Percakapan memakai DialoguePanel yang sama dengan gameplay, di bawah semua viewport. */
 .oc .story-dialog { z-index: 3; }
-.oc:has(.story-dialog) .oc-letterbox--bottom { opacity: 0; }

@@ -594,6 +594,13 @@
   color: #7a2d00;
 }
 
+.mm-save-summary { margin: 1em 0; }
+.mm-save-summary > div { padding: .55em 0; border-bottom: 1px solid #d9b98a; }
+.mm-save-summary dt { font-weight: 600; }
+.mm-save-summary dd { margin: .15em 0 0; }
+.mm-guide-link { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.mm-guide-link:focus-visible { outline: 3px solid #ffcf4b; outline-offset: 4px; }
+
 .mm-setting {
   display: flex;
   align-items: center;
@@ -819,7 +826,7 @@
 /* Portrait pendek: dua tombol sekunder berdampingan memberi ruang untuk karakter. */
 @media (orientation: portrait) and (max-height: 700px) {
   .mm-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .mm-nav-item:first-child, .mm-nav-item:last-child { grid-column: 1 / -1; }
+  .mm-nav-item:nth-child(-n+2) { grid-column: 1 / -1; }
   .mm-btn { height: 100%; gap: 6px; padding-inline: 8px; }
   .mm-btn-icon { width: 1.5em; height: 1.5em; }
 }
@@ -850,11 +857,6 @@
   .mm-nav { gap: 6px; }
   .mm-btn, .mm-btn--primary { min-height: 44px; padding-block: 4px; font-size: 1rem; }
   .mm-btn-icon { width: 1.6em; height: 1.6em; }
-  .mm-nav--saved { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .mm-column--saved .mm-title-slot { width: min(100%, 18dvh); }
-  .mm-nav--saved .mm-nav-item:nth-child(-n+2),
-  .mm-nav--saved .mm-nav-item:last-child { grid-column: 1 / -1; }
-  .mm-nav--saved .mm-btn { gap: 5px; padding-inline: 6px; font-size: .9rem; }
 }
 
 /* Pengguna yang mengurangi animasi: tanpa intro, loop, atau gerakan dekoratif. */
