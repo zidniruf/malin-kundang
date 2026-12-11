@@ -55,4 +55,6 @@ Ruang kiri panel kini mengikuti ukuran penuh potret ditambah jarak 8 px. Ukuran 
 
 Papan latar nama diperpanjang ke kiri hanya sampai titik tengah horizontal potret menggunakan margin negatif dan padding pengganti yang sama besar. Ujung kiri papan tersembunyi di belakang potret. Teks Malin dan indikator tetap di posisi sebelumnya; potret berada di depan papan.
 
+Bar nyawa dan kebaikan kemudian diperpanjang sedikit ke kiri dengan menghapus padding kiri 0,5 em pada kelompok indikator. Jarak 8 px dari tepi potret tetap disediakan oleh panel (6,24 px setelah skala mobile); tepi kanan bar dan posisi nama tetap.
+
 Validasi: build, lint, dan `git diff --check` lulus. Emulasi Chrome pada 568×320, 800×360, 1280×720, dan 1533×600 memverifikasi tepi kanan potret tidak menyentuh nama atau kedua label indikator, serta teks indikator tidak melampaui lebar panel. Belum diuji di perangkat fisik.

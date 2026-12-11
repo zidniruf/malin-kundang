@@ -41,6 +41,11 @@ export default function VillageStage({ reduced, visible, onCue, onReady, control
       })
       controlRef.current = {
         fastForward: () => game?.scene.getScene('OpeningVillageScene')?.fastForward(),
+        skip: () => {
+          const scene = game?.scene.getScene('OpeningVillageScene')
+          scene?.narration?.stop()
+          scene?.scene.pause()
+        },
       }
     }, 0)
 

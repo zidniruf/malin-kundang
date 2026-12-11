@@ -4,7 +4,7 @@ import { preloadAsset } from '../preloadAsset'
 import { malinOpeningAsset, malinOpeningAnimations } from '../malinOpeningAssets'
 import { malinAsset, malinAnimations } from '../malinAssets'
 import kit from '../chapter1/kit.json'
-import { setAudioScene } from '../../audio/backgroundAudio'
+import { playNarration, setAudioScene } from '../../audio/backgroundAudio'
 
 // Adegan terpisah: kapal dan Malin bergerak bersama, collider gameplay tidak ikut berlayar.
 export default class DepartureScene extends Phaser.Scene {
@@ -49,6 +49,7 @@ export default class DepartureScene extends Phaser.Scene {
     fit()
     this.scale.on('resize', fit)
     this.events.once('shutdown', () => this.scale.off('resize', fit))
+    this.events.once('shutdown', () => this.narration?.stop())
     this.add.image(640, 300, 'c1-sky').setDisplaySize(4000, 1800).setDepth(-3)
     for (const [x, y, width] of [[245, 100, 340], [960, 75, 430]]) {
       this.add.image(x, y, 'c1-kit-cloud-large-01').setDisplaySize(width, width * 0.35).setAlpha(0.8).setDepth(-2)
@@ -79,24 +80,28 @@ export default class DepartureScene extends Phaser.Scene {
     ramp.lineStyle(12, 0xa57543).lineBetween(385, 462, 570, 450)
     ramp.lineStyle(2, 0xecd4a0).lineBetween(385, 456, 570, 444)
     this.malin.setDepth(3)
-    EventBus.emit('mission-state', { cinematic: true, caption: 'Berbekal restu Ibu, Malin melangkah menuju kapal…' })
+    this.say('chapter1-04-menuju-kapal', 'Berbekal restu Ibu, Malin melangkah menuju kapal…')
     camera.fadeIn(650)
     this.tweens.add({ targets: this.malin, x: 390, duration: 1500, onComplete: () => {
       this.tweens.add({ targets: this.malin, x: 630, y: 450, duration: 2100, onComplete: () => {
         this.vessel.add(this.malin)
         this.malin.setPosition(-135, -85).setFlipX(true).play(motion.farewell)
-        EventBus.emit('mission-state', { cinematic: true, caption: 'Malin menoleh sekali lagi ke arah kampung halamannya.' })
-        this.time.delayedCall(2200, () => {
-          ramp.destroy()
-          this.malin.play(motion.idle)
-          EventBus.emit('mission-state', { cinematic: true, caption: 'Perjalanan panjang pun dimulai.' })
-          this.tweens.add({ targets: this.vessel, y: -3, angle: -0.35, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.InOut' })
-          this.tweens.add({ targets: this.boat, x: 1030, y: 470, scale: 0.65, duration: 6500, ease: 'Sine.InOut', onComplete: () => {
-            this.progress.set({ chapter1Completed: true })
-            setAudioScene('ending')
-            EventBus.emit('mission-state', { cinematic: true })
-            EventBus.emit('chapter1-complete', structuredClone(this.progress.state))
-          } })
+        this.afterNarration(0, () => {
+          this.say('chapter1-05-menoleh', 'Malin menoleh sekali lagi ke arah kampung halamannya.')
+          this.afterNarration(2200, () => {
+            ramp.destroy()
+            this.malin.play(motion.idle)
+            this.say('chapter1-06-perjalanan', 'Perjalanan panjang pun dimulai.')
+            this.tweens.add({ targets: this.vessel, y: -3, angle: -0.35, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.InOut' })
+            this.tweens.add({ targets: this.boat, x: 1030, y: 470, scale: 0.65, duration: 6500, ease: 'Sine.InOut', onComplete: () => {
+              this.afterNarration(0, () => {
+                this.progress.set({ chapter1Completed: true })
+                setAudioScene('ending')
+                EventBus.emit('mission-state', { cinematic: true })
+                EventBus.emit('chapter1-complete', structuredClone(this.progress.state))
+              })
+            } })
+          })
         })
       } })
     } })
@@ -105,5 +110,17 @@ export default class DepartureScene extends Phaser.Scene {
   update(_time, delta) {
     // Hanya tekstur air yang mengalir; bangunan dan dermaga tetap menyatu.
     this.ocean.tilePositionX += delta * 0.006
+  }
+
+  say(id, caption) {
+    this.narration = playNarration(id)
+    EventBus.emit('mission-state', { cinematic: true, caption })
+  }
+
+  afterNarration(delay, callback) {
+    this.time.delayedCall(delay, () => {
+      if (this.narration?.active) this.afterNarration(100, callback)
+      else callback()
+    })
   }
 }

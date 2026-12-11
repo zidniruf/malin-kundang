@@ -240,6 +240,21 @@ mono 24 kHz/64 kbps. Total 704.910 byte. Berkas sumber tetap di proyek Remotion;
 tidak diubah. Musik dipakai ulang di menu, prolog, pamit Ibu, keberangkatan,
 dan ringkasan; ambience mengikuti adegan. Tidak ada suara karakter baru.
 
+## Rekaman narator — 12 Desember 2026
+
+Sepuluh MP3 di `public/assets/audio/narration/` disalin dari folder pengguna
+`/home/makrupp123/Downloads/suara/chapter1/` tanpa konversi atau perubahan isi.
+Pengguna menyiapkan rekaman untuk alur naskah ElevenLabs v4; voice ID dan
+pengaturan generasi tidak tersedia dalam berkas sumber. Tidak ada generasi
+suara baru yang dijalankan saat impor ini.
+
+Naskah dan pengarahan ada di `docs/elevenlabs-v4/`. Detail impor, durasi terukur,
+ukuran, format, dan checksum SHA-256 ada di `docs/elevenlabs-v4/audio-import.json`.
+Semua sumber dan salinan cocok; decoding FFmpeg lulus. Total 904.974 byte;
+format MP3 mono 44,1 kHz. Hak penggunaan mengikuti sumber/akun pengguna dan
+tidak diberi label lisensi baru di proyek ini. Rekaman diputar pada adegan game
+yang terkait (lihat `docs/narration-runtime.md`) dan belum diperiksa melalui pendengaran.
+
 ## Potret HUD Chapter 1 — 11 Desember 2026
 
 `public/assets/ui/chapter1/malin-portrait.png` dan `mother-portrait.png` dibuat

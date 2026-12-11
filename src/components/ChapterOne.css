@@ -1058,7 +1058,7 @@
   box-shadow: inset 0 0 0 4px #ffe798, 0 3px 0 #8f4112;
 }
 .ch-player-portrait img { width: 100%; height: 100%; object-fit: contain; scale: 1.06; transform-origin: center bottom; }
-.ch-player-meter { position: relative; margin: 0 0 0.3em; padding-left: 0.5em; }
+.ch-player-meter { position: relative; margin: 0 0 0.3em; padding-left: 0; }
 .ch-player-meter-label { display: flex; justify-content: space-between; gap: 0.4em; color: #fff2ad; font-size: 0.72em; text-shadow: 0 1px 2px #27120c, 1px 0 2px #27120c; }
 .ch-player-meter-label strong { font-weight: 500; font-variant-numeric: tabular-nums; }
 .ch-player-track {

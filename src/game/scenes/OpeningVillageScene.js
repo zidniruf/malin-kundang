@@ -6,6 +6,7 @@ import { preloadAsset } from '../preloadAsset'
 import { FLOOR_Y as NPC_FLOOR_Y } from '../npc/levelOneNpcs'
 import { LEVEL_VIEW, levelView } from '../levelFraming'
 import { WORLD_DEPTH, addWorldVisuals, preloadWorld } from '../chapter1/world'
+import { playNarration } from '../../audio/backgroundAudio'
 
 // Babak kampung pada opening cinematic, di DUNIA YANG SAMA dengan Chapter 1: world map Area 1
 // (Rumah Malin, chapter1/world.js), lantai y=600, Malin berakhir di posisi awal gameplay dan
@@ -84,6 +85,7 @@ export default class OpeningVillageScene extends Phaser.Scene {
     if (!reduced) this.scheduleCamera()
     this.scheduleActors()
     this.scheduleCues()
+    this.events.once('shutdown', () => this.narration?.stop())
 
     this.game.events.once('postrender', () => this.onReady())
   }
@@ -132,6 +134,8 @@ export default class OpeningVillageScene extends Phaser.Scene {
     for (let i = 1; i < keys.length; i += 1) {
       const key = keys[i]
       const previous = keys[i - 1]
+      // Zoom menuju gameplay dimulai bersama cue lepas setelah narasi penutup selesai.
+      if (key.gameplay) continue
       const target = key.gameplay ? { g: 1 } : { x: key.x, m: key.m }
       this.at(previous.t, () => this.tweens.add({
         targets: this.shot,
@@ -195,9 +199,22 @@ export default class OpeningVillageScene extends Phaser.Scene {
 
   scheduleCues() {
     for (const cue of this.cfg.cues) {
+      if (cue.id === 'outro') continue
       this.at(cue.t, () => {
         this.setTimeScale(1)
-        this.onCue(cue.id)
+        if (cue.id === 'penutup') this.narration = playNarration('intro-03-permulaan')
+        if (cue.id === 'lepas') {
+          const release = () => {
+            if (this.narration?.active) {
+              this.time.delayedCall(100, release)
+              return
+            }
+            this.onCue('lepas')
+            this.tweens.add({ targets: this.shot, g: 1, duration: 3600, ease: 'Sine.easeInOut' })
+            this.at(3.8, () => this.onCue('outro'))
+          }
+          release()
+        } else this.onCue(cue.id)
       })
     }
   }

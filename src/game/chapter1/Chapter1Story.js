@@ -9,7 +9,7 @@ import RoadItems, { preloadRoadItems } from './RoadItems'
 import { motherGiveAsset } from '../npcAssets'
 import { HATCH } from './ShipDeck'
 import basketAnchors from './basketAnchors.json'
-import { setAudioScene } from '../../audio/backgroundAudio'
+import { playNarration, setAudioScene } from '../../audio/backgroundAudio'
 
 // Alur misi Chapter 1 hari pertama (PRD_Chapter1 §5.1–§5.3 + Bagian "Membantu di Pelabuhan").
 // Satu pengendali supaya HUD hanya menerima satu tujuan/prompt/dialog (event `mission-state`).
@@ -220,6 +220,7 @@ export default class Chapter1Story {
     scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.followPlayer, this)
     EventBus.on('chapter1-choice', this.onChoice, this)
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.narration?.stop()
       this.night?.destroy(false)
       EventBus.off('chapter1-choice', this.onChoice, this)
       scene.events.off(Phaser.Scenes.Events.POST_UPDATE, this.followPlayer, this)
@@ -576,18 +577,24 @@ export default class Chapter1Story {
 
   // Layar gelap dengan narasi; `during` dijalankan saat gelap (pindah tempat/waktu), `after`
   // setelah layar terang kembali.
-  cut(caption, during, after, hold = CAPTION_HOLD) {
+  cut(caption, during, after, narrationId, hold = CAPTION_HOLD) {
     this.busy = true
     const camera = this.scene.cameras.main
     camera.fadeOut(FADE_MS, 0, 0, 0)
     camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       this.caption = caption
+      this.narration = playNarration(narrationId)
       during?.()
-      this.scene.time.delayedCall(hold, () => {
+      const finish = () => {
+        if (this.narration.active) {
+          this.scene.time.delayedCall(100, finish)
+          return
+        }
         this.caption = null
         camera.fadeIn(FADE_MS, 0, 0, 0)
         camera.once(Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE, () => after?.())
-      })
+      }
+      this.scene.time.delayedCall(hold, finish)
     })
   }
 
@@ -605,7 +612,7 @@ export default class Chapter1Story {
     setAudioScene('home')
     this.cut('Sore itu, Malin pulang ke rumah…', () => this.placeAtHome(MOTHER.x + HOME_ENTER), () => {
       this.meet(MOTHER, MOTHER.x + HOME_TALK, DIALOGS.askPermission, () => this.ask(PROMISE_CHOICES, (pick) => this.answerMother(pick)))
-    })
+    }, 'chapter1-01-pulang')
   }
 
   ask(options, pick) {
@@ -677,8 +684,8 @@ export default class Chapter1Story {
         this.release()
         this.player.setFlipX(false).play('malin-idle', true)
         setAudioScene('chapter1')
-      })))
-    })
+      }), 'chapter1-03-pagi'))
+    }, 'chapter1-02-badai')
   }
 
   // ---------- hari kedua: barang warga dan pamit pedagang ----------

@@ -263,6 +263,9 @@
   to { opacity: 0; visibility: hidden; transform: translateY(-6px); }
 }
 
+/* Subtitle narator bertahan sampai cue berikutnya, termasuk saat audio terlambat dimuat. */
+.oc-narration--voiced { animation: none; }
+
 /* ---------- Skip ---------- */
 
 .oc-skip {

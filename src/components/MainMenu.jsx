@@ -88,10 +88,10 @@ function SettingsPanel({ settings, onChange }) {
     <>
       <div className="mm-setting">
         <div>
-          <p className="mm-setting-label" id="mm-music-label">Suara latar</p>
+          <p className="mm-setting-label" id="mm-music-label">Suara game</p>
           <p className="mm-setting-hint">
             {musicAvailable
-              ? 'Musik dan suasana mengikuti adegan, dimulai setelah klik atau ketukan pertama.'
+              ? 'Musik, suasana, dan narasi mengikuti adegan, dimulai setelah klik atau ketukan pertama.'
               : 'Musik instrumental tradisional Minangkabau akan ditambahkan nanti.'}
           </p>
         </div>
@@ -109,7 +109,7 @@ function SettingsPanel({ settings, onChange }) {
         </button>
       </div>
       <label className="mm-setting mm-setting--column">
-        <span className="mm-setting-label">Volume suara latar: {Math.round(settings.volume * 100)}%</span>
+        <span className="mm-setting-label">Volume suara: {Math.round(settings.volume * 100)}%</span>
         <input
           type="range"
           min="0"

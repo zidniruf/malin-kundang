@@ -1,3 +1,5 @@
+import { NARRATION_ASSETS } from './narrationAssets'
+
 const base = `${import.meta.env.BASE_URL}assets/audio/`
 export const AUDIO_FILES = {
   music: `${base}music-theme.mp3`, surf: `${base}surf.mp3`,
@@ -38,12 +40,18 @@ export function playThunder(strength = 1) {
   controller?.effect('thunder', strength * 0.55)
 }
 
+// Handle dimiliki adegan pemanggil: hentikan saat Skip, keluar, atau scene dibongkar.
+export function playNarration(id) {
+  return controller?.narrate(id) ?? { active: false, stop() {} }
+}
+
 // Satu pemutar untuk React dan cinematic Phaser; tidak memerlukan server Remotion.
 export class BackgroundAudio {
   constructor(settings) {
     this.settings = settings
     this.tracks = new Map()
     this.effects = new Set()
+    this.narration = null
     this.unlocked = false
     this.disposed = false
     controller = this
@@ -56,7 +64,15 @@ export class BackgroundAudio {
     let last = performance.now()
     const tick = (now) => {
       const amount = Math.min(1, (now - last) / 450)
+      const elapsed = Math.min(now - last, 100)
       last = now
+      const voice = this.narration
+      if (voice && this.canNarrate()) {
+        // Gagal muat/stall/autoplay tidak boleh mengunci alur cerita selamanya.
+        voice.stalled = voice.audio.currentTime === voice.lastTime ? voice.stalled + elapsed : 0
+        voice.lastTime = voice.audio.currentTime
+        if (voice.stalled > 8000) voice.stop()
+      }
       for (const track of this.tracks.values()) {
         track.gain += (track.target - track.gain) * amount
         if (Math.abs(track.target - track.gain) < 0.003) track.gain = track.target
@@ -73,6 +89,35 @@ export class BackgroundAudio {
 
   canPlay() {
     return this.unlocked && this.settings.musicOn && !paused && !document.hidden && !this.disposed
+  }
+
+  canNarrate() {
+    return this.unlocked && !paused && !document.hidden && !this.disposed
+  }
+
+  narrate(id) {
+    this.narration?.stop()
+    const asset = NARRATION_ASSETS[id]
+    if (!asset || this.disposed) return { active: false, stop() {} }
+    const audio = new Audio(asset.url)
+    audio.preload = 'auto'
+    const voice = { id, audio, active: true, stalled: 0, lastTime: 0 }
+    voice.stop = () => {
+      if (!voice.active) return
+      voice.active = false
+      audio.pause()
+      audio.removeEventListener('ended', voice.stop)
+      audio.removeEventListener('error', voice.stop)
+      audio.removeAttribute('src')
+      audio.load()
+      if (this.narration === voice) this.narration = null
+      if (!this.disposed) this.sync()
+    }
+    audio.addEventListener('ended', voice.stop)
+    audio.addEventListener('error', voice.stop)
+    this.narration = voice
+    this.sync()
+    return voice
   }
 
   play(audio) {
@@ -97,7 +142,7 @@ export class BackgroundAudio {
       }
     }
     for (const [id, track] of this.tracks) {
-      track.target = this.canPlay() ? (profile[id] ?? 0) : 0
+      track.target = this.canPlay() ? (profile[id] ?? 0) * (this.narration ? 0.28 : 1) : 0
       if (!this.canPlay()) {
         track.audio.pause()
         track.gain = 0
@@ -108,6 +153,20 @@ export class BackgroundAudio {
       audio.volume = outputVolume(this.settings.volume, Number(audio.dataset.gain))
       if (this.canPlay()) this.play(audio)
       else audio.pause()
+    }
+    const voice = this.narration
+    if (voice) {
+      voice.audio.volume = this.settings.musicOn ? outputVolume(this.settings.volume, 0.95) : 0
+      // Mute tetap menghabiskan rekaman secara diam agar timing adegan konsisten.
+      if (!this.canNarrate()) voice.audio.pause()
+      else if (voice.audio.paused && !voice.starting) {
+        voice.starting = true
+        voice.audio.play().catch(() => { /* Coba lagi pada interaksi berikutnya; watchdog membatasi stall. */ })
+          .finally(() => {
+            voice.starting = false
+            if (!voice.active || !this.canNarrate()) voice.audio.pause()
+          })
+      }
     }
   }
 
@@ -127,11 +186,16 @@ export class BackgroundAudio {
       tracks: [...this.tracks].map(([id, track]) => ({
         id, paused: track.audio.paused, time: track.audio.currentTime,
         volume: track.audio.volume, error: track.audio.error?.code ?? null,
-      })), effects: this.effects.size }
+      })), effects: this.effects.size,
+      narration: this.narration ? {
+        id: this.narration.id, time: this.narration.audio.currentTime,
+        paused: this.narration.audio.paused, volume: this.narration.audio.volume,
+      } : null }
   }
 
   destroy() {
     this.disposed = true
+    this.narration?.stop()
     cancelAnimationFrame(this.frame)
     window.removeEventListener('pointerdown', this.unlock, true)
     window.removeEventListener('keydown', this.unlock, true)

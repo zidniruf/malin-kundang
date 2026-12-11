@@ -9,6 +9,7 @@ import {
 import TransitionShots from './TransitionShots'
 import VillageStage from './VillageStage'
 import DialoguePanel from './DialoguePanel'
+import { playNarration } from '../audio/backgroundAudio'
 import './OpeningCinematic.css'
 
 // Cinematic yang berlanjut dari Main Menu (urutan lengkap ada di cinematicConfig.js).
@@ -92,7 +93,7 @@ function Particles() {
 function Narration({ cue }) {
   const words = NARRATION[cue].split(' ')
   return (
-    <div className="oc-narration" key={cue} style={{ '--hold': `${readSeconds(words.length)}s` }}>
+    <div className="oc-narration oc-narration--voiced" key={cue} style={{ '--hold': `${readSeconds(words.length)}s` }}>
       <p className="oc-narration-text">
         {words.map((word, i) => (
           <span key={i} className="oc-word" style={{ '--w': i }}>{word} </span>
@@ -129,6 +130,14 @@ export default function OpeningCinematic({ sceneRef, startState, onPlay }) {
   useEffect(() => {
     onPlayRef.current = onPlay
   }, [onPlay])
+
+  useEffect(() => {
+    const id = { bay: 'intro-01-kampung', approach: 'intro-02-kehidupan' }[cue]
+    if (!id) return undefined
+    const voice = playNarration(id)
+    control.current.narration = voice
+    return () => voice.stop()
+  }, [cue])
 
   const later = useCallback((ms, fn) => {
     timers.current.push(window.setTimeout(fn, ms))
@@ -195,7 +204,11 @@ export default function OpeningCinematic({ sceneRef, startState, onPlay }) {
     const tick = (now) => {
       const dt = Math.min((now - last) / 1000, 0.1)
       last = now
-      state.t += dt * state.speed
+      if (!document.hidden) {
+        const boundary = TRANSITION_SHOTS.cues[state.firedCues]?.t ?? VILLAGE_AT
+        const nextTime = state.t + dt * state.speed
+        state.t = state.narration?.active && state.t <= boundary ? Math.min(nextTime, boundary) : nextTime
+      }
       // Tahan di awal transisi sampai semua gambar siap, agar shot tidak muncul setengah termuat.
       if (!state.loaded && state.t > ASSET_HOLD_AT) state.t = ASSET_HOLD_AT
       const viewport = { vw: window.innerWidth, vh: window.innerHeight }
@@ -212,13 +225,13 @@ export default function OpeningCinematic({ sceneRef, startState, onPlay }) {
       if (!state.shotsDone) shotsControl.current?.write(computeShotsFrame(state.t, viewport, reducedRef.current))
       // Cue narasi babak 1 (teluk, dermaga).
       const nextCue = TRANSITION_SHOTS.cues[state.firedCues]
-      if (nextCue && state.t >= nextCue.t && !state.finished) {
+      if (nextCue && state.t >= nextCue.t && !state.finished && state.skipFrom === null && !state.narration?.active) {
         state.firedCues += 1
         state.speed = 1
         setCue(nextCue.id)
       }
       // Mulai babak kampung setelah babak 1 selesai dan gambar siap.
-      if (!state.villageRequested && state.t >= VILLAGE_AT && state.loaded && !state.finished) {
+      if (!state.villageRequested && state.t >= VILLAGE_AT && state.loaded && !state.finished && state.skipFrom === null && !state.narration?.active) {
         state.villageRequested = true
         setVillageMounted(true)
         later(READY_TIMEOUT_MS, () => {
@@ -254,6 +267,8 @@ export default function OpeningCinematic({ sceneRef, startState, onPlay }) {
     const state = control.current
     if (state.finished || state.skipFrom !== null) return
     state.skipFrom = performance.now()
+    state.narration?.stop()
+    villageControl.current?.skip()
     setSkipping(true)
   }, [])
 

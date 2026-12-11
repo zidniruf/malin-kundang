@@ -48,7 +48,7 @@ export default function GamePauseMenu({ scene, onResume, onLoad, onExit }) {
         <details className="ch-pause-audio">
           <summary>Pengaturan Suara</summary>
           <label><input type="checkbox" checked={audioSettings.musicOn}
-            onChange={(event) => setAudioSettings((current) => ({ ...current, musicOn: event.target.checked }))} /> Suara latar aktif</label>
+            onChange={(event) => setAudioSettings((current) => ({ ...current, musicOn: event.target.checked }))} /> Suara game aktif</label>
           <label>Volume: {Math.round(audioSettings.volume * 100)}%
             <input type="range" min="0" max="100" step="5" value={Math.round(audioSettings.volume * 100)}
               onChange={(event) => setAudioSettings((current) => ({ ...current, volume: Number(event.target.value) / 100 }))} />

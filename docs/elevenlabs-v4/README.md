@@ -1,166 +1,133 @@
-# Naskah ElevenLabs v4 — Malin Kundang
+# Naskah ElevenLabs v4 — Narator Malin Kundang
 
-Disiapkan 11 Desember 2026. Teks bersumber dari game saat ini; belum menghasilkan audio atau mengubah pemutar suara.
-
-## Cakupan dan alur
-
-Kampung pesisir diperkenalkan → Ibu meminta bantuan → Malin menyanggupi → pemain masuk Chapter 1 → narasi transisi sore, badai, dan pagi → kapal berangkat → narasi pembuka Chapter 2.
-
-Paket berisi **12 klip: 10 Narator, 1 Ibu, 1 Malin**. Semua percakapan Chapter 1 dikecualikan, termasuk percakapan misi warga/kapten, meminta izin, menyerahkan selendang, dan pamitan. Narasi transisi yang berada di file Chapter 1 tetap disertakan karena bukan percakapan tokoh.
-
-Menu, tombol, tujuan misi, poin, isi tas, tulisan “Chapter 2 segera hadir”, dan judul chapter tetap visual. Belum ada naskah percakapan Chapter 2–3 di implementasi saat ini.
+Disiapkan 12 Desember 2026. Sepuluh narasi mengikuti teks game saat ini, tanpa percakapan atau petunjuk kontrol.
 
 ## Pengarahan suara
 
-- **Narator → pemain:** pencerita dewasa yang hangat, artikulasi Indonesia jelas, tempo sedang. Konsisten dari intro sampai keberangkatan; emosi berubah secukupnya mengikuti adegan. Pilih satu voice dan pertahankan.
-- **Ibu → Malin:** perempuan dewasa, hangat, lembut, meminta bantuan dari dekat. Tidak dibuat tua renta atau seperti pembawa acara.
-- **Malin → Ibu:** laki-laki muda, sederhana, sopan, siap membantu. Suara muda yang wajar.
-- Tiga peran sebaiknya memakai voice berbeda. Pilih voice yang cocok berbahasa Indonesia; pilihan voice belum dikunci. Cek pelafalan “Malin Kundang” dan “Sumatra Barat”.
+Narator dewasa sedang bercerita kepada pemain remaja. Gunakan satu voice berbahasa Indonesia yang konsisten, hangat, jelas, dengan tempo sedang. Suasana berkembang dari keseharian kampung, malam badai, hingga harapan saat keberangkatan. Pengarahan setiap adegan ada di luar kotak salin; tag di dalam kotak hanya mengarahkan suara.
 
 ## Cara memakai
 
-1. Pilih **Eleven v4** dan voice sesuai tokoh. ID model API bila diperlukan: `eleven_v4`.
-2. Tempel **isi satu file .txt** per proses generasi. File hanya berisi tag dan ucapan. Jangan ikut menempel judul, nama tokoh, nomor urut, cue, atau arahan produksi.
-3. Tag pendek dalam kurung siku adalah arahan ekspresi; hasilnya bergantung pada voice. Dengarkan tiap hasil. Bila tag tidak cocok, sederhanakan atau hilangkan; pertahankan maksud akting pada tabel.
-4. Gunakan koma dan titik untuk jeda wajar. Elipsis cukup menandai akhir yang lembut; tidak menetapkan lama jeda. **Jangan pakai SSML `<break>` untuk v4.** Jeda antaradegan ditambahkan saat integrasi.
-5. Unduh WAV atau MP3 dengan nama dasar persis seperti file teks, misalnya `intro-03-ibu.wav`. Simpan rekaman bersih tanpa musik, ombak, hujan, reverb, atau efek lain; latar sudah disediakan game.
-6. Jangan mempercepat ucapan untuk mengejar cue visual. Durasi baru bisa diukur setelah rekaman tersedia; penyesuaian timing subtitle/animasi dilakukan saat integrasi.
+1. Pilih model Eleven v4 dan voice narator yang sama untuk semua rekaman.
+2. Salin hanya isi satu kotak teks atau satu file `.txt`, termasuk tag di kurung siku. Nama file, judul adegan, dan catatan arah baca tidak ikut ditempel.
+3. Dengarkan hasilnya. Tag adalah arahan, bukan jaminan akting seragam pada semua voice. Bila terdengar tidak sesuai atau ikut dibacakan, coba kalimat polos tanpa tag.
+4. Unduh satu rekaman per kotak dengan basename yang sama, misalnya `intro-01-kampung.mp3` atau `.wav`.
+5. Pertahankan ucapan alami. Durasi baru diukur setelah audio tersedia; timer game kemudian perlu disesuaikan dengan rekaman.
 
-Manifest mencatat teks subtitle asli, teks TTS bertag, tokoh, cue, dan sumber. Urutan di bawah adalah urutan cerita; produksi boleh dikelompokkan per voice selama nama klip tetap cocok.
+Tidak menggunakan SSML `<break>`. Jeda mengikuti tanda baca dan ucapan alami.
 
-## Naskah siap tempel
+## Rekaman yang sudah diimpor
 
-### 01. intro-01-narator-teluk — Narator
+Sepuluh rekaman MP3 dari pengguna sudah disalin utuh ke `public/assets/audio/narration/` pada 12 Desember 2026. Semua nama cocok dengan naskah. Checksum sumber/tujuan cocok dan seluruh file lolos decoding FFmpeg. Detail durasi, format, dan checksum tersedia di [audio-import.json](audio-import.json); jalur audio dan durasi juga ditambahkan ke manifest rekaman.
 
-**Arah baca:** Hangat dan mengundang rasa ingin tahu; mengenalkan tempat dan Malin kepada pemain. Tempo sedang, jeda ringan setelah “Sumatra Barat”.
+Audio sudah dihubungkan ke adegan game. Transisi menunggu rekaman selesai agar narasi yang lebih panjang dari timer visual tidak terpotong. Pemutaran dan jeda mengikuti pengaturan suara game. Detail implementasi dan verifikasi ada di [narasi dalam game](../narration-runtime.md). Penilaian kualitas akting melalui pendengaran belum dilakukan.
 
-**Sumber/cue:** `src/components/cinematicConfig.js` · `bay`
+## Teks siap salin
 
-```text
-[storytelling] Di sebuah kampung nelayan di pesisir Sumatra Barat, hiduplah seorang pemuda bernama Malin Kundang.
-```
+### intro-01-kampung
 
-### 02. intro-02-narator-kampung — Narator
+Adegan: Intro, teluk.
 
-**Arah baca:** Akrab dan tenang; menggambarkan keseharian Malin kepada pemain. Tempo sedang, penekanan ringan pada “bersama ibunya”.
-
-**Sumber/cue:** `src/components/cinematicConfig.js` · `approach`
+Arah baca: Hangat dan jelas, mengenalkan kampung serta tokoh kepada pemain. Tempo sedang.
 
 ```text
-[warmly] Malin tinggal sederhana bersama ibunya dan membantu kehidupan sehari-hari di kampung.
+[Warm, steady narration] Di sebuah kampung nelayan di pesisir Sumatra Barat, hiduplah seorang pemuda bernama Malin Kundang.
 ```
 
-### 03. intro-03-ibu — Ibu
+### intro-02-kehidupan
 
-**Arah baca:** Ibu berbicara kepada Malin dari dekat. Meminta bantuan dengan lembut dan wajar; jeda kecil setelah “Malin”, akhir kalimat hangat. Bukan memerintah atau berteriak.
+Adegan: Intro, dermaga.
 
-**Sumber/cue:** `src/components/cinematicConfig.js` · `ibu`
+Arah baca: Lembut dan akrab, menggambarkan keseharian Malin bersama Ibu. Tempo sedang.
 
 ```text
-[gentle] Malin, bantu Ibu mengantar ikan ke pasar, ya, Nak.
+[Gentle, conversational narration] Malin tinggal sederhana bersama ibunya dan membantu kehidupan sehari-hari di kampung.
 ```
 
-### 04. intro-04-malin — Malin
+### intro-03-permulaan
 
-**Arah baca:** Pemuda berbicara kepada ibunya. Siap membantu, sopan dan ringan; tempo percakapan biasa, jangan dibuat seperti anak kecil atau jawaban militer.
+Adegan: Intro, penutup.
 
-**Sumber/cue:** `src/components/cinematicConfig.js` · `malin`
+Arah baca: Hangat, sedikit lebih bersemangat saat perjalanan dimulai. Jeda alami di antara dua kalimat.
 
 ```text
-[warmly] Baik, Bu.
+[Warm, hopeful narration] Hari itu, seperti biasa, Malin membantu ibunya dan warga kampung. Perjalanannya baru saja dimulai.
 ```
 
-### 05. intro-05-narator-penutup — Narator
+### chapter1-01-pulang
 
-**Arah baca:** Hangat lalu sedikit penuh harapan pada kalimat terakhir. Tempo sedang; beri jeda alami di titik, tanpa nada trailer yang megah.
+Adegan: Pulang meminta izin.
 
-**Sumber/cue:** `src/components/cinematicConfig.js` · `penutup`
+Arah baca: Tenang dan reflektif saat Malin pulang pada sore hari. Sedikit melambat di akhir.
 
 ```text
-[storytelling] Hari itu, seperti biasa, Malin membantu ibunya dan warga kampung. Perjalanannya baru saja dimulai.
+[Quiet, reflective narration] Sore itu, Malin pulang ke rumah…
 ```
 
-### 06. transisi-01-narator-pulang — Narator
+### chapter1-02-badai
 
-**Arah baca:** Tenang, suasana sore menuju pertemuan keluarga. Tempo agak pelan; akhir lembut, bukan bisikan.
+Adegan: Malam badai.
 
-**Sumber/cue:** `src/game/chapter1/Chapter1Story.js` · `goHome/cut`
+Arah baca: Suara lebih serius, tempo terukur untuk perubahan suasana menuju badai.
 
 ```text
-[softly] Sore itu, Malin pulang ke rumah…
+[Serious, measured narration] Malam itu, badai melanda kampung.
 ```
 
-### 07. transisi-02-narator-badai — Narator
+### chapter1-03-pagi
 
-**Arah baca:** Sedikit lebih berat untuk menandai perubahan cuaca. Tempo sedang, tekanan ringan pada “badai”; suara tetap jelas tanpa berteriak.
+Adegan: Pagi setelah badai.
 
-**Sumber/cue:** `src/game/chapter1/Chapter1Story.js` · `stormNight/cut`
+Arah baca: Lembut dan lega saat pagi datang setelah badai.
 
 ```text
-[serious] Malam itu, badai melanda kampung.
+[Gentle, relieved narration] Pagi pun tiba.
 ```
 
-### 08. transisi-03-narator-pagi — Narator
+### chapter1-04-menuju-kapal
 
-**Arah baca:** Tenang dan sedikit lega setelah badai. Pendek, alami, jangan menarik tiap suku kata.
+Adegan: Awal keberangkatan.
 
-**Sumber/cue:** `src/game/chapter1/Chapter1Story.js` · `stormNight/morning`
+Arah baca: Hangat dan penuh makna saat menyebut restu Ibu. Tempo sedang, akhir lembut.
 
 ```text
-[gently] Pagi pun tiba.
+[Warm, thoughtful narration] Berbekal restu Ibu, Malin melangkah menuju kapal…
 ```
 
-### 09. keberangkatan-01-narator-restu — Narator
+### chapter1-05-menoleh
 
-**Arah baca:** Penuh harapan dengan perasaan berat meninggalkan rumah. Tempo sedang, jeda ringan setelah “Ibu”; tidak perlu menangis.
+Adegan: Menoleh ke kampung.
 
-**Sumber/cue:** `src/game/scenes/DepartureScene.js` · `DepartureScene/create`
+Arah baca: Lembut dan reflektif saat Malin mengenang kampung halaman. Beri ruang pada akhir kalimat.
 
 ```text
-[warmly] Berbekal restu Ibu, Malin melangkah menuju kapal…
+[Soft, reflective narration] Malin menoleh sekali lagi ke arah kampung halamannya.
 ```
 
-### 10. keberangkatan-02-narator-menoleh — Narator
+### chapter1-06-perjalanan
 
-**Arah baca:** Lembut dan reflektif, menyampaikan keterikatan pada rumah. Tempo sedang-pelan; tetap diucapkan jelas.
+Adegan: Kapal berangkat.
 
-**Sumber/cue:** `src/game/scenes/DepartureScene.js` · `DepartureScene/farewell`
+Arah baca: Penuh harapan, tegas namun tetap hangat sebagai awal perjalanan baru.
 
 ```text
-[softly] Malin menoleh sekali lagi ke arah kampung halamannya.
+[Hopeful, steady narration] Perjalanan panjang pun dimulai.
 ```
 
-### 11. keberangkatan-03-narator-perjalanan — Narator
+### chapter2-01-pengantar
 
-**Arah baca:** Harapan mulai menguat saat kapal bergerak. Tempo sedang, akhir mantap tanpa seruan.
+Adegan: Kartu pengantar Chapter 2.
 
-**Sumber/cue:** `src/game/scenes/DepartureScene.js` · `DepartureScene/sailing`
+Arah baca: Hangat, membuka petualangan berikutnya. Jeda alami setelah kalimat pertama.
 
 ```text
-[hopeful] Perjalanan panjang pun dimulai.
+[Warm, hopeful narration] Berbekal restu Ibu dan harapan untuk mengubah hidup, Malin meninggalkan kampung halaman. Di seberang lautan, pengalaman baru menantinya.
 ```
 
-### 12. chapter2-01-narator-pembuka — Narator
+## Referensi
 
-**Arah baca:** Membuka babak baru dengan rasa ingin tahu dan harapan. Tempo sedang; jeda alami antarkalimat, penekanan ringan pada “di seberang lautan”.
+Format mengikuti `remotion-video/projects/zafavie/syukurlah/elevenlabs-v4/README.md` serta `remotion-video/docs/panduan-dialog-cerita.md`. Proyek Remotion tidak diubah.
 
-**Sumber/cue:** `src/components/ChapterTransition.jsx` · `ChapterTransition/opening`
-
-```text
-[storytelling] Berbekal restu Ibu dan harapan untuk mengubah hidup, Malin meninggalkan kampung halaman. Di seberang lautan, pengalaman baru menantinya.
-```
-
-## Catatan timing sebelum integrasi
-
-- Narasi teluk mulai pada 4,6 detik, lalu cue dermaga 10,8 detik pada jam babak pertama. Teks teluk cukup panjang; cek hasil rekaman terhadap jarak cue ini.
-- Dialog Ibu mulai pada detik 8 babak kampung, Malin 11,8, penutup 14,4, dan teks dilepas pada 21. Ini jam babak kampung, bukan jam global intro.
-- Caption transisi memakai hold bawaan 2,2 detik di luar fade. Beberapa ucapan dapat membutuhkan waktu lebih panjang.
-- Caption kapal pertama saat scene dimulai; kedua setelah rangkaian jalan 1,5 + 2,1 detik; ketiga 2,2 detik berikutnya. Cocokkan lagi setelah audio diukur.
-- Pembuka Chapter 2 sekarang berupa layar teks, belum gameplay Chapter 2.
-- Timing tersebut diambil dari kode, bukan hasil pengukuran rekaman. Saat dipasang, tombol Lanjut/Lewati, pause, dan pergantian scene perlu menghentikan atau mengalihkan ucapan agar tidak bertumpuk.
-
-## Ketentuan yang dirujuk
-
-Mengikuti [panduan dialog Remotion](/home/makrupp123/Development/remotion-video/docs/panduan-dialog-cerita.md) dan contoh paket [ElevenLabs v4 Syukurlah](/home/makrupp123/Development/remotion-video/projects/zafavie/syukurlah/elevenlabs-v4/README.md): peran/lawan bicara jelas, emosi dan tempo per ucapan, pengarahan terpisah dari teks TTS, nama berkas konsisten, dan timing tidak dianggap terukur sebelum audio ada.
-
-Format v4 diverifikasi 11 Desember 2026 melalui [audio tags resmi](https://elevenlabs.io/docs/help-center/product/core-capabilities/text-to-speech/how-do-audio-tags-work-with-eleven-v3-and-v4) dan [best practices resmi](https://elevenlabs.io/docs/overview/capabilities/text-to-speech/best-practices): instruksi dalam kurung siku, pengaruh voice terhadap hasil, serta tanpa SSML break pada v4.
+- [Audio tags Eleven v3/v4 — dokumentasi resmi](https://elevenlabs.io/docs/help-center/product/core-capabilities/text-to-speech/how-do-audio-tags-work-with-eleven-v3-and-v4)
+- [Prompting dan jeda — dokumentasi resmi](https://elevenlabs.io/docs/overview/capabilities/text-to-speech/best-practices)
+- [Daftar narasi dan tujuan game](../naskah-narator.md)

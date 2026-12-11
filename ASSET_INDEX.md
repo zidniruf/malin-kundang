@@ -7,6 +7,13 @@ Asal kode ikon dicatat di `ASSET_PROVENANCE.md`.
 Semua PNG di `public/assets/` (ikut ke build produksi). Asal-usul, alat, dan status
 lisensi ada di [ASSET_PROVENANCE.md](ASSET_PROVENANCE.md). Terakhir diperbarui: 26 November 2026.
 
+## Rekaman narator — 12 Desember 2026
+
+`public/assets/audio/narration/` berisi 10 MP3 mono 44,1 kHz (904.974 byte total):
+3 narasi intro, 6 transisi/keberangkatan Chapter 1, dan 1 pengantar Chapter 2.
+Diimpor utuh dari rekaman pengguna dan diputar pada adegan terkait. Nama, jalur,
+durasi, dan checksum tercatat di `docs/elevenlabs-v4/audio-import.json`.
+
 ## Lingkungan utama
 
 Satu lokasi untuk cinematic, Chapter 1, dan Level 1: **kampung nelayan pesisir

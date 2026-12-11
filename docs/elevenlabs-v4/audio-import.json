@@ -1,0 +1,118 @@
+{
+  "imported_on": "2026-12-12",
+  "source_directory": "/home/makrupp123/Downloads/suara/chapter1",
+  "destination": "public/assets/audio/narration",
+  "status": "Copied without conversion; SHA256 matches; ffmpeg decode passed; playback not integrated; not audited by listening.",
+  "clips": [
+    {
+      "id": "intro-01-kampung",
+      "file": "public/assets/audio/narration/intro-01-kampung.mp3",
+      "source_file": "intro-01-kampung.mp3",
+      "duration_seconds": 6.34775,
+      "bytes": 118501,
+      "sha256": "a0e245f9d7520828e175b5b2cb81b8ce2ff6b0e08be69e8d0845680ea15c2e5e",
+      "codec": "mp3",
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "id": "intro-02-kehidupan",
+      "file": "public/assets/audio/narration/intro-02-kehidupan.mp3",
+      "source_file": "intro-02-kehidupan.mp3",
+      "duration_seconds": 5.328938,
+      "bytes": 102200,
+      "sha256": "73789a8117e8c77e11cbd426a699bcd0c651a3c6a7f7b64ac52e6e0da1992c72",
+      "codec": "mp3",
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "id": "intro-03-permulaan",
+      "file": "public/assets/audio/narration/intro-03-permulaan.mp3",
+      "source_file": "intro-03-permulaan.mp3",
+      "duration_seconds": 7.62775,
+      "bytes": 138981,
+      "sha256": "f3526e946c15152e49489ce3e092257313c0f8e4147d8cbd2ff4853733978121",
+      "codec": "mp3",
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "id": "chapter1-01-pulang",
+      "file": "public/assets/audio/narration/chapter1-01-pulang.mp3",
+      "source_file": "chapter1-01-pulang.mp3",
+      "duration_seconds": 3.082438,
+      "bytes": 66256,
+      "sha256": "4ab6fc2d397cc0df102b7801b0769450187b36e99e50eb21d4275bde0ef65f09",
+      "codec": "mp3",
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "id": "chapter1-02-badai",
+      "file": "public/assets/audio/narration/chapter1-02-badai.mp3",
+      "source_file": "chapter1-02-badai.mp3",
+      "duration_seconds": 3.239125,
+      "bytes": 68763,
+      "sha256": "b2927e9e428e19b0a8bba0374afa2015888f442dd5fd809da8d804bec178b8eb",
+      "codec": "mp3",
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "id": "chapter1-03-pagi",
+      "file": "public/assets/audio/narration/chapter1-03-pagi.mp3",
+      "source_file": "chapter1-03-pagi.mp3",
+      "duration_seconds": 1.567313,
+      "bytes": 42014,
+      "sha256": "1b52416af8109412aff37247fa813df9584a22056a0af134c486a83bc18aadda",
+      "codec": "mp3",
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "id": "chapter1-04-menuju-kapal",
+      "file": "public/assets/audio/narration/chapter1-04-menuju-kapal.mp3",
+      "source_file": "chapter1-04-menuju-kapal.mp3",
+      "duration_seconds": 4.127313,
+      "bytes": 82974,
+      "sha256": "a5e338822c8881cd40fe0574f75cb7571a2c54ac47f84cb857c4c7efa3fd85cb",
+      "codec": "mp3",
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "id": "chapter1-05-menoleh",
+      "file": "public/assets/audio/narration/chapter1-05-menoleh.mp3",
+      "source_file": "chapter1-05-menoleh.mp3",
+      "duration_seconds": 3.552625,
+      "bytes": 73779,
+      "sha256": "279f241b15d2930e03f1fcf30e9840d29aea463a8955d93c3e37af39d5b2ebc8",
+      "codec": "mp3",
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "id": "chapter1-06-perjalanan",
+      "file": "public/assets/audio/narration/chapter1-06-perjalanan.mp3",
+      "source_file": "chapter1-06-perjalanan.mp3",
+      "duration_seconds": 2.272625,
+      "bytes": 53299,
+      "sha256": "d7d8e7d1d3e826a5713652c54e54f38afd463f83984ada8d32820840f001d509",
+      "codec": "mp3",
+      "sample_rate": 44100,
+      "channels": 1
+    },
+    {
+      "id": "chapter2-01-pengantar",
+      "file": "public/assets/audio/narration/chapter2-01-pengantar.mp3",
+      "source_file": "chapter2-01-pengantar.mp3",
+      "duration_seconds": 8.829375,
+      "bytes": 158207,
+      "sha256": "5f29bf20e885b1d909015861c37fe7b9c6aadc5618e5d338c593bd271c1ab508",
+      "codec": "mp3",
+      "sample_rate": 44100,
+      "channels": 1
+    }
+  ]
+}

@@ -1,9 +1,15 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { playNarration } from '../audio/backgroundAudio'
 import { virtueRating, VIRTUE_LABELS, VIRTUE_MAX } from '../game/chapter1/virtue'
 import { bagSlots } from '../game/chapter1/RoadItems'
 
 export default function ChapterTransition({ progress, onExit }) {
   const [opening, setOpening] = useState(false)
+  useEffect(() => {
+    if (!opening) return undefined
+    const voice = playNarration('chapter2-01-pengantar')
+    return () => voice.stop()
+  }, [opening])
   const { total, stars } = virtueRating(progress.virtue)
   return (
     <div className="ch-result" role="dialog" aria-modal="true" aria-labelledby="chapter-result-title">
