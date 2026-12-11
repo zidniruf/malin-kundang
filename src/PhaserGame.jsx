@@ -20,14 +20,15 @@ import './components/ChapterOne.css'
 //     stretch dan tanpa area blur; LevelOneScene memilih potongan dunia (src/game/levelFraming.js).
 //   - Intro menyerahkan layar ke sini tanpa potongan: komponen ini dipasang di bawah cinematic,
 //     lalu `onReady` dipanggil setelah frame pertama dilukis sehingga cinematic bisa dilepas.
-//   - HUD HTML di atas canvas: label level, label chapter singkat, petunjuk kontrol, tombol menu,
+//   - HUD HTML di atas canvas: judul level sementara, petunjuk kontrol, tombol menu,
 //     tombol sentuh.
 //   - HP/tablet portrait: scene dijeda dan overlay "Putar Perangkat Anda" tampil; saat kembali
 //     landscape scene dilanjutkan tanpa memuat ulang atau mengatur ulang posisi Malin.
 const SCENE_KEY = 'LevelOneScene'
 const HINT_FADE_MS = 400
 const MOVE_KEYS = new Set(['KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight', 'Space', 'ArrowUp'])
-const CHAPTER_TOAST_MS = 3200
+const LEVEL_TITLE_MS = 2800
+const LEVEL_TITLE_FADE_MS = 400
 const NOTICE_MS = 3200 // toast poin kebajikan / item masuk tas
 const CHOICE_KEYS = ['Digit1', 'Digit2', 'Digit3']
 
@@ -39,7 +40,7 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade', initial
   const [status, setStatus] = useState('loading')
   const [error, setError] = useState('')
   const [hint, setHint] = useState('shown') // shown | leaving | gone (tidak muncul lagi)
-  const [toast, setToast] = useState(true) // label chapter singkat, hilang otomatis
+  const [levelTitle, setLevelTitle] = useState('shown') // shown | leaving | gone
   const [climb, setClimb] = useState({ available: false, climbing: false, action: 'climbUp' })
   const [mission, setMission] = useState(null) // { objective, prompt, dialog, interaction, caption, choice } dari Chapter1Story
   const [notices, setNotices] = useState([]) // [{ id, text, icon }]
@@ -192,7 +193,7 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade', initial
     setMission(null)
     setNotices([])
     setClimb({ available: false, climbing: false, action: 'climbUp' })
-    setToast(false)
+    setLevelTitle('gone')
     setStatus('loading')
     const scene = gameRef.current.scene.getScene(SCENE_KEY)
     scene.scene.resume()
@@ -205,10 +206,13 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade', initial
   }, [])
 
   useEffect(() => {
-    if (status !== 'ready') return undefined
-    const id = window.setTimeout(() => setToast(false), CHAPTER_TOAST_MS)
+    if (status !== 'ready' || blocked || menuOpen || levelTitle === 'gone') return undefined
+    const id = window.setTimeout(
+      () => setLevelTitle(levelTitle === 'shown' ? 'leaving' : 'gone'),
+      levelTitle === 'shown' ? LEVEL_TITLE_MS : LEVEL_TITLE_FADE_MS,
+    )
     return () => window.clearTimeout(id)
-  }, [status])
+  }, [status, blocked, menuOpen, levelTitle])
 
   useEffect(() => {
     if (hint !== 'leaving') return undefined
@@ -238,6 +242,7 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade', initial
       className={`ch-screen ch-screen--${entrance}${blocked ? ' is-blocked' : ''}`}
       aria-labelledby="game-title"
     >
+      <h2 id="game-title" className="sr-only">Level 1 · Kampung Nelayan</h2>
       <div
         ref={container}
         tabIndex={0}
@@ -262,26 +267,42 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade', initial
 
       <div className={`ch-hud${status === 'ready' ? ' is-live' : ''}`} hidden={mission?.cinematic || Boolean(completed)} inert={blocked || menuOpen}>
         <header className="ch-top">
-          <h2 id="game-title" className="ch-level">
-            <span className="ch-level-kicker">Level 1</span>
-            <span className="ch-level-name">Kampung Nelayan</span>
-          </h2>
-          <div className="ch-hint-slot">
-            {status === 'ready' && climb.available && (
-              <p className="ch-hint" role="status">{touch
-                ? 'Tali: tahan tombol tali untuk naik/turun • Arah atau Lompat untuk lepas'
-                : 'Tali: ↑/↓ atau W/S untuk memanjat • A/D atau Space untuk lepas'}</p>
-            )}
-            {status === 'ready' && !climb.available && hint !== 'gone' && (
-              <p className={`ch-hint${hint === 'leaving' ? ' is-leaving' : ''}`}>{hintText}</p>
-            )}
-            {/* Setelah petunjuk kontrol hilang, slot yang sama menampilkan tujuan chapter. */}
-            {status === 'ready' && !climb.available && hint === 'gone' && (
-              <p className="ch-objective" role="status">
-                <span className="ch-objective-label">Tujuan</span> {mission?.objective ?? CHAPTER_ONE.objective}
-              </p>
-            )}
-          </div>
+          {status === 'ready' && levelTitle !== 'gone' && (
+            <div className={`ch-level${levelTitle === 'leaving' ? ' is-leaving' : ''}`} role="status">
+              <span className="ch-level-kicker">Level 1</span>
+              <span className="ch-level-name">Kampung Nelayan</span>
+            </div>
+          )}
+          {status === 'ready' && levelTitle === 'gone' && (
+            <div className="ch-guidance">
+              <div className="ch-hint-slot">
+                {climb.available && (
+                  <p className="ch-hint" role="status">{touch
+                    ? 'Tali: tahan tombol tali untuk naik/turun • Arah atau Lompat untuk lepas'
+                    : 'Tali: ↑/↓ atau W/S untuk memanjat • A/D atau Space untuk lepas'}</p>
+                )}
+                {!climb.available && hint !== 'gone' && (
+                  <p className={`ch-hint${hint === 'leaving' ? ' is-leaving' : ''}`}>{hintText}</p>
+                )}
+                {/* Setelah petunjuk kontrol hilang, slot yang sama menampilkan tujuan chapter. */}
+                {!climb.available && hint === 'gone' && (
+                  <p className="ch-objective" role="status">
+                    <span className="ch-objective-label">Tujuan</span> {mission?.objective ?? CHAPTER_ONE.objective}
+                  </p>
+                )}
+              </div>
+              {!mission?.dialog && mission?.prompt && (
+                <button
+                  type="button"
+                  className="ch-prompt"
+                  onPointerDown={(event) => event.preventDefault()}
+                  onClick={() => EventBus.emit('control', { action: 'interact', pressed: true })}
+                >
+                  {!touch && <kbd>E</kbd>}<span>{mission.prompt}</span>
+                </button>
+              )}
+            </div>
+          )}
           <button type="button" className="ch-back ch-burger" onClick={() => setMenuScene(gameRef.current.scene.getScene(SCENE_KEY))}
             aria-label="Buka menu jeda" aria-haspopup="dialog" aria-expanded={menuOpen} disabled={status !== 'ready'}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -291,15 +312,6 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade', initial
         </header>
 
         <PlayerStatus progress={progress} />
-
-        {/* Lepas popup setelah waktunya habis agar akhir dialog tidak memasangnya ulang. */}
-        {status === 'ready' && toast && !mission?.dialog && (
-          <div className="ch-toast" role="status">
-            <span className="ch-toast-kicker">{CHAPTER_ONE.kicker}</span>
-            <span className="ch-toast-title">{CHAPTER_ONE.title}</span>
-            <span className="ch-toast-objective">{CHAPTER_ONE.objective}</span>
-          </div>
-        )}
 
         {status === 'ready' && mission?.dialog && (
           <DialoguePanel
@@ -311,17 +323,6 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade', initial
             onContinue={() => EventBus.emit('control', { action: 'interact', pressed: true })}
           />
         )}
-        {status === 'ready' && !mission?.dialog && mission?.prompt && !toast && (
-          <button
-            type="button"
-            className="ch-prompt"
-            onPointerDown={(event) => event.preventDefault()}
-            onClick={() => EventBus.emit('control', { action: 'interact', pressed: true })}
-          >
-            {!touch && <kbd>E</kbd>}<span>{mission.prompt}</span>
-          </button>
-        )}
-
         {status === 'ready' && mission?.choice && (
           <div className="ch-choice" role="group" aria-label="Pilih jawaban Malin">
             <span className="ch-choice-title">Apa jawaban Malin?</span>

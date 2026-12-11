@@ -36,3 +36,23 @@ Tanah kini memakai jangkar tetap sejak awal permainan, dengan ruang untuk panel 
 Validasi browser: pada 1014×801, 1280×720, 800×360, dan 568×320, nilai scroll vertikal kamera identik sebelum, selama, dan sesudah percakapan, termasuk saat pembicara berganti. Popup intro Ibu dan Malin menggunakan komponen bersama; posisi tanah keduanya identik (478,8 px pada tinggi layar 630 px). Tombol Lanjut dan transisi Skip ke satu canvas gameplay berhasil. Build dan lint lulus.
 
 Penyesuaian posisi tanah: jangkar diturunkan dari 76% ke 82% tinggi layar agar bagian tanah di bawah lebih sedikit. Pada layar pendek, ruang bawah tetap 112 px. Panel memakai tinggi minimum 14% layar (88–120 px) agar tetap ringkas. Jangkar ini tetap sama saat dialog dibuka/ditutup dan dipakai bersama oleh intro serta gameplay.
+
+## Judul sementara dan status mobile — 11 Desember 2026
+
+Papan “Level 1 · Kampung Nelayan” kini hanya muncul saat masuk gameplay: tampil 2,8 detik, memudar selama 0,4 detik, lalu dilepas. Popup chapter terpisah dihapus agar judul tidak muncul dua kali. Judul tidak dipasang kembali saat dialog dibuka atau simpanan dimuat melalui menu jeda; nama area tetap tersedia bagi pembaca layar. Timer menunggu selama menu jeda atau penjaga orientasi aktif.
+
+Khusus perangkat dengan pointer utama sentuh (`pointer: coarse`), seluruh panel status Malin diperkecil 22% dari pojok kiri atas, termasuk potret, nama, indikator, dan bintang. Ukuran status desktop tetap seperti sebelumnya. Kontrol sentuh dan tampilan dunia tidak diubah.
+
+Validasi: build dan lint lulus; build masih memberi peringatan bundle JavaScript >500 kB. Chrome headless dengan emulasi mobile 800×360 dan desktop 1280×720 memverifikasi satu judul pembuka, judul hilang otomatis, label aksesibilitas tetap tersedia, dan membuka dialog tidak memunculkan judul kembali. Lebar panel mobile 162,24 px dari ukuran layout 208 px (skala 0,78); desktop tetap 305 px tanpa transformasi. Bukti visual: `docs/screenshots/chapter1-hud-mobile-compact.png`. Belum diuji pada perangkat fisik.
+
+Penyesuaian lanjutan: petunjuk kontrol/tujuan dan tombol interaksi kini baru muncul setelah judul selesai memudar. Keduanya disusun dalam satu kelompok di tengah atas, dimulai dari margin aman atas, sehingga ruang judul terisi kembali. Jarak tombol mengikuti tinggi petunjuk, termasuk saat teks membungkus. Ukuran potret dan indikator mengikuti penyesuaian sebelumnya.
+
+Validasi lanjutan: build, lint, dan `git diff --check` lulus. Emulasi Chrome 568×320, 800×360, dan 1280×720 memastikan kelompok petunjuk tidak muncul bersamaan dengan judul; setelah judul hilang, petunjuk berada kurang dari 25 px dari atas layar dan tombol interaksi berada di bawahnya tanpa tumpang tindih. Membuka dialog tidak memunculkan kembali judul. Belum diuji pada perangkat fisik.
+
+## Jarak potret dan teks — 12 Desember 2026
+
+Ruang kiri panel kini mengikuti ukuran penuh potret ditambah jarak 8 px. Ukuran potret dan offsetnya menggunakan variabel CSS yang sama, termasuk pada layar sempit, sehingga nama, label Nyawa/Kebaikan, dan bar berada di kanan potret. Lebar keseluruhan panel serta skala mobile tetap.
+
+Papan latar nama diperpanjang ke kiri hanya sampai titik tengah horizontal potret menggunakan margin negatif dan padding pengganti yang sama besar. Ujung kiri papan tersembunyi di belakang potret. Teks Malin dan indikator tetap di posisi sebelumnya; potret berada di depan papan.
+
+Validasi: build, lint, dan `git diff --check` lulus. Emulasi Chrome pada 568×320, 800×360, 1280×720, dan 1533×600 memverifikasi tepi kanan potret tidak menyentuh nama atau kedua label indikator, serta teks indikator tidak melampaui lebar panel. Belum diuji di perangkat fisik.

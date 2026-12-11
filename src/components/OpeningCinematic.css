@@ -9,6 +9,7 @@
   --oc-night: #071c27;
   --oc-pop: cubic-bezier(0.2, 1.4, 0.4, 1);
   --bar: clamp(16px, 7.5vh, 84px);
+  --oc-narration-gap: 24px;
 
   container-type: size;
   position: absolute;
@@ -253,24 +254,6 @@
   from { opacity: 0; transform: translateY(10px); filter: blur(4px); }
 }
 
-.oc-next {
-  align-self: flex-end;
-  padding: 0.3em 1em;
-  border: 2px solid rgb(255 255 255 / 0.75);
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.12);
-  color: #fff;
-  font-family: var(--oc-font);
-  font-size: 0.95rem;
-  font-weight: 600;
-  cursor: pointer;
-  animation: oc-fade 0.6s ease 1.4s both;
-  transition: background 0.2s ease, transform 0.2s var(--oc-pop);
-}
-
-.oc-next:hover { background: rgb(255 255 255 / 0.28); transform: translateX(3px); }
-.oc-next:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-
 /* Narasi memudar sendiri setelah waktu baca (--hold), tidak menumpuk sampai cue berikutnya. */
 .oc-narration {
   animation: oc-narration-out 0.7s ease var(--hold, 6s) forwards;
@@ -321,19 +304,24 @@
   .oc-narration-text { font-size: clamp(0.95rem, 0.7rem + 1vw, 1.2rem); }
 }
 
+/* HP/tablet: letterbox mengikuti tinggi layar, bukan bilah tipis 12 px.
+   Kamera dan transisi ke framing gameplay tetap memakai jangkar yang sama. */
+@media (pointer: coarse) {
+  .oc {
+    --bar: clamp(28px, 10cqh, 64px);
+    --oc-narration-gap: 8px;
+  }
+}
+
 /* Narasi kampung di layar pendek berada di atas karakter. Percakapan tetap memakai
    DialoguePanel di bawah; shot teluk/dermaga memakai posisi narasi semula. */
 @media (pointer: coarse), (orientation: landscape) and (max-height: 520px) {
   .oc[data-village='true'] .oc-narration-slot {
-    top: calc(var(--bar) + max(24px, env(safe-area-inset-top)));
+    top: calc(var(--bar) + max(var(--oc-narration-gap), env(safe-area-inset-top)));
     bottom: auto;
     left: 50%;
     width: min(720px, 90vw);
     transform: translateX(-50%);
-  }
-  .oc[data-village='true'] .oc-skip {
-    top: auto;
-    bottom: max(12px, env(safe-area-inset-bottom));
   }
 }
 

@@ -945,6 +945,7 @@
   font-weight: 700;
   text-shadow: 1px 2px 0 #6a260c;
 }
+.ch-level.is-leaving { animation: ch-hint-out 0.4s ease forwards; }
 .ch-level-name {
   color: #fff5bc;
   font-size: clamp(15px, 3.2cqw, 34px);
@@ -967,14 +968,30 @@
 }
 .ch-level::before { left: -0.85em; top: 0.15em; rotate: 25deg; }
 .ch-level::after { right: -0.85em; top: 0.15em; rotate: -110deg; }
-.ch-hint-slot {
+.ch-guidance {
   position: absolute;
-  top: clamp(72px, 13cqh, 100px);
+  top: 0;
   left: 50%;
   translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65em;
+  width: min(43cqw, 30em);
+}
+.ch-guidance .ch-hint-slot {
+  position: static;
+  translate: none;
   width: min(43cqw, 38em);
   max-width: none;
   font-size: 0.75em;
+}
+.ch-guidance .ch-prompt {
+  position: static;
+  translate: none;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
 }
 .ch-hint, .ch-objective { padding: 0.35em 0.8em; border-width: 1px; background: #fff2c9e8; }
 .ch-burger {
@@ -998,11 +1015,14 @@
 }
 
 .ch-player-status {
+  --portrait-size: clamp(63px, 8.7cqw, 106px);
+  --portrait-space: calc(var(--portrait-size) + 8px);
+  --name-overlap: calc(var(--portrait-size) / 2 + 8px);
   position: absolute;
   top: var(--safe-t);
   left: var(--safe-l);
   width: clamp(170px, 26cqw, 305px);
-  padding: 0 0 0 clamp(51px, 6.9cqw, 84px);
+  padding: 0 0 0 var(--portrait-space);
   box-sizing: border-box;
   font-size: clamp(10px, 1.6cqw, 17px);
   filter: drop-shadow(0 3px 2px #2a140f55);
@@ -1011,7 +1031,8 @@
 .ch-player-name {
   position: relative;
   display: block;
-  padding: 0.22em 0.8em 0.25em 0.5em;
+  margin-left: calc(-1 * var(--name-overlap));
+  padding: 0.22em 0.8em 0.25em calc(var(--name-overlap) + 0.5em);
   border: 3px solid var(--ui-outline);
   border-radius: 0.2em 0.65em 0.5em 0.2em;
   background: linear-gradient(#fff8ce, #ffec9a);
@@ -1026,9 +1047,10 @@
   position: absolute;
   z-index: 2;
   top: -0.15em;
-  left: calc(-1 * clamp(51px, 6.9cqw, 84px));
-  width: clamp(63px, 8.7cqw, 106px);
-  height: clamp(63px, 8.7cqw, 106px);
+  left: calc(-1 * var(--portrait-space));
+  box-sizing: border-box;
+  width: var(--portrait-size);
+  height: var(--portrait-size);
   overflow: hidden;
   border: 3px solid var(--ui-outline);
   border-radius: 50%;
@@ -1068,7 +1090,7 @@
   .ch-level { padding: 0.65em 0.8em 0.4em; }
   .ch-level-name { font-size: clamp(14px, 3cqw, 24px); }
   .ch-level-kicker { font-size: 0.95em; }
-  .ch-hint-slot { top: 66px; font-size: 0.7em; }
+  .ch-guidance .ch-hint-slot { font-size: 0.7em; }
   .ch-player-meter-label { font-size: 0.7em; }
   .ch-prompt { top: 98px; }
   .ch-toast { top: 112px; }
@@ -1079,7 +1101,18 @@
 }
 
 @media (max-width: 700px) {
-  .ch-player-status { width: 27cqw; padding-left: 48px; font-size: 10px; }
-  .ch-player-portrait { left: -48px; width: 60px; height: 60px; }
+  .ch-player-status { --portrait-size: 60px; width: 27cqw; font-size: 10px; }
   .ch-player-name { font-size: 1.5em; }
+}
+
+/* Ringkas seluruh panel di HP/tablet; jangkar safe-area dan ukuran desktop tetap. */
+@media (pointer: coarse) {
+  .ch-player-status {
+    transform: scale(0.78);
+    transform-origin: top left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ch-level.is-leaving { animation-duration: 0.01ms; }
 }

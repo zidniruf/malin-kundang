@@ -89,7 +89,7 @@ function Particles() {
   )
 }
 
-function Narration({ cue, onNext }) {
+function Narration({ cue }) {
   const words = NARRATION[cue].split(' ')
   return (
     <div className="oc-narration" key={cue} style={{ '--hold': `${readSeconds(words.length)}s` }}>
@@ -98,9 +98,6 @@ function Narration({ cue, onNext }) {
           <span key={i} className="oc-word" style={{ '--w': i }}>{word} </span>
         ))}
       </p>
-      <button type="button" className="oc-next" onClick={onNext}>
-        Lanjut <span aria-hidden="true">›</span>
-      </button>
     </div>
   )
 }
@@ -298,7 +295,7 @@ export default function OpeningCinematic({ sceneRef, startState, onPlay }) {
       <div className="oc-dim" aria-hidden="true" />
 
       <div className="oc-narration-slot" aria-live="polite">
-        {NARRATION[cue] && <Narration cue={cue} onNext={nextLine} />}
+        {NARRATION[cue] && <Narration cue={cue} />}
       </div>
 
       {DIALOGUE[cue] && (
