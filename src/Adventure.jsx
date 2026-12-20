@@ -4,6 +4,7 @@ import { releaseLandscape, tryLockLandscape } from './components/useDeviceProfil
 import PhaserGame from './PhaserGame'
 import { readDevSection } from './game/chapter1/chapter1State'
 import useBackgroundAudio from './audio/useBackgroundAudio'
+import { readDevChapterTwoSave } from './game/chapter2/state'
 
 // Alur: Main Menu → cinematic (berlanjut di dalam MainMenu) → gameplay Chapter 1, tanpa menu di antaranya.
 // Serah terima tanpa potongan:
@@ -14,9 +15,9 @@ import useBackgroundAudio from './audio/useBackgroundAudio'
 // Mode dev `?bagian=...`: langsung ke gameplay tanpa menu dan intro.
 function Adventure() {
   useBackgroundAudio()
-  const [stage, setStage] = useState(() => (readDevSection() ? 'game' : 'menu'))
+  const [stage, setStage] = useState(() => (readDevSection() || readDevChapterTwoSave() ? 'game' : 'menu'))
   const [entrance, setEntrance] = useState('fade')
-  const [initialSave, setInitialSave] = useState(null)
+  const [initialSave, setInitialSave] = useState(readDevChapterTwoSave)
 
   return (
     <>

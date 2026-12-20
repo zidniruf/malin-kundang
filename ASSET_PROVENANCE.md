@@ -291,3 +291,30 @@ Potret Ibu menjadi referensi gaya; sprite penjual ikan, nelayan, dan kapten yang
 sudah ada menjadi referensi identitas/pakaian. Prompt final lengkap dan pemakaian
 dicatat di `docs/dialogue-portraits-climb.md`. PNG hasil generator disalin ke
 workspace; aset NPC di peta tidak diubah.
+
+## Aset Chapter 2 (18 Desember 2026)
+
+Dibuat oleh pemilik proyek dengan alat generator gambar AI (nama alat belum dikonfirmasi) memakai prompt bertahap
+di `docs/chapter2-asset-prompts/`, dengan referensi kapal, Malin, dan kapten dari Chapter 1. Dimodifikasi
+hanya dengan konversi ke WebP dan penamaan ulang. Status lisensi belum diverifikasi.
+
+| File di `public/assets/chapter-2/` | Isi | Dipakai oleh |
+| --- | --- | --- |
+| `cin-leave-village.webp`, `cin-deck-shawl.webp` | Dua ilustrasi intro | `intro.js` |
+| `sail-sea.webp`, `sail-bow.webp` | Laut dan langit; haluan kapal (transparan) | `sailing.js` |
+| `rock-0.webp` … `rock-2.webp` | Tiga karang | `sailing.js` |
+| `malin-helm.webp`, `sail-bow.webp` | Tidak dipakai lagi sejak tampilan roda kemudi (sisa versi lama) | - |
+| `h-kapal-depan.webp`, `h-layar.webp` | Geladak dari belakang roda dan layar (kanvas 2400×1600) | `sailing.js` |
+| `h-roda.webp` | Roda kemudi yang berputar (900×900) | `sailing.js` |
+| `h-tangan-{kiri,kanan}-{tangan,lengan}.webp` | Tangan Malin, dua ruas per sisi (sendi pergelangan); sumber `art-source/chapter-2/hands/`, dipecah oleh `art-source/tools/build_malin_hand_rig.py` | `sailing.js` |
+| `fx-ombak-{0,1,2}.webp`, `fx-riak-{kiri,kanan}.webp` | Puncak ombak yang mengalir ke arah kapal dan percikan di sisi lambung; sumber `art-source/chapter-2/fx/` (dipangkas, riak 50%) | `sailing.js` |
+| `cin-arrive-port.webp`, `cin-disembark.webp`, `stall-bg.webp`, `stall-mat.webp`, `ikan-ikat.webp`, `keranjang-ikan.webp`, `npc-pembeli-{ibu,licik,perahu}.png` | Pendaratan, lapak ikan asin, dan pembeli Babak B; sumber `art-source/chapter-2/jualan/` | `ChapterTwoScene.js` |
+| `fx-splash.webp` | Percikan saat menabrak karang | `sailing.js` |
+
+Elemen opsional di folder unduhan (langit subuh dan sore, laut ubin, pantai kampung, riak kapal, gambar
+referensi kapal) belum dimasukkan ke repository karena intro memakai ilustrasi penuh.
+
+## Chapter 2 — lapak sudut pandang Malin (20 Des 2026)
+- `public/assets/chapter-2/pov-stall-bg.webp`, `pov-stall-meja.webp`, `pov-stall-tangan.webp` dan `public/assets/chapter-2/pov-b-{ibu,pelaut,licik,anak,perahu}-{1,2}.webp` (gambar tunggal HD 1200×1800, prompt 25; menggantikan sprite sheet pov-pembeli-*): dibuat pengguna dari prompt `docs/chapter2-asset-prompts/24-pov-lapak.md` (AI-generated, dipasang apa adanya; PNG → WebP).
+- `public/assets/chapter-2/pov-g-{ibu,pelaut,licik,anak,perahu}-{masuk,bicara,pergi}.webp`: sprite sheet HD gerakan pembeli (frame 600×900), dibuat pengguna dari prompt `docs/chapter2-asset-prompts/26-pembeli-gerak.md` (AI-generated, PNG → WebP). Menggantikan gambar pov-b-*.
+- `public/assets/chapter-2/pov-lapak-t2|t3.webp`, `pov-camar`, `pov-kucing`, `pov-pejalan`, `pov-perahu-lewat.webp`: lapisan tahap lapak dan suasana dermaga, dibuat pengguna dari prompt `docs/chapter2-asset-prompts/27-lapak-bertahap.md` (AI-generated, PNG → WebP). Benda kecil `lapak-*.png` (timbangan, koin, papan harga, terasi, selendang) belum dipakai.

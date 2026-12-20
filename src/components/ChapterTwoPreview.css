@@ -1,0 +1,60 @@
+.ch-result-card.ch-result-card--chapter-two { width: min(860px, 100%); }
+.c2-preview { margin-top: 0.8rem; }
+.c2-preview-views { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin-bottom: 0.6rem; }
+.c2-preview-views button {
+  min-height: 44px; padding: 0.45rem 0.85rem; border: 1px solid #946b38;
+  border-radius: 0.6rem; background: #ffedbd; color: #543417; font: inherit; cursor: pointer;
+}
+.c2-preview-views button[aria-pressed="true"] { background: #754718; color: #fff5d8; }
+.c2-preview-views button:focus-visible { outline: 3px solid #17688a; outline-offset: 2px; }
+.c2-preview-figure { margin: 0; }
+.c2-stage {
+  position: relative; isolation: isolate; aspect-ratio: 16 / 9; overflow: hidden;
+  border: 2px solid #ad7b38; border-radius: 0.8rem; background: linear-gradient(#82cced, #e6f3e8 50%, #299ba4);
+}
+.c2-stage img { position: absolute; display: block; pointer-events: none; user-select: none; }
+.c2-sky, .c2-backdrop { inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.c2-sky { height: 73%; }
+.c2-ocean { left: 0; top: 20%; width: 100%; height: 90%; object-fit: fill; }
+.c2-vessel { position: absolute; inset: 0; animation: c2-float 6s ease-in-out infinite; }
+.c2-stage--storm .c2-vessel { animation-duration: 3s; }
+.c2-mast { left: 42%; bottom: 20%; width: 48%; }
+.c2-cabin { left: 2%; bottom: 20%; width: 34%; }
+.c2-helm { left: 37%; bottom: 20%; width: 10%; }
+.c2-railing { right: 2%; bottom: 20%; width: 30%; }
+.c2-crew { left: 53%; bottom: 18.8%; width: 24%; }
+.c2-deck { left: -1%; bottom: -5%; width: 102%; }
+.c2-preview-figure figcaption { margin-top: 0.45rem; font-size: 0.9em; line-height: 1.45; }
+.c2-preview .c2-preview-note { font-size: 0.8em; color: #745936; }
+@keyframes c2-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(0.7%); } }
+.c2-hold {
+  position: absolute; inset: -2%; overflow: hidden;
+  background: repeating-linear-gradient(0deg, #422d20 0 2px, transparent 2px 39px),
+    repeating-linear-gradient(90deg, #35271c 0 11px, transparent 11px 29%), #80583a;
+  animation: c2-hold-roll 7s ease-in-out infinite;
+}
+.c2-hold-beams { position: absolute; inset: 0 0 auto; height: 20%; background: repeating-linear-gradient(90deg, #4a3325 0 15px, transparent 15px 11%), #241b15; border-bottom: 8px solid #b0804a; }
+.c2-porthole { position: absolute; top: 31%; width: 10%; aspect-ratio: 1; border: 7px solid #c59a58; outline: 5px solid #35291f; border-radius: 50%; background: linear-gradient(140deg, #aedfe5 10%, #72bdcb 45%, #30a0ae 46%, #247a8a 75%); box-shadow: 0 6px 12px #1a110b66; }
+.c2-hold-floor { position: absolute; inset: 81% 0 0; border-top: 5px solid #d5a66a; background: repeating-linear-gradient(0deg, #4f3523 0 2px, #9e7044 2px 19px); }
+.c2-hold .c2-crew { left: 37%; bottom: 18.5%; width: 27%; z-index: 2; }
+.c2-hold-rack { position: absolute; left: 5%; bottom: 19%; width: 18%; height: 27%; border: 5px solid #cca26c; background: #291f1888; }
+.c2-hold-rack::after { content: ''; position: absolute; inset: 50% 0 auto; border-top: 4px solid #cca26c; }
+.c2-hold-rack span { position: absolute; inset: auto -20% 125%; color: #ffefcc; font-size: clamp(9px, 1.4vw, 14px); }
+.c2-hold-crate { bottom: 19%; width: 12%; z-index: 1; }
+.c2-hold-crate--0 { left: 28%; }
+.c2-hold-crate--1 { left: 59%; }
+.c2-hold-crate--2 { left: 82%; }
+.c2-hold--storm { animation: c2-hold-roll 2.8s ease-in-out infinite; filter: brightness(0.65) saturate(0.7); }
+.c2-hold--storm .c2-porthole { background: linear-gradient(#263948, #4a707c); }
+.c2-hold--storm .c2-hold-crate { animation: c2-cargo-slide 2.8s ease-in-out infinite; }
+.c2-hold--storm .c2-hold-crate--1 { animation-delay: -0.7s; }
+.c2-hold--storm .c2-hold-crate--2 { animation-delay: -1.3s; }
+.c2-hold-crate.is-scattered { transform: rotate(-9deg) translateX(10%); }
+@keyframes c2-hold-roll { 0%, 100% { transform: rotate(-0.7deg); } 50% { transform: rotate(0.7deg); } }
+@keyframes c2-cargo-slide { 0%, 100% { transform: translateX(-65%) rotate(-5deg); } 50% { transform: translateX(65%) rotate(5deg); } }
+@media (prefers-reduced-motion: reduce) { .c2-hold, .c2-hold--storm, .c2-hold--storm .c2-hold-crate { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .c2-vessel { animation: none; } }
+@media (max-height: 500px) {
+  .c2-stage { max-width: 540px; margin-inline: auto; }
+  .c2-preview { margin-top: 0.4rem; }
+}

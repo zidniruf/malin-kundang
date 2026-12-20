@@ -1,10 +1,12 @@
 import { createChapter1State } from './chapter1State'
+import { validChapterTwoSave } from '../chapter2/state'
 
 const SAVE_KEY = 'malin-kundang.chapter1.save.v1'
 
 export function readSave() {
   try {
     const save = JSON.parse(localStorage.getItem(SAVE_KEY))
+    if (save?.chapter === 2) return validChapterTwoSave(save) ? save : null
     const defaults = createChapter1State()
     if (save?.version !== 1 || !Number.isFinite(save.savedAt)
       || !save.state || save.state.chapter1Completed
@@ -42,6 +44,7 @@ export function readSave() {
 }
 
 export function saveAvailability(scene) {
+  if (scene?.sys.settings.key === 'ChapterTwoScene') return scene.saveAvailability()
   if (!scene?.player || !scene.story) return 'Permainan belum siap disimpan.'
   if (scene.progress.get('health') === 0) return 'Tunggu hingga permainan dimulai ulang sebelum menyimpan.'
   const story = scene.story
@@ -57,6 +60,7 @@ export function saveAvailability(scene) {
 export function writeSave(scene) {
   const reason = saveAvailability(scene)
   if (reason) throw new Error(reason)
+  if (scene?.sys.settings.key === 'ChapterTwoScene') return scene.saveGame()
   const save = {
     version: 1,
     savedAt: Date.now(),

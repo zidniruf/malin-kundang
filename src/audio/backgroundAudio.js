@@ -15,6 +15,9 @@ const PROFILES = {
   home: { music: 0.5, wind: 0.1 },
   storm: { rain: 0.8, wind: 0.45 },
   departure: { music: 0.8, surf: 0.6, wind: 0.25, creak: 0.28 },
+  'chapter2-sea': { music: 0.65, surf: 0.5, wind: 0.2, creak: 0.25 },
+  'chapter2-storm': { rain: 0.75, wind: 0.55, surf: 0.6, creak: 0.35 },
+  'chapter2-port': { music: 0.65, surf: 0.3, wind: 0.1 },
   ending: { music: 0.5, surf: 0.3 },
   silent: {},
 }

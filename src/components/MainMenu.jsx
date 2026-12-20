@@ -8,6 +8,7 @@ import { tryLockLandscape } from './useDeviceProfile'
 import './MainMenu.css'
 import { preloadImage } from '../loading/preload'
 import { readSave } from '../game/chapter1/saveGame'
+import { STAGE_LABELS } from '../game/chapter2/state'
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 const INTRO_PHASES = ['loading', 'sky', 'reveal']
@@ -154,7 +155,7 @@ function SavedGamePanel({ saved, onLoad }) {
     </>
   )
   const state = saved.state
-  const mission = state.fishProvisionReceived ? 'Menuju kapal'
+  const mission = saved.chapter === 2 ? STAGE_LABELS[state.chapter2.stage] : state.fishProvisionReceived ? 'Menuju kapal'
     : state.stormNightPassed ? 'Berangkat dari kampung'
       : state.captainTalked ? 'Membantu di pelabuhan'
         : state.fishermanTalked ? 'Membantu nelayan'
@@ -164,7 +165,7 @@ function SavedGamePanel({ saved, onLoad }) {
     <>
       <p>Lanjutkan perjalanan Malin dari posisi dan misi yang terakhir kamu simpan.</p>
       <dl className="mm-save-summary">
-        <div><dt>Perjalanan</dt><dd>Chapter 1 · Hari {state.stormNightPassed ? 2 : 1}</dd></div>
+        <div><dt>Perjalanan</dt><dd>{saved.chapter === 2 ? 'Chapter 2 · Perjalanan Merantau' : `Chapter 1 · Hari ${state.stormNightPassed ? 2 : 1}`}</dd></div>
         <div><dt>Misi</dt><dd>{mission}</dd></div>
         <div><dt>Disimpan</dt><dd><time dateTime={new Date(saved.savedAt).toISOString()}>{new Date(saved.savedAt).toLocaleString('id-ID')}</time></dd></div>
       </dl>

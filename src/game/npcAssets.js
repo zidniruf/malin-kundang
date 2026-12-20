@@ -43,6 +43,9 @@ export const npcAssets = {
   buruh: sheet('npc-buruh-pelabuhan', 'npc/npc-buruh-pelabuhan.png', { walkFps: 5, actionFps: 3 }),
   penjual: sheet('npc-penjual-ikan', 'npc/npc-penjual-ikan.png', { walkFps: 5, actionFps: 3 }),
   // Kapten kapal dagang (8 Des 2026): baris 3 = bicara, menunjuk kapal, tangan di dada, tertawa.
+  pembeliIbu: sheet('npc-pembeli-ibu', 'npc/npc-pembeli-ibu.png', { walkFps: 6, actionFps: 3 }),
+  pembeliLicik: sheet('npc-pembeli-licik', 'npc/npc-pembeli-licik.png', { walkFps: 6, actionFps: 3 }),
+  pembeliPerahu: sheet('npc-pembeli-perahu', 'npc/npc-pembeli-perahu.png', { walkFps: 6, actionFps: 3 }),
   kapten: sheet('npc-kapten-kapal', 'npc/npc-kapten-kapal.png', { walkFps: 6, actionFps: 2 }),
 }
 

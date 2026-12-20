@@ -129,6 +129,9 @@ const INTERACTIONS = {
   deliver: { text: 'Serahkan', label: 'Serahkan keranjang ikan', icon: <BasketIcon deliver /> },
   repair: { text: 'Perbaiki', label: 'Perbaiki jaring', icon: <RepairIcon /> },
   load: { text: 'Muat', label: 'Muat karung ke kapal', icon: <BasketIcon deliver /> },
+  secure: { text: 'Ikat', label: 'Ikat muatan kapal', icon: <RepairIcon /> },
+  store: { text: 'Simpan', label: 'Letakkan peti di penyimpanan', icon: <BasketIcon deliver /> },
+  order: { text: 'Antar', label: 'Serahkan barang pesanan', icon: <BasketIcon deliver /> },
 }
 
 // Tata letak kanan: Lompat besar di pojok, Aksi di atasnya, dan tombol tali di
