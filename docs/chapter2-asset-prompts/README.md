@@ -35,6 +35,7 @@ jerami), bukan kapal besar berpagar balustrade seperti lukisan sementara `sail-b
 | 25 | [25-pembeli-hd.md](25-pembeli-hd.md) | Pembeli lapak: gambar tunggal HD 2 pose (terpasang) | Terpasang |
 | 26 | [26-pembeli-gerak.md](26-pembeli-gerak.md) | Pembeli lapak: sprite sheet HD berjalan masuk, bicara/transaksi, dan pergi | Terpasang |
 | 27 | [27-lapak-bertahap.md](27-lapak-bertahap.md) | Lapak bertambah ramai dalam 3 tahap: lapisan tambahan, benda kecil, suasana dermaga | Terpasang (lapisan + suasana) |
+| 28 | [28-cin-berangkat-tambahan.md](28-cin-berangkat-tambahan.md) | Cinematic kapal berangkat: kapal terpisah (04–06), gelombang depan, percik haluan, asap, ikan melompat | Sebagian terpasang (efek); kapal terpisah menunggu |
 
 **Versi berlapis (agar hidup):** lihat [hidup/README.md](hidup/README.md) dan [../chapter2-intro-hidup.md](../chapter2-intro-hidup.md).
 

@@ -140,18 +140,18 @@ const INTERACTIONS = {
 // Tombol tali satu untuk naik dan turun: arahnya dari `climb-state.action` (dipilih saat
 // mendekati tali, tetap sepanjang perjalanan, berbalik di ujung). key = aksi, sehingga
 // pergantian arah melepas input lama.
-export default function TouchControls({ onUse, canClimb = false, climbAction = 'climbUp', climbing = false, canInteract = false, interaction = null }) {
+export default function TouchControls({ onUse, canClimb = false, climbAction = 'climbUp', climbing = false, canInteract = false, interaction = null, steer = false }) {
   const interactionButton = INTERACTIONS[interaction] ?? INTERACTIONS.talk
   const descending = climbAction === 'climbDown'
   const climbText = descending ? 'Turun' : climbing ? 'Naik' : 'Panjat'
   const climbLabel = descending ? 'Turun tali' : climbing ? 'Naik tali' : 'Panjat tali'
   return (
-    <div className="ch-controls" aria-label="Kontrol sentuh">
+    <div className={`ch-controls${steer ? ' ch-controls--steer' : ''}`} aria-label="Kontrol sentuh">
       <div className="ch-controls-move">
         <ControlButton action="left" label="Bergerak ke kiri" className="ch-pad--arrow" onUse={onUse}><Arrow /></ControlButton>
         <ControlButton action="right" label="Bergerak ke kanan" className="ch-pad--arrow" onUse={onUse}><Arrow flip /></ControlButton>
       </div>
-      <div className="ch-controls-actions" role="group" aria-label="Aksi Malin">
+      {!steer && <div className="ch-controls-actions" role="group" aria-label="Aksi Malin">
         <ControlButton action="interact" label={interactionButton.label} title={canInteract ? interactionButton.label : 'Dekati warga atau barang untuk berinteraksi'} disabled={!canInteract} className="ch-pad--action ch-pad--talk" onUse={onUse}>
           {interactionButton.icon}
           <span className="ch-pad-text">{interactionButton.text}</span>
@@ -164,7 +164,7 @@ export default function TouchControls({ onUse, canClimb = false, climbAction = '
           <RopeIcon down={descending} />
           <span className="ch-pad-text">{climbText}</span>
         </ControlButton>
-      </div>
+      </div>}
     </div>
   )
 }

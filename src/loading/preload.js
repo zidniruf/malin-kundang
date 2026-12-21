@@ -97,3 +97,28 @@ export function startPreload() {
   })().finally(() => { running = null })
   return running
 }
+
+// Unduh aset Chapter 2 di latar belakang selama Chapter 1 dimainkan. Satu per satu dan hanya saat browser menganggur,
+// supaya tidak berebut jaringan/CPU dengan gameplay. Hasilnya masuk cache gambar yang sama dengan preloadAsset,
+// sehingga Chapter 2 tidak perlu mengunduh lagi. Urutan: yang dibutuhkan paling awal (intro) lebih dulu.
+const CHAPTER_TWO_FIRST = ['cin-leave-village-bg', 'cin-leave-ship', 'cin-deck-shawl', 'fx-sinar', 'fx-flare', 'ship-wake', 'fx-buih', 'fx-ombak-depan', 'fx-percik-haluan', 'fx-asap', 'fx-ikan-lompat', 'pov-camar']
+let chapterTwoPrefetch = null
+export function prefetchChapterTwo() {
+  if (chapterTwoPrefetch) return chapterTwoPrefetch
+  if (navigator.connection?.saveData) return Promise.resolve()
+  const idle = () => new Promise((resolve) => {
+    if (window.requestIdleCallback) window.requestIdleCallback(() => resolve(), { timeout: 1500 })
+    else window.setTimeout(resolve, 200)
+  })
+  chapterTwoPrefetch = (async () => {
+    const { CHAPTER_TWO_ASSETS } = await import('../game/chapter2/assets')
+    const names = Object.keys(CHAPTER_TWO_ASSETS)
+    const ordered = [...CHAPTER_TWO_FIRST.filter((name) => names.includes(name)), ...names.filter((name) => !CHAPTER_TWO_FIRST.includes(name))]
+    for (const name of ordered) {
+      if (document.hidden) await new Promise((resolve) => document.addEventListener('visibilitychange', resolve, { once: true }))
+      await idle()
+      await preloadImage(CHAPTER_TWO_ASSETS[name])
+    }
+  })().catch(() => { chapterTwoPrefetch = null })
+  return chapterTwoPrefetch
+}

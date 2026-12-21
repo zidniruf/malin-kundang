@@ -78,14 +78,60 @@ const FOAM_COUNT = 44
 const FOAM_DRIFT = 0.45 // buih hanya bergeser sebagian dari belokan, supaya laut tidak terasa terus berputar
 const RAIN_COUNT = 70
 
+// Kotak karang di layar (kanvas gambar) pada waktu `t` untuk karang yang muncul di `born`; null bila belum/tak terlihat.
+// Sama dengan pathPoint di bawah, ditulis di sini karena jadwal dibangun saat modul dimuat.
+const ROCK_W = 512
+const ROCK_H = 400
+const rockBox = (lane, born, t) => {
+  const z = (t - born) / SAIL.approach
+  if (!(z > 0.15 && z < SAIL.hitZ)) return null
+  const s = 0.05 + 0.8 * z ** 1.6
+  return {
+    x: IMAGE.w / 2 + lane * (60 + 560 * z),
+    y: IMAGE.horizon + (IMAGE.seaBottom - IMAGE.horizon) * z ** 1.5,
+    w: ROCK_W * ROCK_SCALE * s, h: ROCK_H * ROCK_SCALE * s,
+  }
+}
+// Jumlah momen (tiap 100 ms) saat karang baru tampak bertumpuk dengan karang yang sudah dijadwalkan.
+const clashCount = (rocks, lane, born) => {
+  let n = 0
+  for (let t = born; t < born + SAIL.approach * SAIL.hitZ; t += 100) {
+    const a = rockBox(lane, born, t)
+    if (!a) continue
+    for (const rock of rocks) {
+      const b = rockBox(rock.lane, rock.t, t)
+      if (b && Math.abs(a.x - b.x) < 1.15 * (a.w + b.w) / 2 && Math.abs(a.y - b.y) < (a.h + b.h) / 2) { n++; break }
+    }
+  }
+  return n
+}
+const LANE_LIMIT = 1.25 // jalur terjauh yang masih bisa dijangkau kemudi
+const PAIR_PAUSE = 400 // jeda tambahan sebelum pasangan karang, supaya tidak menyusul karang di depannya
+const LANE_SHIFTS = Array.from({ length: 101 }, (_, i) => (i - 50) * 0.05).sort((x, y) => Math.abs(x) - Math.abs(y))
+
+// Jadwal deterministik. Jalur dipilih yang paling dekat dengan pola sinus tetapi tidak menumpuk dengan karang lain di layar.
 function buildSchedule() {
   const rocks = []
   const practiceLanes = [0.8, -0.8, 0.6]
-  for (let k = 0, t = SAIL.firstAt; t < SAIL_DURATION - SAIL.approach * SAIL.hitZ; k++, t += k <= SAIL.practice ? SAIL.practiceEvery : SAIL.every) {
-    const lane = k < SAIL.practice ? practiceLanes[k] : Math.sin(k * 2.399) * 0.9
+  for (let k = 0, t = SAIL.firstAt; t < SAIL_DURATION - SAIL.approach * SAIL.hitZ; k++, t += k <= SAIL.practice ? SAIL.practiceEvery : SAIL.every + (k % 3 === 2 && k >= SAIL.practice ? PAIR_PAUSE : 0)) {
+    if (k < SAIL.practice) { rocks.push({ id: rocks.length, t, lane: practiceLanes[k], kind: k % 3 }); continue }
+    const base = Math.sin(k * 2.399) * 0.9
+    const pair = k % 3 === 2 // setiap karang ketiga berpasangan dengan celah ±0,5 jalur supaya selalu ada jalan
+    let best = null
+    for (const shift of LANE_SHIFTS) {
+      const lane = Math.max(-LANE_LIMIT, Math.min(LANE_LIMIT, base + shift))
+      let score = clashCount(rocks, lane, t)
+      if (pair) {
+        const partner = lane + (lane > 0 ? -1.1 : 1.1)
+        if (Math.abs(partner) > LANE_LIMIT + 0.1) continue
+        score += clashCount([...rocks, { t, lane }], partner, t)
+      }
+      if (!best || score < best.score) best = { score, lane }
+      if (score === 0) break
+    }
+    const lane = best ? best.lane : base
     rocks.push({ id: rocks.length, t, lane, kind: k % 3 })
-    // Setelah latihan, setiap karang ketiga muncul berpasangan dengan celah ±0,5 jalur supaya selalu ada jalan.
-    if (k >= SAIL.practice && k % 3 === 2) rocks.push({ id: rocks.length, t, lane: lane + (lane > 0 ? -1.1 : 1.1), kind: (k + 1) % 3 })
+    if (pair) rocks.push({ id: rocks.length, t, lane: lane + (lane > 0 ? -1.1 : 1.1), kind: (k + 1) % 3 })
   }
   return rocks
 }

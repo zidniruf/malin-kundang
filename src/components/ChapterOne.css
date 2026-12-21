@@ -1137,3 +1137,12 @@
   .ch-notices { top: max(220px, 28cqh); max-width: min(32cqw, 420px); }
   .ch-notice { font-size: clamp(17px, 1.2cqw, 21px); line-height: 1.4; }
 }
+
+/* Mobile (layar sentuh): tujuan lebih terbaca, panah lebih besar, panah kanan sedikit lebih ke kanan. */
+@media (pointer: coarse) {
+  .ch-guidance .ch-hint-slot { width: min(46cqw, 30em); font-size: 0.98em; }
+  .ch-objective { font-size: 0.95em; line-height: 1.25; }
+  .ch-controls { --size: clamp(58px, var(--gh) * 0.17, 90px); }
+  .ch-controls-move { gap: calc(var(--size) * 0.55); }
+  .ch-controls--steer .ch-controls-move { width: 100%; justify-content: space-between; margin-bottom: 0; }
+}

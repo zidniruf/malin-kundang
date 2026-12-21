@@ -42,6 +42,9 @@ const BUYER_SHEETS = {
 const AMBIENT_SHEETS = {
   'pov-camar': { frameWidth: 400, frameHeight: 400 },
   'pov-kucing': { frameWidth: 400, frameHeight: 400 },
+  'fx-percik-haluan': { frameWidth: 512, frameHeight: 512 },
+  'fx-asap': { frameWidth: 256, frameHeight: 256 },
+  'fx-ikan-lompat': { frameWidth: 400, frameHeight: 400 },
 }
 const BUYER_SHEET_OF = { walk: 'masuk', idle: 'bicara', talk: 'bicara', trade: 'bicara', away: 'pergi' }
 
@@ -116,7 +119,7 @@ export default class ChapterTwoScene extends Phaser.Scene {
     }
     this.load.on('loaderror', onError)
     this.load.once('complete', () => this.load.off('loaderror', onError))
-    for (const name of ['sail-sea', 'rock-0', 'rock-1', 'rock-2', 'fx-splash', 'h-kapal-depan', 'h-layar', 'h-roda', 'fx-ombak-0', 'fx-ombak-1', 'fx-ombak-2', 'fx-riak-kiri', 'fx-riak-kanan', 'h-tangan-kiri-tangan', 'h-tangan-kiri-lengan', 'h-tangan-kanan-tangan', 'h-tangan-kanan-lengan', 'cin-leave-village', 'cin-deck-shawl', 'cin-arrive-port', 'cin-disembark', 'stall-bg', 'ikan-ikat', 'keranjang-ikan', 'pov-stall-bg', 'pov-stall-meja', 'pov-stall-tangan', 'pov-lapak-t2', 'pov-lapak-t3']) preloadAsset(this, `c2-${name}`, CHAPTER_TWO_ASSETS[name])
+    for (const name of ['sail-sea', 'rock-0', 'rock-1', 'rock-2', 'fx-splash', 'h-kapal-depan', 'h-layar', 'h-roda', 'fx-ombak-0', 'fx-ombak-1', 'fx-ombak-2', 'fx-riak-kiri', 'fx-riak-kanan', 'h-tangan-kiri-tangan', 'h-tangan-kiri-lengan', 'h-tangan-kanan-tangan', 'h-tangan-kanan-lengan', 'cin-leave-village-bg', 'cin-leave-ship', 'cin-deck-shawl', 'cin-arrive-port', 'cin-disembark', 'pov-stall-bg', 'pov-stall-meja', 'pov-stall-tangan', 'pov-lapak-t2', 'pov-lapak-t3', 'fx-sinar', 'fx-flare', 'ship-wake', 'fx-buih', 'fx-ombak-depan']) preloadAsset(this, `c2-${name}`, CHAPTER_TWO_ASSETS[name])
     preloadAsset(this, malinAsset.key, malinAsset.url, malinAsset)
     for (const asset of SPRITE_NPCS()) preloadAsset(this, asset.key, asset.url, asset)
     for (const [name, frame] of Object.entries(AMBIENT_SHEETS)) preloadAsset(this, `c2-${name}`, CHAPTER_TWO_ASSETS[name], frame)
@@ -133,6 +136,8 @@ export default class ChapterTwoScene extends Phaser.Scene {
       if (!this.anims.exists(key)) this.anims.create({ key, frames: frames.map(frame => ({ key: texture, frame })), frameRate: fps, repeat: -1, ...extra })
     }
     loop('pov-camar', 'c2-pov-camar', [0, 1, 2, 3, 4, 5, 6, 7], 8)
+    loop('intro-percik', 'c2-fx-percik-haluan', [0, 1, 2, 3], 6)
+    loop('intro-asap', 'c2-fx-asap', [0, 1, 2, 3, 4, 5], 5)
     loop('pov-kucing-duduk', 'c2-pov-kucing', [0, 1, 2, 3], 3, { yoyo: true })
     loop('pov-kucing-diam', 'c2-pov-kucing', [0], 1)
     for (const n of BUYER_IDS) {
@@ -157,6 +162,8 @@ export default class ChapterTwoScene extends Phaser.Scene {
     this.controls = new PlayerControls(this)
     this.choiceHandler = index => this.choose(index)
     EventBus.on('chapter2-choice', this.choiceHandler)
+    this.skipHandler = () => this.skipCinematic()
+    EventBus.on('chapter2-skip', this.skipHandler)
     this.fit = () => {
       const camera = this.cameras.main
       if (isSailStage(this.state.chapter2.stage)) {
@@ -177,6 +184,7 @@ export default class ChapterTwoScene extends Phaser.Scene {
       this.narration?.stop()
       this.controls.destroy()
       EventBus.off('chapter2-choice', this.choiceHandler)
+      EventBus.off('chapter2-skip', this.skipHandler)
       this.scale.off('resize', this.fit)
     })
     this.buildEnvironment()
@@ -314,6 +322,7 @@ export default class ChapterTwoScene extends Phaser.Scene {
   }
 
   changeStage(stage, spawnX = this.player.x) {
+    this.skipping = false
     if (!['intro', 'crew'].includes(stage)) {
       this.narration?.stop()
       this.narration = null
@@ -521,6 +530,29 @@ export default class ChapterTwoScene extends Phaser.Scene {
     })
   }
 
+  // Tombol "Lewati" pada cinematic: kartu waktu, pembuka, perjalanan tenang, epilog muatan, dan tiba di pelabuhan.
+  skipCinematic() {
+    if (this.skipping || this.busy || !this.scene.isActive()) return
+    const c = this.state.chapter2
+    if (this.card) { this.card.clock = CARD_DURATION; return }
+    if (c.stage === 'intro') {
+      if (this.introPart === 1) { this.introClock = INTRO.leaveDuration; return }
+      this.skipping = true
+      this.introDialog = true
+      this.lines = []; this.afterDialog = null
+      this.startCrew()
+    } else if (c.stage === 'crew') {
+      this.cinematicClock = INTRO_DURATION
+    } else if (c.stage === 'aftermath' && this.epilogue) {
+      this.cinematicClock = EPILOGUE_DURATION
+    } else if (c.stage === 'landing') {
+      this.skipping = true
+      this.landingDialog = true
+      this.lines = []; this.afterDialog = null
+      this.leaveShip()
+    }
+  }
+
   isShipCinematic() {
     const c = this.state.chapter2
     return c.stage === 'crew' || (c.stage === 'intro' && !this.lines.length) || (c.stage === 'aftermath' && this.epilogue) || (c.stage === 'landing' && !this.lines.length)
@@ -551,8 +583,9 @@ export default class ChapterTwoScene extends Phaser.Scene {
     this.stall = {
       bg, ambient,
       counter: still('c2-pov-stall-meja'),
-      t2: still('c2-pov-lapak-t2'),
-      t3: still('c2-pov-lapak-t3'),
+      // Lapisan tambahan dibelah dua: irisan atas (atap, lampion, rak) selalu di atas layar, irisan bawah (meja) di bawah.
+      t2: [still('c2-pov-lapak-t2', [0.5, 0]), still('c2-pov-lapak-t2')],
+      t3: [still('c2-pov-lapak-t3', [0.5, 0]), still('c2-pov-lapak-t3')],
       hands: still('c2-pov-stall-tangan').setVisible(false),
       handsUp: 0,
     }
@@ -588,12 +621,19 @@ export default class ChapterTwoScene extends Phaser.Scene {
     const H = this.scale.height
     const sc = Math.max(W / 2400, H / 1600) // kanvas 2400×1600, menempel di dasar layar
     // Kanvas lebih tinggi dari layar. Tahap 1–2: dasar menempel di bawah layar (meja setinggi mungkin); tahap 3: sedikit turun supaya atap kain terlihat.
-    const base = H + Math.max(0, 1600 * sc - H) * ((this.state.chapter2.lapakLevel ?? 1) >= 3 ? 0.12 : 0)
+    const base = H // latar dan meja menempel di dasar layar
     view.bg.setPosition(W / 2, base).setScale(sc)
     view.counter.setPosition(W / 2, base).setScale(sc)
     const level = this.state.chapter2.lapakLevel ?? 1
-    view.t2.setPosition(W / 2, base).setScale(sc).setVisible(level >= 2)
-    view.t3.setPosition(W / 2, base).setScale(sc).setVisible(level >= 3)
+    // Kanvas lebih tinggi dari layar (selisih `cut`): pita tengah dibuang, jadi irisan atas dan bawah bertemu di tengah layar.
+    const cut = Math.max(0, 1600 * sc - H) / sc // piksel kanvas yang terpotong
+    const mid = 800
+    const place = ([top, bottom], visible) => {
+      top.setVisible(visible).setPosition(W / 2, 0).setScale(sc).setCrop(0, 0, 2400, mid - cut / 2)
+      bottom.setVisible(visible).setPosition(W / 2, H).setScale(sc).setCrop(0, mid + cut / 2, 2400, 1600 - mid - cut / 2)
+    }
+    place(view.t2, level >= 2)
+    place(view.t3, level >= 3)
     this.renderAmbient(sc, W, H, base)
     // Tangan terulur sebentar saat transaksi; naik dari bawah meja.
     const handScale = sc * 0.9
@@ -606,7 +646,9 @@ export default class ChapterTwoScene extends Phaser.Scene {
       const near = Phaser.Math.Easing.Sine.In(t)
       const feetY = Phaser.Math.Linear(690, 1440, near)
       const size = Phaser.Math.Linear(0.06, 0.96, near) * (buyer.asset.scale ?? 1) // frame 900 tinggi, tubuh ±870
-      buyer.sprite.setScale(size * sc).setPosition(W / 2, base - (1600 - feetY) * sc).setAlpha(Math.min(1, t * 6))
+      // Di layar sangat lebar `sc` mengikuti lebar dan pembeli menjulang sampai tertutup atap; batasi terhadap tinggi layar.
+      const scBuyer = Math.min(sc, (H / 1600) * 1.15)
+      buyer.sprite.setScale(size * scBuyer).setPosition(W / 2, base - (1600 - feetY) * sc).setAlpha(Math.min(1, t * 6))
       this.playBuyer(buyer)
     }
   }
@@ -906,17 +948,17 @@ export default class ChapterTwoScene extends Phaser.Scene {
     if (c.stage === 'intro') return 'Berlayar meninggalkan kampung…'
     if (c.stage === 'crew') return 'Berlayar menuju perantauan…'
     if (c.stage === 'sail' && this.sailPhase === 'practice') {
-      if (!this.drill.left && !this.drill.right) return 'Latihan kemudi: tekan ← atau → untuk membelokkan kapal ke kedua sisi'
-      return this.drill.left ? 'Latihan kemudi: sekarang belokkan kapal ke kanan →' : 'Latihan kemudi: sekarang belokkan kapal ke kiri ←'
+      if (!this.drill.left && !this.drill.right) return 'Latihan kemudi: belokkan kapal ke kiri dan kanan'
+      return this.drill.left ? 'Bagus! Sekarang belokkan ke kanan →' : 'Bagus! Sekarang belokkan ke kiri ←'
     }
-    if (c.stage === 'sail') return `Hindari karang: ← → untuk membelokkan kapal • ${Math.ceil((SAIL_DURATION - c.stormElapsed) / 1000)} detik lagi`
+    if (c.stage === 'sail') return `Hindari karang! ${Math.ceil((SAIL_DURATION - c.stormElapsed) / 1000)} detik lagi`
     if (c.stage === 'aftermath') return 'Badai berlalu…'
     if (c.stage === 'landing') return 'Tiba di perantauan…'
     if (c.stage === 'sell') {
       if (c.coinChoice) return 'Kembali ke lapak.'
       if (c.restocked) return 'Temui pelaut di dermaga.'
       if (c.buyerIndex >= 5) return 'Hari pertama selesai.'
-      return `Layani pembeli (${Math.min(5, c.buyerIndex + 1)}/5) • Stok ${c.stock} ikat • ${this.state.coins} koin`
+      return `Pembeli ${Math.min(5, c.buyerIndex + 1)}/5 • Stok ${c.stock} • ${this.state.coins} koin`
     }
     return 'Perjalanan Chapter 2 selesai.'
   }
@@ -934,6 +976,7 @@ export default class ChapterTwoScene extends Phaser.Scene {
             : 'Tiba-tiba, guntur menggelegar. Karang-karang muncul di depan haluan!'
         : this.epilogue ? 'Malin dan awak merapikan muatan bersama-sama hingga kapal tenang kembali. Tak lama, pelabuhan perantauan terlihat di kejauhan.'
         : this.state.chapter2.stage === 'landing' ? (this.shipClock < LANDING.switchAt ? 'Badai reda. Kapal merapat pelan di pelabuhan perantauan, dan untuk pertama kalinya Malin menjejakkan kaki di negeri orang.' : null) : null,
+      controls: this.state.chapter2.stage === 'sail' ? 'steer' : 'none',
       pov: isSailStage(this.state.chapter2.stage), objective: this.objective(), prompt: this.lines.length || this.choices ? null : this.target?.prompt,
       interaction: this.target?.interaction ?? 'talk', dialog: this.lines[0] ?? null,
       choice: this.choices?.map(c => c.text) ?? null, chapterTitle: STAGE_LABELS[this.state.chapter2.stage],
@@ -943,7 +986,7 @@ export default class ChapterTwoScene extends Phaser.Scene {
   }
 
   saveAvailability() {
-    if (isSailStage(this.state.chapter2.stage) && !isStallStage(this.state.chapter2.stage)) return 'Tunggu hingga pelayaran selesai sebelum menyimpan.'
+    if (['intro', 'landing'].includes(this.state.chapter2.stage) || this.epilogue) return 'Tunggu hingga adegan selesai sebelum menyimpan.'
     if (this.busy || this.card) return 'Tunggu hingga adegan selesai sebelum menyimpan.'
     if (this.lines.length || this.choices) return 'Selesaikan percakapan atau pilihan sebelum menyimpan.'
     return ''

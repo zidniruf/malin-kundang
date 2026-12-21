@@ -136,7 +136,7 @@ export const DIALOGUE = {
 export const CHAPTER_ONE = {
   kicker: 'Chapter 1',
   title: 'Kampung Nelayan',
-  objective: 'Bantu Ibu mengantarkan hasil tangkapan ke pasar.',
+  objective: 'Antar hasil tangkapan Ibu ke pasar.',
 }
 
 export const SKIP_FADE_MS = 500

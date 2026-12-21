@@ -55,16 +55,16 @@ const HOME_TALK = 95 // jarak Malin dari Ibu saat meminta izin
 const OBJECTIVES = {
   talk: () => 'Temui Ibu di depan rumah.',
   take: () => 'Ambil keranjang ikan di dekat Ibu.',
-  carry: () => 'Antarkan keranjang ikan ke penjual di pasar.',
-  fisher: () => 'Bantu nelayan di dermaga, di sebelah kanan pasar.',
-  floats: (s) => `Kumpulkan pelampung yang hanyut di dermaga (${s.floatsCollected}/${FLOATS.length}).`,
-  net: () => 'Kembali ke nelayan dan perbaiki jaringnya.',
+  carry: () => 'Antar keranjang ikan ke penjual di pasar.',
+  fisher: () => 'Bantu nelayan di dermaga sebelah kanan.',
+  floats: (s) => `Kumpulkan pelampung (${s.floatsCollected}/${FLOATS.length}).`,
+  net: () => 'Perbaiki jaring nelayan.',
   captain: () => 'Temui kapten kapal dagang di pelabuhan.',
-  sacks: (s) => `Naik titian dan masukkan karung ke palka kapal (${s.sacksLoaded}/${SACK_GOAL}).`,
-  home: () => 'Pulang ke rumah dan minta izin kepada Ibu.',
+  sacks: (s) => `Masukkan karung ke kapal (${s.sacksLoaded}/${SACK_GOAL}).`,
+  home: () => 'Pulang dan minta izin kepada Ibu.',
   night: () => 'Beristirahatlah. Kapal berangkat besok pagi.',
-  depart: () => 'Berangkat ke pasar lewat jalan kampung. Hati-hati, jalan rusak sesudah badai.',
-  board: () => 'Pergi ke pelabuhan dan temui Kapten untuk berangkat.',
+  depart: () => 'Ke pasar lewat jalan kampung. Awas jalan rusak!',
+  board: () => 'Temui Kapten di pelabuhan.',
 }
 const DIALOGS = {
   talk: [

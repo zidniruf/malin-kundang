@@ -15,6 +15,7 @@ import PlayerStatus from './components/PlayerStatus'
 import DialoguePanel from './components/DialoguePanel'
 import { createChapter1State } from './game/chapter1/chapter1State'
 import { pauseBackgroundAudio } from './audio/backgroundAudio'
+import { prefetchChapterTwo } from './loading/preload'
 import { useDeviceProfile } from './components/useDeviceProfile'
 import './components/ChapterOne.css'
 
@@ -189,6 +190,13 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade', initial
     }
   }, [blocked, menuOpen, status, chapter])
 
+  // Chapter 1 sudah siap dimainkan: unduh aset Chapter 2 pelan-pelan di latar belakang (jeda dulu agar tidak mengganggu awal gameplay).
+  useEffect(() => {
+    if (status !== 'ready' || chapter !== 1) return undefined
+    const timer = window.setTimeout(prefetchChapterTwo, 5000)
+    return () => window.clearTimeout(timer)
+  }, [status, chapter])
+
   useEffect(() => {
     if (status !== 'ready' || blocked || completed || chapterTwoCompleted || (mission?.cinematic && chapter !== 2)) return undefined
     const onKey = (event) => {
@@ -316,10 +324,12 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade', initial
         <p className={`ch-caption${mission.cinematic ? ' ch-caption--departure' : ''}`} role="status">{mission.caption}</p>
       )}
       {chapter === 2 && mission?.cinematic && status === 'ready' && (
-        <button type="button" className="ch-back c2-cinematic-pause" aria-label="Buka menu jeda"
-          disabled={blocked || menuOpen} onClick={() => setMenuScene(gameRef.current.scene.getScene('ChapterTwoScene'))}>
-          Jeda
-        </button>
+        <div className="c2-cinematic-actions">
+          <button type="button" className="ch-back" aria-label="Lewati adegan"
+            disabled={blocked || menuOpen} onClick={() => EventBus.emit('chapter2-skip')}>
+            Lewati
+          </button>
+        </div>
       )}
       {status !== 'ready' && (
         <div className="ch-status" role={error ? 'alert' : 'status'}>
@@ -418,7 +428,7 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade', initial
           </div>
         )}
 
-        {touch && status === 'ready' && !mission?.cinematic && !mission?.dialog && !mission?.choice && (
+        {touch && status === 'ready' && !mission?.cinematic && !mission?.dialog && !mission?.choice && mission?.controls !== 'none' && (
           <TouchControls
             onUse={dismissHint}
             canClimb={climb.available}
@@ -426,6 +436,7 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade', initial
             climbing={climb.climbing}
             canInteract={Boolean(mission?.prompt || mission?.dialog)}
             interaction={mission?.interaction}
+            steer={mission?.controls === 'steer'}
           />
         )}
       </div>

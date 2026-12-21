@@ -102,13 +102,13 @@ export function validChapterTwoSave(save) {
 }
 
 // Direct entry for development only; never exposed in the production menu.
-// `?chapter=2&tahap=landing|sell` langsung memulai tahap tersebut (arrival/work/trade lama dipetakan ke sell).
+// `?chapter=2&tahap=landing|sail|sell` langsung memulai tahap tersebut (arrival/work/trade lama dipetakan ke sell).
 export function readDevChapterTwoSave() {
   if (!import.meta.env.DEV || new URLSearchParams(window.location.search).get('chapter') !== '2') return null
   const previous = { ...createChapter1State(), inventory: ['selendang', 'bekalIkan'], coins: 0 }
   const state = createChapterTwoState(previous)
   const tahap = new URLSearchParams(window.location.search).get('tahap')
-  if (['landing', 'sell', 'arrival', 'work', 'trade'].includes(tahap)) state.chapter2.stage = tahap === 'landing' ? 'landing' : 'sell'
+  if (['landing', 'sell', 'arrival', 'work', 'trade', 'sail'].includes(tahap)) state.chapter2.stage = ['landing', 'sail'].includes(tahap) ? tahap : 'sell'
   const lapak = Number(new URLSearchParams(window.location.search).get('lapak'))
   if ([2, 3].includes(lapak)) state.chapter2.lapakLevel = lapak
   return { version: 1, chapter: 2, savedAt: Date.now(), state, player: { x: 520, y: 600, face: 1 } }

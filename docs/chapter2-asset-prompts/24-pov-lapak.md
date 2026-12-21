@@ -79,4 +79,4 @@ tidak ada tulisan.
 
 Prioritas bila waktu terbatas: a (latar) dan b (meja) dulu, lalu pembeli (d), lalu tangan (c).
 
-Sebelumnya: [23](23-pembeli.md) · Kembali ke [README](README.md)
+Kembali ke [README](README.md)
