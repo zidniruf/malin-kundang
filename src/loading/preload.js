@@ -98,27 +98,56 @@ export function startPreload() {
   return running
 }
 
-// Unduh aset Chapter 2 di latar belakang selama Chapter 1 dimainkan. Satu per satu dan hanya saat browser menganggur,
-// supaya tidak berebut jaringan/CPU dengan gameplay. Hasilnya masuk cache gambar yang sama dengan preloadAsset,
-// sehingga Chapter 2 tidak perlu mengunduh lagi. Urutan: yang dibutuhkan paling awal (intro) lebih dulu.
+// Unduhan latar belakang per chapter: Chapter 2 saat Chapter 1 dimainkan, Chapter 3 saat Chapter 2 dimainkan.
+// Satu per satu dan hanya saat browser menganggur, supaya tidak berebut jaringan/CPU dengan gameplay.
+// Gambar masuk cache gambar yang sama dengan preloadAsset; audio narasi dihangatkan di cache HTTP browser.
 const CHAPTER_TWO_FIRST = ['cin-leave-village-bg', 'cin-leave-ship', 'cin-deck-shawl', 'fx-sinar', 'fx-flare', 'ship-wake', 'fx-buih', 'fx-ombak-depan', 'fx-percik-haluan', 'fx-asap', 'fx-ikan-lompat', 'pov-camar']
-let chapterTwoPrefetch = null
-export function prefetchChapterTwo() {
-  if (chapterTwoPrefetch) return chapterTwoPrefetch
+const prefetches = {}
+
+const idle = () => new Promise((resolve) => {
+  if (window.requestIdleCallback) window.requestIdleCallback(() => resolve(), { timeout: 1500 })
+  else window.setTimeout(resolve, 200)
+})
+
+async function runPrefetch(images, audioUrls) {
+  const waitVisible = async () => {
+    if (document.hidden) await new Promise((resolve) => document.addEventListener('visibilitychange', resolve, { once: true }))
+  }
+  for (const url of images) {
+    await waitVisible()
+    await idle()
+    await preloadImage(url)
+  }
+  for (const url of audioUrls) {
+    await waitVisible()
+    await idle()
+    try { await (await fetch(url, { cache: 'force-cache' })).arrayBuffer() } catch { /* dimuat saat diputar */ }
+  }
+}
+
+function startPrefetch(name, load) {
+  if (prefetches[name]) return prefetches[name]
   if (navigator.connection?.saveData) return Promise.resolve()
-  const idle = () => new Promise((resolve) => {
-    if (window.requestIdleCallback) window.requestIdleCallback(() => resolve(), { timeout: 1500 })
-    else window.setTimeout(resolve, 200)
+  prefetches[name] = load().catch(() => { prefetches[name] = null })
+  return prefetches[name]
+}
+
+const narrationUrls = async (prefix) => {
+  const { NARRATION_ASSETS } = await import('../audio/narrationAssets')
+  return Object.entries(NARRATION_ASSETS).filter(([id]) => id.startsWith(prefix)).map(([, asset]) => asset.url)
+}
+
+export function prefetchChapterTwo() {
+  return startPrefetch('two', async () => {
+    const { CHAPTER_TWO_ASSETS, CHAPTER_TWO_PREFETCH } = await import('../game/chapter2/assets')
+    const ordered = [...CHAPTER_TWO_FIRST.filter((name) => CHAPTER_TWO_PREFETCH.includes(name)), ...CHAPTER_TWO_PREFETCH.filter((name) => !CHAPTER_TWO_FIRST.includes(name))]
+    await runPrefetch(ordered.map((name) => CHAPTER_TWO_ASSETS[name]), await narrationUrls('chapter2-'))
   })
-  chapterTwoPrefetch = (async () => {
-    const { CHAPTER_TWO_ASSETS } = await import('../game/chapter2/assets')
-    const names = Object.keys(CHAPTER_TWO_ASSETS)
-    const ordered = [...CHAPTER_TWO_FIRST.filter((name) => names.includes(name)), ...names.filter((name) => !CHAPTER_TWO_FIRST.includes(name))]
-    for (const name of ordered) {
-      if (document.hidden) await new Promise((resolve) => document.addEventListener('visibilitychange', resolve, { once: true }))
-      await idle()
-      await preloadImage(CHAPTER_TWO_ASSETS[name])
-    }
-  })().catch(() => { chapterTwoPrefetch = null })
-  return chapterTwoPrefetch
+}
+
+export function prefetchChapterThree() {
+  return startPrefetch('three', async () => {
+    const { CHAPTER_TWO_ASSETS, CHAPTER_THREE_PREFETCH } = await import('../game/chapter2/assets')
+    await runPrefetch(CHAPTER_THREE_PREFETCH.map((name) => CHAPTER_TWO_ASSETS[name]), await narrationUrls('chapter3-'))
+  })
 }

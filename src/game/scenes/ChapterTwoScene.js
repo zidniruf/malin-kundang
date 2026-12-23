@@ -1023,8 +1023,16 @@ export default class ChapterTwoScene extends Phaser.Scene {
       this.failed = true
       EventBus.emit('game-error', `Aset Chapter 2 gagal dimuat: ${file.key}. Muat ulang halaman untuk mencoba lagi.`)
     }
+    // Unduhan latar belakang belum selesai: tampilkan keterangan di layar gelap, bukan membeku.
+    this.waitingAssets = false
+    const waitTimer = this.time.delayedCall(700, () => { this.waitingAssets = true; this.publishMission() })
     this.load.on('loaderror', onError)
-    this.load.once('complete', () => { this.load.off('loaderror', onError); done() })
+    this.load.once('complete', () => {
+      waitTimer.remove(false)
+      this.waitingAssets = false
+      this.load.off('loaderror', onError)
+      done()
+    })
     this.load.start()
   }
 
@@ -1504,7 +1512,7 @@ export default class ChapterTwoScene extends Phaser.Scene {
   publishMission() {
     const message = {
       cinematic: this.isShipCinematic() || Boolean(this.card),
-      caption: this.card ? this.card.text : this.state.chapter2.stage === 'intro'
+      caption: this.waitingAssets ? 'Memuat adegan berikutnya…' : this.card ? this.card.text : this.state.chapter2.stage === 'intro'
         ? (this.introPart === 1
           ? (this.introClock < INTRO.captionSwitch ? 'Berbekal restu Ibu dan harapan untuk mengubah hidup, Malin meninggalkan kampung halaman.' : 'Kampung yang ia cintai perlahan menghilang di balik kabut pagi…')
           : null)

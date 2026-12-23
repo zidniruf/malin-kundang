@@ -21,3 +21,8 @@ export const CHAPTER_TWO_ASSETS = Object.fromEntries([
   'cin-leave-village', 'cin-leave-village-bg', 'cin-leave-ship', 'cin-deck-shawl', 'cin-arrive-port', 'cin-disembark', 'pov-stall-bg', 'pov-stall-meja', 'pov-stall-tangan', 'fx-sinar', 'fx-flare', 'ship-wake', 'fx-buih', 'fx-ombak-depan', 'fx-percik-haluan', 'fx-asap', 'fx-ikan-lompat', 'pov-lapak-t2', 'pov-lapak-t3', 'pov-camar', 'pov-kucing', 'pov-g-ibu-masuk', 'pov-g-ibu-bicara', 'pov-g-ibu-pergi', 'pov-g-pelaut-masuk', 'pov-g-pelaut-bicara', 'pov-g-pelaut-pergi', 'pov-g-licik-masuk', 'pov-g-licik-bicara', 'pov-g-licik-pergi', 'pov-g-anak-masuk', 'pov-g-anak-bicara', 'pov-g-anak-pergi', 'pov-g-perahu-masuk', 'pov-g-perahu-bicara', 'pov-g-perahu-pergi',
   ...BABAK_C_ASSETS, ...CHAPTER_THREE_ASSETS, ...BABAK_C_UI,
 ].map((name) => [name, `${base}${name}.webp`]))
+
+// Pembagian unduhan latar belakang: Chapter 2 diunduh saat Chapter 1 dimainkan, Chapter 3 saat Chapter 2 dimainkan.
+const CHAPTER_THREE_ONLY = new Set([...CHAPTER_THREE_ASSETS, 'result-bg-final'])
+export const CHAPTER_TWO_PREFETCH = Object.keys(CHAPTER_TWO_ASSETS).filter((name) => !CHAPTER_THREE_ONLY.has(name))
+export const CHAPTER_THREE_PREFETCH = [...CHAPTER_THREE_ONLY]

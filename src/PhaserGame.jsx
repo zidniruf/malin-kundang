@@ -17,7 +17,7 @@ import PlayerStatus from './components/PlayerStatus'
 import DialoguePanel from './components/DialoguePanel'
 import { createChapter1State } from './game/chapter1/chapter1State'
 import { pauseBackgroundAudio } from './audio/backgroundAudio'
-import { prefetchChapterTwo } from './loading/preload'
+import { prefetchChapterTwo, prefetchChapterThree } from './loading/preload'
 import { useDeviceProfile } from './components/useDeviceProfile'
 import './components/ChapterOne.css'
 
@@ -199,6 +199,13 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade', initial
   useEffect(() => {
     if (status !== 'ready' || chapter !== 1) return undefined
     const timer = window.setTimeout(prefetchChapterTwo, 5000)
+    return () => window.clearTimeout(timer)
+  }, [status, chapter])
+
+  // Chapter 2 berjalan: unduh Chapter 3 pelan-pelan di latar belakang (setelah Chapter 2 sendiri tersedia).
+  useEffect(() => {
+    if (status !== 'ready' || chapter !== 2) return undefined
+    const timer = window.setTimeout(() => prefetchChapterTwo().then(prefetchChapterThree), 8000)
     return () => window.clearTimeout(timer)
   }, [status, chapter])
 
