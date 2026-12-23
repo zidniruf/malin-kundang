@@ -37,6 +37,14 @@ jerami), bukan kapal besar berpagar balustrade seperti lukisan sementara `sail-b
 | 27 | [27-lapak-bertahap.md](27-lapak-bertahap.md) | Lapak bertambah ramai dalam 3 tahap: lapisan tambahan, benda kecil, suasana dermaga | Terpasang (lapisan + suasana) |
 | 28 | [28-cin-berangkat-tambahan.md](28-cin-berangkat-tambahan.md) | Cinematic kapal berangkat: kapal terpisah (04–06), gelombang depan, percik haluan, asap, ikan melompat | Sebagian terpasang (efek); kapal terpisah menunggu |
 
+| 29–38 | [29](29-ref-malin-dewasa.md), [30](30-ref-istri.md), [31](31-montase-gudang.md), [32](32-montase-memimpin.md), [33](33-montase-pernikahan.md), [34](34-montase-kapal-sendiri.md), [35](35-godaan-selendang.md), [36](36-godaan-asal-usul.md), [37](37-godaan-surat.md), [38](38-penutup-singgah.md) | Babak C (naik kelas): referensi Malin dewasa dan istri, montase 4 panel, 3 godaan, penutup | Konsep 22 Des |
+
+| 39–44 | [39](39-ikon-selendang.md), [40](40-kartu-waktu.md), [41](41-hasil-selendang.md), [42](42-hasil-asal-usul.md), [43](43-hasil-surat.md), [44](44-latar-hasil.md) | Pendukung Babak C: ikon HUD selendang (3 keadaan), latar kartu waktu, reaksi tiap pilihan godaan, latar layar hasil | Konsep 22 Des |
+
+| 45 | [45-potret-dialog.md](45-potret-dialog.md) | Potret wajah ikon dialog Babak C: Malin dewasa, Putri, saudagar, kapten tua (PNG transparan 1254×1254, gaya sama dengan potret Chapter 1) | Konsep 22 Des |
+
+| 46–62 | [46](46-ref-ibu-tua.md), [47](47-pelayaran-geladak.md), [48](48-pelayaran-kapten.md), [49](49-pelayaran-pantai.md), [50](50-kapal-bersandar.md), [51](51-pantai-warga.md), [52](52-ibu-datang.md), [53](53-pertemuan.md), [54](54-pilihan-reaksi.md), [55](55-penyangkalan.md), [56](56-ibu-berdoa.md), [57](57-badai-datang.md), [58](58-kapal-hancur.md), [59](59-jadi-batu.md), [60](60-epilog-batu.md), [61](61-latar-hasil-akhir.md), [62](62-potret-ibu.md) | Chapter 3: referensi Ibu tua, pelayaran pulang (5 adegan), pantai dan pertemuan, kutukan, epilog, latar hasil akhir, potret Ibu dan kapten tua | Konsep 22 Des |
+
 **Versi berlapis (agar hidup):** lihat [hidup/README.md](hidup/README.md) dan [../chapter2-intro-hidup.md](../chapter2-intro-hidup.md).
 
 Urutan terpenting: 01 → 02 → 03. Setelah 03 selesai, kirim `sail-sea.webp` dan `sail-bow.png`; saya pasang

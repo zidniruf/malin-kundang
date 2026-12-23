@@ -266,29 +266,6 @@
 /* Subtitle narator bertahan sampai cue berikutnya, termasuk saat audio terlambat dimuat. */
 .oc-narration--voiced { animation: none; }
 
-/* ---------- Skip ---------- */
-
-.oc-skip {
-  position: absolute;
-  top: max(10px, env(safe-area-inset-top), calc((var(--bar) - 38px) / 2));
-  right: max(14px, env(safe-area-inset-right));
-  padding: 0.4em 1.1em;
-  border: 2px solid rgb(255 255 255 / 0.7);
-  border-radius: 999px;
-  background: rgb(7 28 39 / 0.45);
-  color: #fff;
-  font-family: var(--oc-font);
-  font-size: 0.95rem;
-  font-weight: 600;
-  cursor: pointer;
-  backdrop-filter: blur(4px);
-  animation: oc-fade 0.8s ease 0.6s backwards;
-  transition: background 0.2s ease;
-}
-
-.oc-skip:hover { background: rgb(7 28 39 / 0.75); }
-.oc-skip:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-
 /* ---------- Responsif ---------- */
 
 /* Landscape lebar: narasi di kiri-tengah agar tidak menutupi Malin di kanan. */

@@ -165,7 +165,7 @@ function SavedGamePanel({ saved, onLoad }) {
     <>
       <p>Lanjutkan perjalanan Malin dari posisi dan misi yang terakhir kamu simpan.</p>
       <dl className="mm-save-summary">
-        <div><dt>Perjalanan</dt><dd>{saved.chapter === 2 ? 'Chapter 2 · Perjalanan Merantau' : `Chapter 1 · Hari ${state.stormNightPassed ? 2 : 1}`}</dd></div>
+        <div><dt>Perjalanan</dt><dd>{saved.chapter === 2 ? (['c3sail', 'c3beach', 'c3curse', 'c3done'].includes(state.chapter2.stage) ? 'Chapter 3 · Kembali ke Kampung' : 'Chapter 2 · Perjalanan Merantau') : `Chapter 1 · Hari ${state.stormNightPassed ? 2 : 1}`}</dd></div>
         <div><dt>Misi</dt><dd>{mission}</dd></div>
         <div><dt>Disimpan</dt><dd><time dateTime={new Date(saved.savedAt).toISOString()}>{new Date(saved.savedAt).toLocaleString('id-ID')}</time></dd></div>
       </dl>

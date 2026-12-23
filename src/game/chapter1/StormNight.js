@@ -157,7 +157,24 @@ export default class StormNight {
     this.later(TIMELINE.wake, () => this.malin.stop().setFrame(FRAMES.startled))
     this.later(TIMELINE.sleepAgain, () => this.malin.play('malin-sleep'))
     this.later(TIMELINE.distant, () => this.strike(0.22))
-    this.later(TIMELINE.end, done)
+    this.doneCallback = done
+    this.later(TIMELINE.end, () => this.finishPlay())
+  }
+
+  finishPlay() {
+    const done = this.doneCallback
+    this.doneCallback = null
+    done?.()
+  }
+
+  // Lewati: hentikan timeline dan langsung lanjut ke adegan berikutnya.
+  skip() {
+    if (!this.doneCallback) return
+    for (const timer of this.timers) timer.remove(false)
+    this.scene.tweens.killTweensOf([this.flash, this.windowFlash, this.glow])
+    this.flash?.setAlpha(0)
+    this.windowFlash?.setAlpha(0)
+    this.finishPlay()
   }
 
   destroy(resetAudio = true) {

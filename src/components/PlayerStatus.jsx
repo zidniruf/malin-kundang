@@ -1,8 +1,8 @@
 import { MAX_HEALTH } from '../game/chapter1/chapter1State'
 import { virtueRating, VIRTUE_MAX } from '../game/chapter1/virtue'
-import { HUD_PORTRAITS } from './hudAssets'
+import { HUD_PORTRAITS, ADULT_MALIN_PORTRAIT } from './hudAssets'
 
-export default function PlayerStatus({ progress, virtueMax = VIRTUE_MAX }) {
+export default function PlayerStatus({ progress, virtueMax = VIRTUE_MAX, adult = false }) {
   const health = progress.health ?? MAX_HEALTH
   const { total } = virtueRating(progress.virtue)
   const stars = total >= virtueMax * 0.9 ? 3 : total >= virtueMax * 0.6 ? 2 : total > 0 ? 1 : 0
@@ -10,7 +10,7 @@ export default function PlayerStatus({ progress, virtueMax = VIRTUE_MAX }) {
   return (
     <section className="ch-player-status" aria-label="Status Malin">
       <div className="ch-player-heading">
-        <span className="ch-player-portrait" aria-hidden="true"><img src={HUD_PORTRAITS.malin} alt="" /></span>
+        <span className="ch-player-portrait" aria-hidden="true"><img src={adult ? ADULT_MALIN_PORTRAIT : HUD_PORTRAITS.malin} alt="" /></span>
         <span className="ch-player-name">Malin</span>
       </div>
       <div className={`ch-player-meter${health <= 1 ? ' is-low' : ''}`}>

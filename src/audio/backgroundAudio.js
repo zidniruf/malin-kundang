@@ -18,6 +18,12 @@ const PROFILES = {
   'chapter2-sea': { music: 0.65, surf: 0.5, wind: 0.2, creak: 0.25 },
   'chapter2-storm': { rain: 0.75, wind: 0.55, surf: 0.6, creak: 0.35 },
   'chapter2-port': { music: 0.65, surf: 0.3, wind: 0.1 },
+  // Kutukan di Chapter 3: sunyi, mendung, badai, puncak, lalu reda.
+  'c3-hush': { wind: 0.1, surf: 0.08 },
+  'c3-gather': { wind: 0.4, rain: 0.2, surf: 0.4 },
+  'c3-storm': { rain: 0.8, wind: 0.65, surf: 0.65, creak: 0.3 },
+  'c3-peak': { rain: 1, wind: 0.85, surf: 0.8, creak: 0.5 },
+  'c3-calm': { surf: 0.28, wind: 0.07, rain: 0.1 },
   ending: { music: 0.5, surf: 0.3 },
   silent: {},
 }

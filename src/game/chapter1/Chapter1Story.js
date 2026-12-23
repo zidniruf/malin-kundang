@@ -52,6 +52,9 @@ const CAPTION_HOLD = 2200 // ms teks narasi di layar gelap
 const HOME_ENTER = 430 // Malin pulang: muncul di kanan Ibu sejauh ini, lalu berjalan mendekat
 const HOME_TALK = 95 // jarak Malin dari Ibu saat meminta izin
 
+const GUIDE_KEY = 'c1-guide-marker'
+const GUIDE_DEPTH = 900
+
 const OBJECTIVES = {
   talk: () => 'Temui Ibu di depan rumah.',
   take: () => 'Ambil keranjang ikan di dekat Ibu.',
@@ -190,6 +193,8 @@ export default class Chapter1Story {
     this.ship = ship // ShipDeck: titian, dek, palka
     this.step = stepFrom(progress.state)
     this.carrying = this.step === 'carry' ? 'basket' : null // basket | sack | null
+    this.cutActive = false // layar gelap bernarasi sedang tampil
+    this.nightPlaying = false // adegan malam badai sedang diputar
     this.busy = false // animasi angkat/taruh/jalan sedang berjalan
     this.lines = []
     this.npc = null // NPC yang sedang diajak bicara
@@ -215,15 +220,19 @@ export default class Chapter1Story {
       .setDepth(player.depth - 0.01)
       .setVisible(false)
     this.floats = this.createFloats()
+    this.createGuideMarker()
     this.roadItems = new RoadItems(scene, player, progress, player.depth - 0.02)
     // Setelah physics dan animasi frame ini selesai, supaya bawaan tidak tertinggal.
     scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.followPlayer, this)
     EventBus.on('chapter1-choice', this.onChoice, this)
+    EventBus.on('cinematic-skip', this.skipCinematic, this)
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.narration?.stop()
       this.repairSound?.stop()
       this.night?.destroy(false)
+      this.guideMarker?.destroy()
       EventBus.off('chapter1-choice', this.onChoice, this)
+      EventBus.off('cinematic-skip', this.skipCinematic, this)
       scene.events.off(Phaser.Scenes.Events.POST_UPDATE, this.followPlayer, this)
       player.off(Phaser.Animations.Events.ANIMATION_COMPLETE, this.onPutDown, this)
     })
@@ -269,28 +278,108 @@ export default class Chapter1Story {
     }
   }
 
-  collectFloats() {
+  // Pelampung terdekat yang masih terapung dan terjangkau Malin; null bila tidak ada.
+  floatInReach() {
     const { body } = this.player
-    for (const float of this.floats) {
-      if (float.taken) continue
+    return this.floats.find((float) => {
+      if (float.taken) return false
       const { x, y } = float.image
-      const top = y - float.image.displayHeight
-      if (x < body.left - FLOAT_REACH.x || x > body.right + FLOAT_REACH.x) continue
-      if (y < body.top - FLOAT_REACH.top || top > body.bottom) continue
-      float.taken = true
-      this.scene.tweens.add({
-        targets: float.image,
-        y: body.top,
-        alpha: 0,
-        scale: floatItemAsset.scale * 0.6,
-        duration: 320,
-        ease: 'Quad.in',
-        onComplete: () => float.image.setVisible(false),
+      return x >= body.left - FLOAT_REACH.x && x <= body.right + FLOAT_REACH.x
+        && y >= body.top - FLOAT_REACH.top && y - float.image.displayHeight <= body.bottom
+    }) ?? null
+  }
+
+  // Malin berjongkok di depan pelampung; pelampung terangkat ke tangannya saat badan merendah.
+  takeFloat(float) {
+    float.taken = true
+    this.busy = true
+    this.walkTo(float.image.x + (this.player.x < float.image.x ? -40 : 40), () => {
+      this.player.setFlipX(float.image.x < this.player.x)
+      this.crouch(() => {
+        const count = this.floats.filter((f) => f.taken).length
+        this.progress.set({ floatsCollected: count })
+        if (count >= FLOATS.length) this.step = 'net'
       })
-      const count = this.floats.filter((f) => f.taken).length
-      this.progress.set({ floatsCollected: count })
-      if (count >= FLOATS.length) this.step = 'net'
+      this.scene.time.delayedCall(260, () => {
+        this.scene.tweens.add({
+          targets: float.image,
+          x: this.player.x,
+          y: this.player.body.top + 30,
+          alpha: 0,
+          scale: floatItemAsset.scale * 0.6,
+          duration: 260,
+          ease: 'Quad.in',
+          onComplete: () => float.image.setVisible(false),
+        })
+      })
+    })
+  }
+
+  // ---------- penanda arah (segitiga di atas target) ----------
+
+  // Segitiga terbalik emas ber-outline cokelat, digambar per blok piksel.
+  createGuideMarker() {
+    const { scene } = this
+    if (!scene.textures.exists(GUIDE_KEY)) {
+      const px = 4
+      const rows = 6
+      const cols = rows * 2 + 3
+      const g = scene.make.graphics({ x: 0, y: 0 }, false)
+      for (let row = 0; row <= rows; row++) {
+        const outer = 2 * (rows - row) + 3
+        g.fillStyle(0x3b1d10, 1).fillRect(((cols - outer) / 2) * px, row * px, outer * px, px)
+        const inner = outer - 4
+        if (row > 0 && inner > 0) g.fillStyle(0xfacc15, 1).fillRect(((cols - inner) / 2) * px, row * px, inner * px, px)
+      }
+      g.generateTexture(GUIDE_KEY, cols * px, (rows + 1) * px)
+      g.destroy()
     }
+    this.guideMarker = scene.add.image(0, 0, GUIDE_KEY).setOrigin(0.5, 1).setScale(0.55).setDepth(GUIDE_DEPTH).setVisible(false)
+    scene.events.on(Phaser.Scenes.Events.POST_UPDATE, this.updateGuideMarker, this)
+    scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => scene.events.off(Phaser.Scenes.Events.POST_UPDATE, this.updateGuideMarker, this))
+  }
+
+  // Tujuan aktif: x, tinggi penanda, nama, dan jarak interaksi. Null bila tak ada tujuan.
+  guideTarget() {
+    const npcTarget = (who, near) => ({ x: who.x, npcId: who.id, name: who.name, reach: who.reach ?? TALK_REACH, near })
+    switch (this.step) {
+      case 'talk': return npcTarget(MOTHER, 'Ajak bicara Ibu')
+      case 'home': return npcTarget(MOTHER, 'Ajak bicara Ibu')
+      case 'take': return { x: BASKET.x, y: BASKET.y - 90, name: 'Keranjang Ikan', reach: PICKUP_REACH, near: 'Ambil keranjang' }
+      case 'carry':
+      case 'depart': return npcTarget(SELLER, 'Ajak bicara Penjual Ikan')
+      case 'fisher': return npcTarget(FISHER, 'Ajak bicara Pak Nelayan')
+      case 'floats': {
+        const next = this.floats.filter((f) => !f.taken).sort((a, b) => Math.abs(a.image.x - this.player.x) - Math.abs(b.image.x - this.player.x))[0]
+        return next && { x: next.image.x, y: next.image.y - next.image.displayHeight - 16, name: 'Pelampung', reach: FLOAT_REACH.x + 30, near: 'Ambil pelampung' }
+      }
+      case 'net': return { x: NET_X, y: 500, name: 'Jaring Nelayan', reach: FISHER.reach + 40, near: 'Perbaiki jaring' }
+      case 'captain':
+      case 'board': return npcTarget(CAPTAIN, 'Ajak bicara Kapten')
+      case 'sacks':
+        return this.carrying
+          ? { x: HATCH.x, y: HATCH.y - 110, name: 'Palka Kapal', reach: PICKUP_REACH + 30, near: 'Masukkan karung ke palka' }
+          : { x: SACK_PILE_X, y: 520, name: 'Tumpukan Karung', reach: PICKUP_REACH, near: 'Ambil karung' }
+      default: return null
+    }
+  }
+
+  guideHidden() {
+    return this.busy || this.lines.length > 0 || Boolean(this.choice) || Boolean(this.caption)
+  }
+
+  updateGuideMarker() {
+    const marker = this.guideMarker
+    const target = this.guideTarget()
+    if (!marker?.scene || !target || this.guideHidden()) {
+      marker?.setVisible(false)
+      return
+    }
+    const npc = target.npcId ? this.scene.npcs?.find((n) => n.opts?.id === target.npcId) : null
+    const sprite = npc?.sprite
+    const x = sprite?.x ?? target.x
+    const y = sprite ? sprite.y - sprite.displayHeight - 6 : target.y
+    marker.setPosition(x, y + Math.sin(this.scene.time.now / 260) * 4).setVisible(true)
   }
 
   // ---------- karung (pelabuhan) ----------
@@ -384,6 +473,7 @@ export default class Chapter1Story {
     const objective = OBJECTIVES[this.step](this.progress.state)
     const choice = this.choice ? this.choice.options.map((option) => option.text) : null
     const state = {
+      skippable: this.cutActive || this.nightPlaying,
       objective, prompt: this.caption || choice ? null : prompt, dialog: this.caption || choice ? null : dialog,
       interaction: dialog && !choice ? 'continue' : interaction, caption: this.caption, choice,
     }
@@ -583,23 +673,44 @@ export default class Chapter1Story {
   // setelah layar terang kembali.
   cut(caption, during, after, narrationId, hold = CAPTION_HOLD) {
     this.busy = true
+    this.cutActive = true
+    this.skipRequested = false
     const camera = this.scene.cameras.main
     camera.fadeOut(FADE_MS, 0, 0, 0)
     camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
       this.caption = caption
       this.narration = playNarration(narrationId)
       during?.()
+      let finished = false
       const finish = () => {
+        if (finished) return
         if (this.narration.active) {
-          this.scene.time.delayedCall(100, finish)
+          this.cutTimer = this.scene.time.delayedCall(100, finish)
           return
         }
+        finished = true
+        this.cutSkip = null
+        this.cutActive = false
         this.caption = null
         camera.fadeIn(FADE_MS, 0, 0, 0)
         camera.once(Phaser.Cameras.Scene2D.Events.FADE_IN_COMPLETE, () => after?.())
       }
-      this.scene.time.delayedCall(hold, finish)
+      this.cutSkip = () => {
+        this.narration?.stop()
+        this.cutTimer?.remove(false)
+        finish()
+      }
+      this.cutTimer = this.scene.time.delayedCall(hold, finish)
+      if (this.skipRequested) this.cutSkip()
     })
+  }
+
+  // Tombol Lewati: potong layar gelap bernarasi atau malam badai yang sedang berjalan.
+  skipCinematic() {
+    if (this.nightPlaying) { this.night?.skip(); return }
+    if (!this.cutActive) return
+    if (this.cutSkip) this.cutSkip()
+    else this.skipRequested = true // masih memudar ke gelap; lewati begitu teks tampil
   }
 
   // Malin muncul di kanan rumah, menghadap Ibu, dan kamera langsung di sana (tanpa menggeser).
@@ -675,7 +786,9 @@ export default class Chapter1Story {
       this.night = new StormNight(this.scene)
       this.scene.dayLight?.suspend(true)
     }, () => {
-      this.night.play(() => this.cut('Pagi pun tiba.', () => {
+      this.nightPlaying = true
+      this.publish(null)
+      this.night.play(() => { this.nightPlaying = false; this.cut('Pagi pun tiba.', () => {
         this.night.destroy()
         this.night = null
         this.progress.set({ stormNightPassed: true })
@@ -688,7 +801,7 @@ export default class Chapter1Story {
         this.release()
         this.player.setFlipX(false).play('malin-idle', true)
         setAudioScene('chapter1')
-      }), 'chapter1-03-pagi'))
+      }), 'chapter1-03-pagi') })
     }, 'chapter1-02-badai')
   }
 
@@ -792,6 +905,10 @@ export default class Chapter1Story {
         return near(SELLER.x, SELLER.reach) && { prompt: 'Serahkan keranjang ikan', interaction: 'deliver', action: () => this.meetSeller() }
       case 'fisher':
         return near(FISHER.x, FISHER.reach) && { prompt: 'Bicara dengan Pak Nelayan', interaction: 'talk', action: () => this.meetFisher() }
+      case 'floats': {
+        const float = this.floatInReach()
+        return float && { prompt: 'Ambil pelampung', interaction: 'pickup', action: () => this.takeFloat(float) }
+      }
       case 'net':
         return near(NET_X, FISHER.reach + 40) && { prompt: 'Perbaiki jaring', interaction: 'repair', action: () => this.repairNet() }
       case 'captain':
@@ -836,7 +953,6 @@ export default class Chapter1Story {
       return true
     }
 
-    if (this.step === 'floats') this.collectFloats()
     if (this.step === 'depart' || this.step === 'board') this.roadItems.update()
     const grounded = player.body.blocked.down || player.body.touching.down || this.ship.onRamp
     const option = grounded && !climbing ? this.available() : null

@@ -53,6 +53,9 @@ export default class DepartureScene extends Phaser.Scene {
     this.scale.on('resize', fit)
     this.events.once('shutdown', () => this.scale.off('resize', fit))
     this.events.once('shutdown', () => this.narration?.stop())
+    this.skipHandler = () => this.finishDeparture()
+    EventBus.on('cinematic-skip', this.skipHandler)
+    this.events.once('shutdown', () => EventBus.off('cinematic-skip', this.skipHandler))
     this.add.image(640, 300, 'c1-sky').setDisplaySize(4000, 1800).setDepth(-3)
     // Awan hanyut pelan ke kiri sehingga langit tidak mati; dipakai ulang saat keluar layar.
     this.clouds = [[245, 100, 340, 6], [960, 75, 430, 4], [1500, 150, 280, 8]].map(([x, y, width, speed]) => {
@@ -151,12 +154,7 @@ export default class DepartureScene extends Phaser.Scene {
     this.tweens.add({ targets: this.shore, x: -1100, duration: DURATION, ease: 'Sine.In' })
     this.tweens.add({ targets: this.boat, x: 840, duration: DURATION, ease: 'Sine.Out', onComplete: () => {
       this.sailing = false
-      this.afterNarration(0, () => {
-        this.progress.set({ chapter1Completed: true })
-        setAudioScene('ending')
-        EventBus.emit('mission-state', { cinematic: true })
-        EventBus.emit('chapter1-complete', structuredClone(this.progress.state))
-      })
+      this.afterNarration(0, () => this.finishDeparture())
     } })
     const warm = this.add.rectangle(640, 360, 8000, 5000, 0xffa65a, 0).setDepth(20)
     this.tweens.add({ targets: warm, fillAlpha: 0.16, duration: DURATION })
@@ -202,9 +200,23 @@ export default class DepartureScene extends Phaser.Scene {
     }
   }
 
+  // Selesai (atau dilewati): tandai Chapter 1 tamat dan buka layar hasil.
+  finishDeparture() {
+    if (this.departed) return
+    this.departed = true
+    this.narration?.stop()
+    this.tweens.killAll()
+    this.time.removeAllEvents()
+    this.progress.set({ chapter1Completed: true })
+    setAudioScene('ending')
+    EventBus.emit('mission-state', { cinematic: true })
+    EventBus.emit('chapter1-complete', structuredClone(this.progress.state))
+  }
+
   say(id, caption) {
+    if (this.departed) return
     this.narration = playNarration(id)
-    EventBus.emit('mission-state', { cinematic: true, caption })
+    EventBus.emit('mission-state', { cinematic: true, skippable: true, caption })
   }
 
   afterNarration(delay, callback) {

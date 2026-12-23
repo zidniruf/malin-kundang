@@ -1,3 +1,4 @@
+import SkipButton from './SkipButton'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import {
   ASSET_HOLD_AT, DIALOGUE, NARRATION, SKIP_FADE_MS, TRANSITION_SHOTS,
@@ -326,9 +327,7 @@ export default function OpeningCinematic({ sceneRef, startState, onPlay }) {
 
       {/* Mulai `lepas`: teks, tombol, dan letterbox menghilang sementara kamera menuju framing gameplay. */}
       {!at('lepas') && !skipping && (
-        <button type="button" className="oc-skip" onClick={skip}>
-          Skip <span aria-hidden="true">››</span>
-        </button>
+        <SkipButton onClick={skip} />
       )}
     </div>
   )

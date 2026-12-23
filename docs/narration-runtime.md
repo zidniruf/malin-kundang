@@ -21,3 +21,14 @@ Audio dimuat sesuai kebutuhan, bukan ditambahkan ke antrean gambar startup. Dial
 Build, lint, dan `git diff --check` lulus; build tetap memberi peringatan bundle >500 kB. Chrome headless pada emulasi 800×360 memverifikasi event `ended` kesepuluh rekaman pada adegan terkait: intro penuh sampai gameplay, pulang, badai/pagi, keberangkatan, dan pengantar Chapter 2. Jalur Chapter 1 setelah intro diuji melalui mode dev/titik mulai adegan, bukan memainkan ulang seluruh misi.
 
 Menu jeda menghentikan kemajuan waktu audio dan Lanjutkan Bermain melanjutkannya. Mute membisukan narasi, dan gain musik turun selama narasi. Keluar dari kartu Chapter 2 menghentikan suara; error audio dan stall melepas handle. Skip ketika suara intro sedang berjalan menghentikan narasi lalu masuk gameplay dengan satu canvas. Sepuluh MP3 di build cocok dengan checksum impor. Ini pemeriksaan pemutaran otomatis, bukan penilaian suara melalui pendengaran atau uji HP fisik.
+
+## Chapter 2 dan 3 — 23 Desember 2026
+
+22 rekaman baru (suara Raka, ElevenLabs v4) dari `~/Downloads/asset/suara` diimpor sesuai urutan waktu unduh dan dinamai mengikuti [naskah](elevenlabs-v4/chapter2-3-naskah.md): `chapter2-02…16` dan `chapter3-01…07`. Durasi sudah dicatat di `narrationAssets.js`. Urutan dicocokkan lewat durasi tiap file dengan panjang teksnya; isi suara belum didengarkan manusia.
+
+Pemasangan di `ChapterTwoScene.js`:
+
+- **Kartu** (`showCard` dengan `voiceId`): kartu baru berganti setelah durasi minimum *dan* rekaman selesai (+450 ms). Tombol Lewati menghentikan suara dan menutup kartu.
+- **Intro bagian 1**: narasi kabut diputar setelah pengantar selesai (`INTRO.captionSwitch` 9,3 dtk, bagian 1 jadi 14,4 dtk).
+- **Haluan tenang**: tiga cue berurutan (`CREW_CUES`), tantangan mulai 18,2 dtk. Badai dan guntur digeser ke cue 2 dan 3.
+- **Epilog muatan** 8,9 dtk dan **kapal merapat** (`LANDING` 8,9/10,5 dtk) menyesuaikan panjang rekaman.

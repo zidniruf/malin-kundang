@@ -10,9 +10,9 @@ import Phaser from 'phaser'
 // Semua lapisan mengikuti zoom dan geser ilustrasi (koordinat gambar -> layar), jadi tetap menempel pada
 // matahari dan kapal. Prompt pembuatan: docs/chapter2-asset-prompts/06 dan 07, dan 28 untuk lapisan tambahan.
 export const INTRO = {
-  leaveDuration: 12000, // bagian 1
+  leaveDuration: 14400, // bagian 1: pengantar (8,8 dtk) lalu narasi kabut (4,5 dtk)
   dialogAt: 2500, // bagian 2: dialog kapten dimulai setelah jeda singkat
-  captionSwitch: 6500, // bagian 1: teks kedua tampil
+  captionSwitch: 9300, // bagian 1: teks kedua tampil setelah narasi pengantar selesai
 }
 const STILL = { 1: 'c2-cin-leave-village-bg', 2: 'c2-cin-deck-shawl' } // bagian 1: latar tanpa kapal; kapal adalah sprite terpisah
 const IMAGE = { w: 2560, h: 1440 }

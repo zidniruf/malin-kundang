@@ -862,6 +862,7 @@
 
 .ch-hud[hidden] { display: none; }
 .ch-caption--departure { inset: auto 0 5%; padding: 0.7rem 8%; background: linear-gradient(90deg, transparent, #15334ac9, transparent); font-size: clamp(1rem, 2.4cqw, 1.5rem); }
+.ch-caption--message { z-index: 20; background: #110506; padding: 0 12%; line-height: 1.6; animation-duration: 1.2s; }
 .ch-result {
   position: absolute;
   inset: 0;

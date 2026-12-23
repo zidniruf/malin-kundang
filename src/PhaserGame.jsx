@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Phaser from 'phaser'
 import { EventBus } from './game/EventBus'
+import SkipButton from './components/SkipButton'
 import { CHAPTER_ONE } from './components/cinematicConfig'
 import LevelOneScene, { LEVEL_SIZE } from './game/scenes/LevelOneScene'
 import DepartureScene from './game/scenes/DepartureScene'
 import ChapterTwoScene from './game/scenes/ChapterTwoScene'
 import ChapterTwoResult from './components/ChapterTwoResult'
-import { TOTAL_VIRTUE_MAX, chapterTwoRestartProgress } from './game/chapter2/state'
+import ChapterThreeResult from './components/ChapterThreeResult'
+import { TOTAL_VIRTUE_MAX, chapterTwoRestartProgress, chapterThreeStartSave } from './game/chapter2/state'
 import ChapterTransition from './components/ChapterTransition'
 import OrientationGuard from './components/OrientationGuard'
 import TouchControls from './components/TouchControls'
@@ -54,6 +56,7 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade', initial
   const [completed, setCompleted] = useState(null)
   const [chapter, setChapter] = useState(initialSave?.chapter === 2 ? 2 : 1)
   const [chapterTwoCompleted, setChapterTwoCompleted] = useState(null)
+  const [chapterThreeCompleted, setChapterThreeCompleted] = useState(null)
   const [chapterTwoSaveError, setChapterTwoSaveError] = useState(null)
   const [menuScene, setMenuScene] = useState(null)
   const menuOpen = Boolean(menuScene)
@@ -111,6 +114,7 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade', initial
     EventBus.on('mission-state', setMission)
     EventBus.on('chapter1-complete', setCompleted)
     EventBus.on('chapter2-complete', setChapterTwoCompleted)
+    EventBus.on('chapter3-complete', setChapterThreeCompleted)
     EventBus.on('chapter2-save-status', setChapterTwoSaveError)
     EventBus.on('chapter1-state', setProgress)
     let noticeId = 0
@@ -164,6 +168,7 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade', initial
       EventBus.off('mission-state', setMission)
       EventBus.off('chapter1-complete', setCompleted)
       EventBus.off('chapter2-complete', setChapterTwoCompleted)
+      EventBus.off('chapter3-complete', setChapterThreeCompleted)
       EventBus.off('chapter2-save-status', setChapterTwoSaveError)
       EventBus.off('chapter1-state', setProgress)
       EventBus.off('chapter1-notice', onNotice)
@@ -198,7 +203,7 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade', initial
   }, [status, chapter])
 
   useEffect(() => {
-    if (status !== 'ready' || blocked || completed || chapterTwoCompleted || (mission?.cinematic && chapter !== 2)) return undefined
+    if (status !== 'ready' || blocked || completed || chapterTwoCompleted || (mission?.cinematic && chapter !== 2) || chapterThreeCompleted) return undefined
     const onKey = (event) => {
       if (event.code === 'Escape' && !event.repeat && !menuOpen) {
         event.preventDefault()
@@ -207,7 +212,7 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade', initial
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [status, blocked, completed, chapterTwoCompleted, mission?.cinematic, menuOpen, chapter])
+  }, [status, blocked, completed, chapterTwoCompleted, chapterThreeCompleted, mission?.cinematic, menuOpen, chapter])
 
   const loadSave = (save) => {
     EventBus.emit('release-controls')
@@ -219,6 +224,7 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade', initial
     setStatus('loading')
     setCompleted(null)
     setChapterTwoCompleted(null)
+    setChapterThreeCompleted(null)
     setChapterTwoSaveError(null)
     setChapter(save.chapter === 2 ? 2 : 1)
     const game = gameRef.current
@@ -239,6 +245,28 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade', initial
     setLevelTitle('shown')
     game.scene.stop(activeSceneKey(game))
     game.scene.start('ChapterTwoScene', { progress: completed })
+    container.current?.focus({ preventScroll: true })
+  }
+
+  // Chapter 3 dimulai dari keadaan akhir Chapter 2 (ChapterTwoScene memainkan tahap c3*), juga untuk mengulangnya.
+  const startChapterThree = (from) => {
+    const game = gameRef.current
+    const save = chapterThreeStartSave(from)
+    EventBus.emit('release-controls')
+    setCompleted(null)
+    setChapterTwoCompleted(null)
+    setChapterThreeCompleted(null)
+    setChapterTwoSaveError(null)
+    setMission(null)
+    setNotices([])
+    setClimb({ available: false, climbing: false, action: 'climbUp' })
+    setChapter(2)
+    setProgress(save.state)
+    setStatus('loading')
+    setHint('shown')
+    setLevelTitle('shown')
+    game.scene.stop(activeSceneKey(game))
+    game.scene.start('ChapterTwoScene', { save })
     container.current?.focus({ preventScroll: true })
   }
 
@@ -321,15 +349,10 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade', initial
         onBlur={() => EventBus.emit('release-controls')}
       />
       {mission?.caption && (
-        <p className={`ch-caption${mission.cinematic ? ' ch-caption--departure' : ''}`} role="status">{mission.caption}</p>
+        <p className={`ch-caption${mission.captionStyle === 'message' ? ' ch-caption--message' : mission.cinematic ? ' ch-caption--departure' : ''}`} role="status">{mission.caption}</p>
       )}
-      {chapter === 2 && mission?.cinematic && status === 'ready' && (
-        <div className="c2-cinematic-actions">
-          <button type="button" className="ch-back" aria-label="Lewati adegan"
-            disabled={blocked || menuOpen} onClick={() => EventBus.emit('chapter2-skip')}>
-            Lewati
-          </button>
-        </div>
+      {status === 'ready' && mission?.captionStyle !== 'message' && ((chapter === 2 && mission?.cinematic) || mission?.skippable) && (
+        <SkipButton disabled={blocked || menuOpen} onClick={() => EventBus.emit(chapter === 2 ? 'chapter2-skip' : 'cinematic-skip')} />
       )}
       {status !== 'ready' && (
         <div className="ch-status" role={error ? 'alert' : 'status'}>
@@ -337,12 +360,12 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade', initial
         </div>
       )}
 
-      <div className={`ch-hud${status === 'ready' ? ' is-live' : ''}`} hidden={mission?.cinematic || Boolean(completed) || Boolean(chapterTwoCompleted)} inert={blocked || menuOpen}>
+      <div className={`ch-hud${status === 'ready' ? ' is-live' : ''}`} hidden={mission?.cinematic || mission?.skippable || Boolean(completed) || Boolean(chapterTwoCompleted) || Boolean(chapterThreeCompleted)} inert={blocked || menuOpen}>
         <header className="ch-top">
           {status === 'ready' && levelTitle !== 'gone' && (
             <div className={`ch-level${levelTitle === 'leaving' ? ' is-leaving' : ''}`} role="status">
-              <span className="ch-level-kicker">{chapter === 2 ? 'Chapter 2' : 'Level 1'}</span>
-              <span className="ch-level-name">{chapter === 2 ? 'Perjalanan Merantau' : 'Kampung Nelayan'}</span>
+              <span className="ch-level-kicker">{chapter === 2 ? `Chapter ${mission?.chapterNumber ?? 2}` : 'Level 1'}</span>
+              <span className="ch-level-name">{chapter === 2 ? (mission?.chapterNumber === 3 ? 'Kembali ke Kampung' : 'Perjalanan Merantau') : 'Kampung Nelayan'}</span>
             </div>
           )}
           {status === 'ready' && levelTitle === 'gone' && (
@@ -383,7 +406,7 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade', initial
           </button>
         </header>
 
-        <PlayerStatus progress={progress} virtueMax={chapter === 2 ? TOTAL_VIRTUE_MAX : undefined} />
+        <PlayerStatus progress={progress} virtueMax={chapter === 2 ? TOTAL_VIRTUE_MAX : undefined} adult={mission?.portraitSet === 'adult'} />
         {chapter === 2 && !mission?.dialog && !mission?.choice && (
           <p className="c2-journey" role="status">{mission?.chapterTitle} • {progress.coins} koin
           </p>
@@ -394,6 +417,8 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade', initial
             speaker={mission.dialog.name}
             text={mission.dialog.text}
             itemIcon={mission.dialog.icon}
+            auto={Boolean(mission.dialog.auto)}
+            portraitSet={mission.portraitSet}
             hint={touch ? 'Ketuk' : 'E ↵'}
             preserveFocus
             onContinue={() => EventBus.emit('control', { action: 'interact', pressed: true })}
@@ -428,7 +453,7 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade', initial
           </div>
         )}
 
-        {touch && status === 'ready' && !mission?.cinematic && !mission?.dialog && !mission?.choice && mission?.controls !== 'none' && (
+        {touch && status === 'ready' && !mission?.cinematic && !mission?.skippable && !mission?.dialog && !mission?.choice && mission?.controls !== 'none' && (
           <TouchControls
             onUse={dismissHint}
             canClimb={climb.available}
@@ -455,7 +480,8 @@ export default function PhaserGame({ onExit, onReady, entrance = 'fade', initial
       {menuOpen && <GamePauseMenu scene={menuScene}
         onResume={() => setMenuScene(null)} onLoad={loadSave} onExit={onExit} />}
       {completed && <ChapterTransition progress={completed} onExit={onExit} onStartChapterTwo={startChapterTwo} onRestart={() => restartChapter(1)} />}
-      {chapterTwoCompleted && <ChapterTwoResult progress={chapterTwoCompleted} onExit={onExit} onRestart={() => restartChapter(2)} saveError={chapterTwoSaveError} />}
+      {chapterTwoCompleted && <ChapterTwoResult progress={chapterTwoCompleted} onExit={onExit} onRestart={() => restartChapter(2)} onContinue={() => startChapterThree(chapterTwoCompleted)} saveError={chapterTwoSaveError} />}
+      {chapterThreeCompleted && <ChapterThreeResult progress={chapterThreeCompleted} onExit={onExit} onRestart={() => startChapterThree(chapterThreeCompleted)} saveError={chapterTwoSaveError} />}
     </section>
   )
 }

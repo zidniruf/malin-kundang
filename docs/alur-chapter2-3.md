@@ -102,6 +102,13 @@ lama, jadi total Chapter 2 tetap 70 dan `CHAPTER_TWO_RULES` tidak berubah.
 
 ### Babak C — Naik kelas (±4 menit, godaan)
 
+> **Status 22 Desember 2026: sudah dikode** (`ChapterTwoScene.js`, tahap `years` → `shawl` → `origin` → `letter` → `closing`).
+> Bentuknya cinematic penuh dengan ilustrasi (bukan adegan berjalan): montase 4 kartu, lalu tiga godaan sebagai
+> dialog dengan pilihan di atas lukisan, penutup kapal berlayar pulang, lalu layar hasil Chapter 2 (maks 70 poin).
+> Aset ada di `public/assets/chapter-2/` (`cin-c0`…`cin-c8`, `shawl-react-*`, ikon selendang, `result-bg-ch2`).
+> Selendang yang `disembunyikan` mengeluarkan item selendang dari tas; kebohongan asal-usul dan menyembunyikan selendang
+> masing-masing memberi +5 koin tanpa poin kebajikan.
+
 Layar penanda waktu: **"Tahun-tahun berlalu"**. Cinematic montase dengan teks
 (placeholder: latar gradasi + teks dan siluet): Malin dipercaya juragan, usahanya
 membesar, menikah dengan Putri Saudagar, membeli kapal sendiri.
@@ -128,55 +135,59 @@ Malin menjawab setengah hati: *"Baiklah… singgah sebentar."* Layar hasil Chapt
 Poin maksimum Chapter 2: Peduli 30, Jujur 10, Bakti 20, Rendah Hati 10 = **70**.
 (`CHAPTER_TWO_RULES` di `state.js` perlu disesuaikan.)
 
-## Chapter 3 — Kembali ke Kampung
+## Chapter 3 — Kembali ke Kampung (revisi 22 Desember 2026)
 
-### 1. Kapal merapat (cinematic singkat)
-Kapal besar Malin tiba di dermaga kampung. Warga berkerumun. Narasi:
-*"Bertahun-tahun kemudian, layar besar muncul di teluk kampung itu."*
+> **Status 23 Desember 2026: sudah dikode.** Berjalan di `ChapterTwoScene.js` dengan tahap `c3sail` → `c3beach` → `c3curse` →
+> `c3done` (mesin ilustrasi penuh layar yang sama dengan Babak C), disambung dari layar hasil Chapter 2 lewat tombol
+> "Lanjut ke Chapter 3". Layar hasil akhir: `ChapterThreeResult.jsx`. Poin Chapter 3 maks 20 (Rendah Hati dan Peduli),
+> total kebajikan HUD 155. Aset `cin-d1`…`cin-d14`, `result-bg-final` di `public/assets/chapter-2/`.
 
-### 2. Jelajah dermaga (gameplay ringan, peta Chapter 1 bagian dermaga)
-Malin berjalan di dermaga dengan istri dan awak. Tiga warga:
+Keputusan: Chapter 3 **tanpa menjelajah kampung**. Malin naik kapal, pelayaran pulang dibuat cinematic sampai kapal
+tiba di pantai kampung, lalu cerita berlanjut di pantai. Bentuknya sama dengan Babak C: ilustrasi penuh layar
+(`STILL_STAGES`), dialog, dan pilihan. Tiga babak, ±10–12 menit. Ending tetap satu: Malin menyangkal Ibu dan menjadi batu.
 
-- **Pak Nelayan:** *"Malin? Anak Mak Ratna? Ibumu setiap sore duduk di dermaga ini
-  menunggu kabarmu."*
-  - "Benar, Pak. Terima kasih sudah menjaga Ibu." → +10 Rendah Hati.
-  - "Jangan keras-keras, Pak. Istriku mendengar." → tidak ada poin.
-- **Anak desa:** *"Kakek berpakaian emas! Nenek tua itu bilang kau anaknya."*
-  - Beri koin dan tersenyum → +10 Peduli.
-  - Abaikan → tidak ada poin.
-- **Ibu penjual ikan:** memberi tahu Ibu sudah sakit dan lemah, tetap datang tiap sore.
-  Tidak ada pilihan, hanya dialog dan Malin tertegun.
+Pilihan bukan mengubah ending, tetapi **nada** (lihat tabel). Pemain yang selalu baik justru melihat Malin goyah
+paling lama sebelum tetap menyangkal.
 
-### 3. Pertemuan dengan Ibu (cinematic dialog)
-Ibu datang tertatih. Dialog tergantung `shawl`:
+| Keadaan | Pertemuan dengan Ibu | Saat menyangkal |
+| --- | --- | --- |
+| `shawl` dijaga dan `remember` ≥ 2 | Malin membawa selendang, Ibu mengenalinya, Malin goyah | Suara bergetar, memalingkan wajah |
+| `shawl` disimpan | Ibu mengenali wajahnya saja | Ragu sebentar, lalu dingin |
+| `shawl` disembunyikan atau `remember` rendah | Ibu seperti orang asing | Langsung dingin dan sombong |
 
-- `dijaga`: Malin membawa selendang; Ibu mengenalinya, menangis, memanggilnya.
-- `disimpan`: Ibu tidak melihat selendang, tetapi mengenali wajah Malin.
-- `disembunyikan`: Ibu hanya melihat orang asing, tapi tetap memanggil "Malin?".
+### Babak A — Pelayaran pulang (±4 menit, cinematic + 1 pilihan)
+Kapal besar Malin berlayar dari pelabuhan perantauan. Tiap panel berupa lukisan dengan kartu teks atau dialog:
+1. **Berangkat.** Kapal meninggalkan pelabuhan saat fajar; Malin dan Putri di haluan, awak menarik layar.
+2. **Geladak.** Putri bertanya tentang kampung Malin. Pilihan: *"Kampung nelayan sederhana, tempat Ibuku menunggu"*
+   (`remember`+1) atau *"Hanya kampung kecil, tak ada yang istimewa"* (tanpa poin).
+3. **Kapten.** Kapten tua berbisik bahwa Ibu Malin pasti menanti; Malin menatap laut. Selendang terlihat atau tidak
+   sesuai `shawl`.
+4. **Senja.** Garis pantai kampung muncul; Malin gelisah, Putri tersenyum penuh gaya.
+5. **Merapat.** Kapal besar bersandar di pantai kampung, warga berkerumun. Narasi: *"Bertahun-tahun kemudian, layar
+   besar muncul di teluk kampung itu."*
 
-**Ibu:** *"Malin… Malin anakku? Ini Ibu, Nak."*
+### Babak B — Di pantai (±5 menit, dialog + pilihan)
+Semua di satu lokasi (pantai/dermaga kampung), tanpa berjalan:
+1. **Warga.** Pak Nelayan, anak desa, dan ibu penjual ikan menyapa lewat dialog.
+   - Pak Nelayan: *"Malin? Anak Mak Ratna? Ibumu setiap sore duduk di dermaga ini menunggu kabarmu."*
+     Pilihan: terima kasih sudah menjaga Ibu (+10 Rendah Hati) atau minta jangan keras-keras (tanpa poin).
+   - Anak desa: *"Kakek berpakaian emas! Nenek tua itu bilang kau anaknya."* Pilihan: beri koin dan tersenyum
+     (+10 Peduli) atau abaikan.
+   - Ibu penjual ikan: Ibu sudah sakit dan lemah tetapi tetap datang tiap sore. Tanpa pilihan.
+2. **Pertemuan.** Ibu datang tertatih. Dialog menurut tabel di atas.
+   Ibu: *"Malin… Malin anakku? Ini Ibu, Nak."*
+   Pilihan: *"Ibu… Malin pulang."* (satu langkah mendekat, `remember`+1) atau *"Siapa kau, perempuan tua?"*.
+   Bila `remember` ≥ 2, satu baris batin: *"Wajah itu… wajah Ibu."*
+3. **Penyangkalan.** Putri: *"Kau punya ibu seperti ini?"* Kerumunan menatap. Malin menyangkal apa pun pilihannya:
+   *"Aku tidak mengenalmu. Ibuku bukan perempuan miskin sepertimu!"* Ibu terisak dan berdoa:
+   *"Ya Tuhan, kalau dia benar anakku Malin, jadikan dia batu."*
 
-Pilihan Malin (dua pilihan, ending tetap sama):
-- *"Ibu… Malin pulang."* — Malin ragu, mendekat satu langkah. (`remember`+1)
-- *"Siapa kau, perempuan tua?"* — langsung menyangkal.
-
-Jika `remember` ≥ 2, Malin terlihat goyah dulu (satu baris batin: *"Wajah itu… wajah
-Ibu."*). Kalau tidak, ia langsung dingin.
-
-### 4. Penyangkalan (klimaks)
-Istri: *"Kau punya ibu seperti ini?"* Malin menoleh pada kerumunan lalu berkata:
-*"Aku tidak mengenalmu. Ibuku bukan perempuan miskin sepertimu!"*
-Ibu terisak dan berdoa: *"Ya Tuhan, kalau dia benar anakku Malin, jadikan dia
-batu."*
-
-### 5. Kutukan (cinematic badai)
-Langit gelap, angin, petir. Kapal Malin berguncang dan hancur. Malin bersimpuh,
-memohon, terlambat. Ia menjadi batu.
-
-### 6. Epilog dan refleksi
-Siluet batu Malin di pantai, ombak. Narasi: *"Batu itu masih ada hingga kini…"*
-Layar hasil akhir: poin empat nilai dari Chapter 1–3, bintang, keadaan selendang,
-dan satu kalimat refleksi sesuai poin tertinggi dan terendah.
+### Babak C — Kutukan dan epilog (±3 menit, cinematic)
+1. **Badai.** Langit gelap, angin, petir. Kapal Malin berguncang dan hancur.
+2. **Simpuh.** Malin bersimpuh memohon, terlambat. Ia menjadi batu.
+3. **Epilog.** Siluet batu Malin di pantai, ombak. Narasi: *"Batu itu masih ada hingga kini…"*
+4. **Layar hasil akhir.** Poin empat nilai Chapter 1–3, bintang, keadaan selendang, dan satu kalimat refleksi sesuai
+   poin tertinggi dan terendah.
 
 ## Rencana implementasi
 
